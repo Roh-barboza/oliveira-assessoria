@@ -3,8 +3,23 @@
   "main": "server/crm/worker.mjs",
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
+  "vars": {
+    "PINCIO_CRM_ENABLED": "0",
+    "PINCIO_LEADS_ENABLED": "0"
+  },
+  "env": {
+    "homologacao": {
+      "name": "pincio-homologacao",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "PINCIO_CRM_ENABLED": "0",
+        "PINCIO_LEADS_ENABLED": "0"
+      }
+    }
+  },
   "assets": {
     "directory": "./landing",
     "binding": "ASSETS",
