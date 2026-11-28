@@ -10,6 +10,8 @@ export async function handleCrm(req,env){
  const url=new URL(req.url),op=url.searchParams.get("op")||"dashboard",origin=env.PINCIO_CRM_ORIGIN,key=env.PINCIO_CRM_SESSION_SECRET;
  if(env.PINCIO_CRM_ENABLED!=="1"||url.origin!==origin||!origin?.startsWith("https://")||!key||key.length<32||key===env.PINCIO_CRM_SHARED_SECRET||!env.PINCIO_CRM_ALLOWED_EMAILS?.split(",").some(email=>email.trim())||!env.PINCIO_GOOGLE_CLIENT_ID||!env.PINCIO_GOOGLE_CLIENT_SECRET||!sheetsConfigured(env))return reply({ok:false,error:"CRM aguardando configuração."},503);
  const redirectUri=origin+"/api/crm?op=callback";
+ let stage="login";
+ const callbackError=reason=>redir("/crm.html?erro="+reason,[makeCookie(STATE,"",0),makeCookie(SESSION,"",0)]);
  try{
   if(op==="login"&&req.method==="GET"){
    const state=nonce(),verifier=nonce(),challenge=createHash("sha256").update(verifier).digest("base64url");
@@ -18,15 +20,18 @@ export async function handleCrm(req,env){
   }
   if(op==="callback"&&req.method==="GET"){
    const s=unseal(cookie(req,STATE),key);if(s?.type!=="oauth"||s.state!==url.searchParams.get("state")||!url.searchParams.get("code"))return redir("/crm.html?erro=login",[makeCookie(STATE,"",0)]);
+   stage="google_token";
    const token=await fetch("https://oauth2.googleapis.com/token",{method:"POST",body:new URLSearchParams({code:url.searchParams.get("code"),client_id:env.PINCIO_GOOGLE_CLIENT_ID,client_secret:env.PINCIO_GOOGLE_CLIENT_SECRET,redirect_uri:redirectUri,grant_type:"authorization_code",code_verifier:s.verifier}),signal:AbortSignal.timeout(8000)});
-   if(!token.ok)throw Error("OAuth failed");
+   if(!token.ok){const failure=await token.json().catch(()=>({}));return callbackError(failure.error==="invalid_client"?"google_credencial":"google_token");}
    const {access_token}=await token.json();if(!access_token)throw Error("OAuth failed");
+   stage="google_perfil";
    const user=await fetch("https://openidconnect.googleapis.com/v1/userinfo",{headers:{Authorization:"Bearer "+access_token},signal:AbortSignal.timeout(8000)});
    if(!user.ok)throw Error("OAuth failed");
    const profile=await user.json();
    if(profile.email_verified!==true||!permitted(profile.email,env))return redir("/crm.html?erro=acesso",[makeCookie(STATE,"",0),makeCookie(SESSION,"",0)]);
    const email=profile.email.toLowerCase();
    // Sheet membership is checked before issuing a session and on every operation.
+   stage="planilha";
    await sheetsCall({actor:email,action:"dashboard"},env);
    return redir("/crm.html",[makeCookie(STATE,"",0),makeCookie(SESSION,seal({type:"session",email,exp:Date.now()+28800000},key),28800)]);
   }
@@ -42,5 +47,12 @@ export async function handleCrm(req,env){
    try{const b=JSON.parse(Buffer.concat(parts).toString());if(!b||typeof b.data!=="object"||!b.data||Array.isArray(b.data)||!/^[a-f0-9-]{36}$/i.test(b.id))return reply({ok:false,error:"Dados inválidos."},422);data=b.data;id=b.id;}catch{return reply({ok:false,error:"JSON inválido."},400);}
   }
   return reply({ok:true,data:await sheetsCall({actor:session.email,action:op,data,id},env)});
- }catch(e){return reply({ok:false,error:"Não foi possível concluir a operação."},[403,404,409,422,429,503].includes(e.status)?e.status:503);}
+ }catch(e){
+  if(op==="callback"&&req.method==="GET"){
+   const reason=stage==="planilha"&&e.status===403?"planilha_acesso":stage;
+   console.warn("PINCIO CRM callback:",reason);
+   return callbackError(reason);
+  }
+  return reply({ok:false,error:"Não foi possível concluir a operação."},[403,404,409,422,429,503].includes(e.status)?e.status:503);
+ }
 }

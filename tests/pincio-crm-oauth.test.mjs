@@ -22,10 +22,12 @@ test("Google OAuth requires state, verified allowlisted identity and active Shee
   };
   let profile = { email: "other@example.invalid", email_verified: true };
   let active = true;
+  let invalidClient=false;
   t.mock.method(globalThis, "fetch", async (url, options) => {
     if (url === "https://oauth2.googleapis.com/token") {
       assert.equal(options.body.get("redirect_uri"), origin + "/api/crm?op=callback");
       assert.ok(options.body.get("code_verifier"));
+      if(invalidClient)return Response.json({error:"invalid_client"},{status:401});
       return Response.json({ access_token: "synthetic-token" });
     }
     if (url === "https://openidconnect.googleapis.com/v1/userinfo") return Response.json(profile);
@@ -50,6 +52,11 @@ test("Google OAuth requires state, verified allowlisted identity and active Shee
   profile = { email, email_verified: false };
   assert.equal((await call(callback, { headers: { cookie } })).headers.get("Location"), "/crm.html?erro=acesso");
   profile.email_verified = true;
+  invalidClient=true;
+  assert.equal((await call(callback,{headers:{cookie}})).headers.get("Location"),"/crm.html?erro=google_credencial");
+  invalidClient=false;active=false;
+  assert.equal((await call(callback,{headers:{cookie}})).headers.get("Location"),"/crm.html?erro=planilha_acesso");
+  active=true;
   const loggedIn = await call(callback, { headers: { cookie } });
   assert.equal(loggedIn.headers.get("Location"), "/crm.html");
   const session = loggedIn.headers.getSetCookie().find(value => value.startsWith(sessionCookie + "=")).split(";")[0];

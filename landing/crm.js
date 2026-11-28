@@ -182,5 +182,6 @@ $("login").addEventListener("click",()=>location.assign("/api/crm?op=login"));
 $("logout").addEventListener("click",async()=>{try{const response=await fetch("/api/crm?op=logout",{method:"POST",credentials:"same-origin"});if(!response.ok)throw Error();location.assign("/crm.html");}catch{$("notice").textContent="Não foi possível sair. Tente novamente.";}});
 refresh().catch(e=>{
  const error=new URLSearchParams(location.search).get("erro");
- $("gate-text").textContent=error==="acesso"?"Use uma conta Google autorizada.":error==="login"?"O login expirou. Tente novamente.":e.message;
+ const messages={acesso:"Use uma conta Google autorizada.",login:"O login expirou. Tente novamente.",google_credencial:"Google recusou a credencial OAuth (GOOGLE_CREDENCIAL). Revise a chave do cliente na Vercel.",google_token:"Falha na troca de autorização do Google (GOOGLE_TOKEN). Tente novamente.",google_perfil:"Não foi possível consultar o perfil Google (GOOGLE_PERFIL). Tente novamente.",planilha:"Google autenticado, mas a conexão com a base falhou (PLANILHA). Confira a implantação Apps Script e CONFIG.modo.",planilha_acesso:"Google autenticado, mas a base recusou o acesso (PLANILHA_ACESSO). Confira a chave compartilhada e o administrador."};
+ $("gate-text").textContent=messages[error]||e.message;
 });
