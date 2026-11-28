@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const state={data:null,busy:false,pending:null};
+const state={data:null,busy:false,pending:null,stale:false};
 const money=c=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(c||0)/100);
 const percent=new Intl.NumberFormat("pt-BR",{style:"percent",maximumFractionDigits:1});
 const date=x=>x?new Date(x).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}):"—";
@@ -8,9 +8,73 @@ const labels={novo:"Novo",em_atendimento:"Em atendimento",aguardando_retorno:"Ag
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;}
 function field(label,name,type,values){const wrap=el("label",label);const input=el(type==="select"?"select":type==="textarea"?"textarea":"input");input.name=name;if(type==="select")for(const [v,t] of values){const o=el("option",t);o.value=v;input.append(o);}else if(type!=="textarea")input.type=type;wrap.append(input);return wrap;}
 function submitForm(fields,label,handler){const form=el("form");fields.forEach(f=>form.append(f));const b=el("button",label);form.append(b);form.addEventListener("submit",e=>{e.preventDefault();handler(Object.fromEntries(new FormData(form)));});return form;}
-async function request(op,data){const opts={cache:"no-store",credentials:"same-origin"};if(data){const sig=JSON.stringify([op,data]);if(!state.pending||state.pending.sig!==sig)state.pending={sig,id:crypto.randomUUID()};Object.assign(opts,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:state.pending.id,data})});}const r=await fetch("/api/crm?op="+encodeURIComponent(op),opts);let j;try{j=await r.json();}catch{throw Error("Resposta indisponível.");}if(!r.ok||!j.ok){if(r.status===401||r.status===403){$("app").hidden=true;$("gate").hidden=false;$("logout").hidden=true;}throw Error(j.error||"Falha na operação.");}if(data)state.pending=null;return j.data;}
-async function refresh(){state.data=await request("dashboard");$("gate").hidden=true;$("app").hidden=false;$("logout").hidden=false;render();}
-async function mutate(op,data){if(state.busy)return;state.busy=true;document.querySelectorAll("#app button").forEach(b=>b.disabled=true);$("notice").textContent="Salvando…";try{const result=await request(op,data);if(op==="createLead")$("new-lead").reset();await refresh();$("notice").textContent=result.duplicate?"Lead já existente; nenhum registro duplicado.":"Registro salvo. Tarefas atualizadas.";}catch(e){$("notice").textContent=e.message;}finally{state.busy=false;document.querySelectorAll("#app button").forEach(b=>b.disabled=false);}}
+function showGate(message){
+ state.data=null;state.pending=null;state.stale=false;
+ for(const id of ["metrics","lead-list","task-list","client-list","sale-list","process-list","finance-metrics","payment-plans","installments","followup-settings","service","filter-service"])$(id).replaceChildren();
+ $("new-lead").reset();$("search").value="";$("notice").textContent="";
+ $("app").hidden=true;$("gate").hidden=false;$("logout").hidden=true;
+ $("gate-text").textContent=message;
+}
+function setStale(value){
+ state.stale=value;
+ $("stale-panel").hidden=!value;
+}
+async function request(op,data){
+ const opts={cache:"no-store",credentials:"same-origin"};
+ if(data){
+  const sig=JSON.stringify([op,data]);
+  if(!state.pending||state.pending.sig!==sig)state.pending={sig,id:crypto.randomUUID()};
+  Object.assign(opts,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:state.pending.id,data})});
+ }
+ const r=await fetch("/api/crm?op="+encodeURIComponent(op),opts);
+ let j;try{j=await r.json();}catch{throw Error("Resposta indisponível.");}
+ if(!r.ok||!j.ok){
+  if(r.status===401||(op==="dashboard"&&r.status===403))showGate("A sessão expirou ou o acesso foi revogado. Entre novamente.");
+  if(data&&[400,403,404,409,413,415,422,429].includes(r.status))state.pending=null;
+  throw Object.assign(Error(j.error||"Falha na operação."),{status:r.status});
+ }
+ if(data)state.pending=null;
+ return j.data;
+}
+async function refresh(){
+ state.data=await request("dashboard");
+ $("gate").hidden=true;$("app").hidden=false;$("logout").hidden=false;
+ render();setStale(false);
+}
+function lockButtons(){
+ const previous=new Map([...document.querySelectorAll("#app button")].map(b=>[b,b.disabled]));
+ previous.forEach((_,b)=>b.disabled=true);
+ return ()=>previous.forEach((disabled,b)=>b.disabled=disabled);
+}
+async function reloadDashboard(){
+ if(state.busy)return;
+ state.busy=true;const unlock=lockButtons();
+ try{await refresh();$("notice").textContent=state.pending?"Painel atualizado. Há uma operação não confirmada; repita o mesmo envio para verificar sem duplicar.":"Painel atualizado.";}
+ catch(e){if(state.data)setStale(true);$("notice").textContent=e.message;}
+ finally{state.busy=false;unlock();}
+}
+async function mutate(op,data){
+ if(state.busy)return;
+ if(state.stale){$("notice").textContent="Atualize o painel antes de realizar outro lançamento.";return;}
+ const sig=JSON.stringify([op,data]);
+ if(state.pending&&state.pending.sig!==sig){$("notice").textContent="Há uma operação não confirmada. Repita o mesmo envio para verificar sem duplicar.";return;}
+ state.busy=true;const unlock=lockButtons();
+ $("notice").textContent="Salvando…";
+ let saved=false;
+ try{
+  const result=await request(op,data);saved=true;
+  if(op==="createLead")$("new-lead").reset();
+  try{await refresh();}catch(e){
+   if(state.data){setStale(true);$("notice").textContent="Registro salvo, mas o painel não foi atualizado. Use Atualizar painel antes de lançar novamente.";}
+   return;
+  }
+  $("notice").textContent=result.duplicate?"Lead já existente; nenhum registro duplicado.":"Registro salvo. Tarefas atualizadas.";
+ }catch(e){
+  if(!saved&&state.pending)$("notice").textContent="Envio não confirmado. Repita o mesmo envio sem alterar os dados; o identificador será reutilizado.";
+  else $("notice").textContent=e.message;
+ }finally{state.busy=false;unlock();}
+}
+$("refresh-dashboard").addEventListener("click",reloadDashboard);
 function searchMatches(...values){
  const normalize=value=>String(value??"").toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{Diacritic}/gu,"");
  const query=normalize($("search").value.trim());
@@ -173,10 +237,10 @@ function renderRecords(){
   submitForm([field("Registro da etapa","observacao","textarea")],"Concluir etapa",values=>mutate("advance",payload(values))),
  );
 }return e;}]]){const n=$(id);n.replaceChildren(...rows.filter(recordMatches).map(fn));if(!n.children.length)n.append(el("p","Nenhum registro."));}}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==b.dataset.tab)));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{if(state.busy)return;document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!==b.dataset.tab);document.querySelectorAll("[data-tab]").forEach(tab=>tab.setAttribute("aria-pressed",String(tab===b)));}));
 $("new-lead").addEventListener("submit",e=>{e.preventDefault();mutate("createLead",Object.fromEntries(new FormData(e.target)));});
-$("search").addEventListener("input",()=>{if(state.data)renderRecords();});
-for(const id of ["filter-origin","filter-service"])$(id).addEventListener("change",renderLeads);
+$("search").addEventListener("input",()=>{if(state.data&&!state.busy&&!state.pending&&!state.stale)renderRecords();});
+for(const id of ["filter-origin","filter-service"])$(id).addEventListener("change",()=>{if(state.data&&!state.busy&&!state.pending&&!state.stale)renderLeads();});
 $("login").disabled=false;
 $("login").addEventListener("click",()=>location.assign("/api/crm?op=login"));
 $("logout").addEventListener("click",async()=>{try{const response=await fetch("/api/crm?op=logout",{method:"POST",credentials:"same-origin"});if(!response.ok)throw Error();location.assign("/crm.html");}catch{$("notice").textContent="Não foi possível sair. Tente novamente.";}});

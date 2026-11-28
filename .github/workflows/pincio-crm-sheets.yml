@@ -23,4 +23,5 @@ jobs:
       - run: npm run test:platform
       - run: npm audit --omit=dev
       - run: npx playwright install --with-deps chromium
+      - run: node tests/pincio-crm-ui.mjs
       - run: npm test
