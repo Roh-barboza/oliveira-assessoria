@@ -4,6 +4,8 @@ import {readFile} from "node:fs/promises";
 import vm from "node:vm";
 import {seal,unseal,permitted} from "../server/crm/auth.mjs";
 import {sheetsCall} from "../server/crm/sheets.mjs";
+import {handlePublicIntake} from "../server/crm/public-intake.mjs";
+import {createHmac} from "node:crypto";
 const code=await readFile("apps-script/pincio-crm/Code.gs","utf8");
 const context=vm.createContext({});vm.runInContext(code,context);
 const apply=context.apply_,now="2026-11-28T12:00:00.000Z",actor="admin@example.invalid";
@@ -238,4 +240,53 @@ test("Sheets transport identifies deployment errors without forwarding or exposi
  await assert.rejects(sheetsCall(input,env,async()=>Response.json({ok:false,status:503,error:"Base em homologação."})),e=>e.diagnostic==="script_mode");
  await assert.rejects(sheetsCall(input,env,async()=>Response.json({ok:false,status:503,error:"Serviço temporariamente indisponível."})),e=>e.diagnostic==="script_internal");
  await assert.rejects(sheetsCall(input,env,async()=>Response.json({ok:false,status:403,error:"Acesso não autorizado."})),e=>e.diagnostic==="script_access"&&e.status===403);
+});
+
+
+test("public contact form reaches signed Sheets intake, creates first-contact task and fails closed",async()=>{
+ const origin="https://pincio.example.invalid";
+ const env={PINCIO_LEADS_ENABLED:"1",PINCIO_CRM_SCRIPT_URL:"https://script.google.com/macros/s/example/exec",PINCIO_CRM_SHARED_SECRET:"synthetic-public-key".repeat(3)};
+ const s=state();
+ const services=["Passaporte italiano","AIRE","Fast It","Estado civil","Montagem de pasta para processos","Imposto de Renda","Processo administrativo","Não sei qual serviço preciso"];
+ s.FLUXOS=services.map(servico=>({servico,ordem:1,etapa:"Triagem",prazo_interno_dias:1}));
+ let calls=0,fail=false,limited=false;
+ const transport=async(url,options)=>{
+  calls++;
+  assert.equal(url,env.PINCIO_CRM_SCRIPT_URL);
+  assert.equal(options.method,"POST");
+  const envelope=JSON.parse(options.body);
+  assert.equal(envelope.sig,createHmac("sha256",env.PINCIO_CRM_SHARED_SECRET).update(envelope.ts+"."+envelope.payload).digest("base64url"));
+  const {actor:sender,action,data,id}=JSON.parse(envelope.payload);
+  assert.equal(sender,"public");assert.equal(action,"intake");
+  assert.deepEqual(Object.keys(data).sort(),["area","mensagem","nome","servico","whatsapp"]);
+  if(fail)return Response.json({ok:false,status:503,error:"private upstream detail"});
+  if(limited)return Response.json({ok:false,status:429,error:"private upstream detail"});
+  return Response.json({ok:true,data:apply(s,action,data,sender,id,now)});
+ };
+ const body={nome:"Contato fictício",whatsapp:"11900000000",area:"Assessoria Brasil e Itália",mensagem:"[AIRE] Dúvida",website:""};
+ const request=(data=body,from=origin)=>new Request(origin+"/api/leads",{method:"POST",headers:{origin:from,"content-type":"application/json"},body:JSON.stringify(data)});
+ const run=(data=body,from=origin,configuration=env)=>handlePublicIntake(request(data,from),configuration,new Set([origin]),transport);
+ assert.equal((await run(body,origin,{...env,PINCIO_LEADS_ENABLED:"0"})).status,503);
+ assert.equal((await run(body,"https://other.invalid")).status,403);
+ assert.equal((await run({...body,website:"bot"})).status,422);
+ assert.equal((await run({...body,cpf:"00000000000"})).status,422);
+ assert.equal(calls,0);
+ for(const servico of services){
+  const payload={...body,whatsapp:String(11900000000+services.indexOf(servico)),mensagem:"["+servico+"] Consulta fictícia"};
+  const res=await run(payload);
+  assert.equal(res.status,201);
+  const first=await res.json();assert.match(first.protocol,/^[a-f0-9-]{36}$/i);
+  const repeated=await run(payload);assert.equal(repeated.status,200);assert.equal((await repeated.json()).protocol,first.protocol);
+  assert.equal(s.LEADS.find(row=>row.id===first.protocol).origem,"site");
+  assert.equal(s.LEADS.find(row=>row.id===first.protocol).servico,servico);
+  assert.equal(s.TAREFAS.filter(row=>row.lead_id===first.protocol&&row.tipo==="primeiro_contato").length,1);
+ }
+ assert.equal(s.LEADS.length,services.length);
+ assert.equal(s.TAREFAS.length,services.length);
+ assert.equal(apply(s,"dashboard",{},actor,"dashboard",now).metrics.leads,services.length);
+ fail=true;
+ const failed=await run();assert.equal(failed.status,503);assert.doesNotMatch(await failed.text(),/private upstream detail/);
+ fail=false;limited=true;
+ const quota=await run();assert.equal(quota.status,429);assert.equal(quota.headers.get("Retry-After"),"3600");
+ assert.equal(s.LEADS.length,services.length);
 });

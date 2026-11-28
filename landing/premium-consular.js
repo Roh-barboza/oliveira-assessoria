@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
       nome: String(data.get("nome") || "").trim(),
       whatsapp: String(data.get("whatsapp") || "").trim(),
       area: data.get("area"),
+      website: String(data.get("website") || ""),
       mensagem: `[${data.get("servico")}] ${data.get("mensagem") || ""}`.trim(),
     };
     if (data.get("website")) {
