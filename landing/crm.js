@@ -49,6 +49,7 @@ function lockButtons(){
 async function reloadDashboard(){
  if(state.busy)return;
  state.busy=true;const unlock=lockButtons();
+ $("notice").textContent="Atualizando painel…";
  try{await refresh();$("notice").textContent=state.pending?"Painel atualizado. Há uma operação não confirmada; repita o mesmo envio para verificar sem duplicar.":"Painel atualizado.";}
  catch(e){if(state.data)setStale(true);$("notice").textContent=e.message;}
  finally{state.busy=false;unlock();}
