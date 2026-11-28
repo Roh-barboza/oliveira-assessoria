@@ -199,3 +199,32 @@ test("the administrator can reassign follow-ups and change cadence, and a pendin
   assert.equal(s.PROCESSOS[0].ordem, 1);
   assert.equal(s.TAREFAS.at(-1).status, "pendente");
 });
+
+
+test("personal template setup checks empty finance-ready sandbox and does not enable live data",async()=>{
+ const setup=await readFile("apps-script/pincio-crm/Setup.gs","utf8");
+ const properties=new Map(),values=state();values.PARCELAS=[];values.RECEBIMENTOS=[];values.CONFIG=[{chave:"modo",valor:"homologacao"}];
+ const spreadsheet={getId:()=>"synthetic-sheet"};
+ const sandbox=vm.createContext({
+   SpreadsheetApp:{getActiveSpreadsheet:()=>spreadsheet,openById:()=>spreadsheet},
+   PropertiesService:{getScriptProperties:()=>({getProperty:k=>properties.get(k)||null,setProperties:o=>Object.entries(o).forEach(([k,v])=>properties.set(k,v))})},
+   LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})}
+ });
+ vm.runInContext(code+"\n"+setup,sandbox);
+ sandbox.load_=()=>({state:values});
+ const configured=sandbox.configureCrmFromBoundSheet();
+ assert.equal(configured.tabs,14);
+ assert.equal(configured.secretReady,false);
+ assert.equal(properties.get("PINCIO_CRM_SHEET_ID"),"synthetic-sheet");
+ assert.equal(properties.get("PINCIO_CRM_ADMIN_EMAIL"),actor);
+ assert.equal(sandbox.checkCrmSetup().adminReady,true);
+ assert.equal(values.CONFIG[0].valor,"homologacao");
+ values.LEADS.push({id:"synthetic"});
+ assert.throws(()=>sandbox.configureCrmFromBoundSheet(),/cópia vazia/);
+});
+
+test("single-file installation bundle matches source",async()=>{
+ const setup=await readFile("apps-script/pincio-crm/Setup.gs","utf8");
+ const bundled=await readFile("docs/pincio/install/PINCIO_CRM.gs","utf8");
+ assert.equal(bundled.split("\n").slice(1).join("\n"),code.trimEnd()+"\n\n"+setup.trimEnd()+"\n");
+});
