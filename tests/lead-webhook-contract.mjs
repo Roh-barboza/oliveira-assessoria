@@ -34,9 +34,10 @@ try {
     executablePath: browserExecutablePath(),
     args: ["--no-sandbox"],
   });
-  const context = await browser.newContext();
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   const requests = [];
+  const protocol = "12345678-1234-4123-8123-123456789abc";
   let rejectWebhook = false;
   let delayWebhook = false;
 
@@ -58,10 +59,21 @@ try {
     await route.fulfill({
       status: rejectWebhook ? 503 : 200,
       headers,
-      body: JSON.stringify({ ok: !rejectWebhook, protocol: "12345678-1234-4123-8123-123456789abc" }),
+      body: JSON.stringify({ ok: !rejectWebhook, protocol }),
     });
   });
-  await page.goto(origin + "/index.html", { waitUntil: "domcontentloaded" });
+  await page.goto(origin + "/servicos.html", { waitUntil: "domcontentloaded" });
+  await page.locator('.catalog-section a[href="/#contato"]').click();
+  await page.waitForURL(origin + "/#contato");
+  for (const service of [
+    "Passaporte italiano", "AIRE", "Fast It", "Estado civil",
+    "Montagem de pasta para processos", "Imposto de Renda",
+    "Processo administrativo", "Não sei qual serviço preciso",
+  ]) {
+    const query = new URLSearchParams({ servico: service });
+    await page.goto(origin + "/?" + query + "#contato", { waitUntil: "domcontentloaded" });
+    assert.equal(await page.locator('#consular-form [name="servico"]').inputValue(), service);
+  }
   const form = page.locator("#consular-form");
   await form.locator('[name="nome"]').fill("Contato sintético de teste");
   await form.locator('[name="whatsapp"]').fill("(11) 90000-0000");
@@ -72,7 +84,7 @@ try {
   await form.locator('button[type="submit"]').click();
   await page
     .getByText(
-      "Solicitação enviada. Aguarde a confirmação de recebimento pela equipe.",
+      "Solicitação enviada. Aguarde a confirmação de recebimento pela equipe. Protocolo: " + protocol,
     )
     .waitFor();
   assert.equal(requests.length, 1);
@@ -82,6 +94,7 @@ try {
     nome: "Contato sintético de teste",
     whatsapp: "(11) 90000-0000",
     area: "Assessoria Brasil e Itália",
+    website: "",
     mensagem: "[AIRE] Somente teste de contrato; não enviar",
   });
   assert.equal(await form.locator('[name="nome"]').inputValue(), "");
@@ -132,7 +145,7 @@ try {
   });
   await page
     .getByText(
-      "Solicitação enviada. Aguarde a confirmação de recebimento pela equipe.",
+      "Solicitação enviada. Aguarde a confirmação de recebimento pela equipe. Protocolo: " + protocol,
     )
     .waitFor();
   assert.equal(

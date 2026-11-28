@@ -58,7 +58,7 @@ test("documentary Pincio photograph has source, license, local derivatives and v
     license.source,
     /commons\.wikimedia\.org\/wiki\/File:Piazza_del_Popolo_in_Rome_01\.jpg/,
   );
-  assert.equal(license.derivatives.length, 6);
+  assert.equal(license.derivatives.length, 7);
   for (const derivative of license.derivatives) {
     const bytes = await readFile(derivative.file);
     assert.equal(bytes.length, derivative.bytes);

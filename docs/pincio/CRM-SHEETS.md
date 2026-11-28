@@ -20,9 +20,7 @@ Após instalar o aplicativo web, confira que uma chamada sem assinatura é recus
 
 ## Hospedagem alternativa do CRM e formulário
 
-`wrangler.crm.jsonc` empacota o site estático e os dois endpoints do CRM em Cloudflare Workers. O adaptador não migra as APIs da plataforma legada. Para testar sem publicar, execute `npx wrangler dev --config wrangler.crm.jsonc`. Para checar o empacotamento, execute `npx wrangler deploy --config wrangler.crm.jsonc --dry-run`.
-
-Para homologação remota, use um Worker dedicado no plano gratuito, com subdomínio `workers.dev`, um cliente OAuth próprio e a planilha fictícia. Configure segredos com `wrangler secret put NOME --config wrangler.crm.jsonc`. Aplique a mesma origem HTTPS no Google e em `PINCIO_CRM_ORIGIN`, pois o formulário e o CRM só aceitam chamadas da própria origem. Publique com as flags desativadas e habilite cada integração nesse Worker após validar seu componente. Antes de usar dados reais, confirme os termos da conta, as cotas, o acesso à planilha e a estratégia de rollback. O site atual continua servido pelo projeto Vercel existente.
+[`wrangler.crm.jsonc`](../../wrangler.crm.jsonc) empacota o site estático e os dois endpoints do CRM em Cloudflare Workers. Use o ambiente `homologacao` para a validação remota com base fictícia. Consulte o [checklist de liberação](GO-LIVE.md) para o roteiro, os limites do plano e o rollback.
 
 - [Termos da Vercel](https://vercel.com/legal/terms)
 - [Limites do Cloudflare Workers](https://developers.cloudflare.com/workers/platform/limits/)
