@@ -49,7 +49,8 @@ export async function handleCrm(req,env){
   return reply({ok:true,data:await sheetsCall({actor:session.email,action:op,data,id},env)});
  }catch(e){
   if(op==="callback"&&req.method==="GET"){
-   const reason=stage==="planilha"&&e.status===403?"planilha_acesso":stage;
+   const permittedDiagnostics=new Set(["server_config","redirect_invalid","deployment_access","deployment_missing","upstream_http","response_format","timeout","network","script_config","script_mode","script_schema","script_lock","script_internal","script_rejected"]);
+   const reason=stage==="planilha"?(e.status===403?"planilha_acesso":permittedDiagnostics.has(e.diagnostic)?"base_"+e.diagnostic:"planilha"):stage;
    console.warn("PINCIO CRM callback:",reason);
    return callbackError(reason);
   }

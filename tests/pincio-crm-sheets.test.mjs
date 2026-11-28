@@ -228,3 +228,14 @@ test("single-file installation bundle matches source",async()=>{
  const bundled=await readFile("docs/pincio/install/PINCIO_CRM.gs","utf8");
  assert.equal(bundled.split("\n").slice(1).join("\n"),code.trimEnd()+"\n\n"+setup.trimEnd()+"\n");
 });
+
+
+test("Sheets transport identifies deployment errors without forwarding or exposing secrets",async()=>{
+ const env={PINCIO_CRM_SCRIPT_URL:"https://script.google.com/macros/s/example/exec",PINCIO_CRM_SHARED_SECRET:"x".repeat(32)};
+ const input={actor,action:"dashboard"};
+ await assert.rejects(sheetsCall(input,env,async()=>Response.redirect("https://accounts.google.com/signin",302)),e=>e.diagnostic==="deployment_access");
+ await assert.rejects(sheetsCall(input,env,async()=>new Response("<html>unexpected</html>")),e=>e.diagnostic==="response_format");
+ await assert.rejects(sheetsCall(input,env,async()=>Response.json({ok:false,status:503,error:"Base em homologação."})),e=>e.diagnostic==="script_mode");
+ await assert.rejects(sheetsCall(input,env,async()=>Response.json({ok:false,status:503,error:"Serviço temporariamente indisponível."})),e=>e.diagnostic==="script_internal");
+ await assert.rejects(sheetsCall(input,env,async()=>Response.json({ok:false,status:403,error:"Acesso não autorizado."})),e=>e.diagnostic==="script_access"&&e.status===403);
+});
