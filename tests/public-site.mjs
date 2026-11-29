@@ -258,6 +258,17 @@ try {
   const removedNames = ["Registro de filhos", "Certidão italiana", "Carta d'identità",
     "Outra regularização consular", "INSS e benefícios", "Organização documental"];
   await page.goto(base);
+  // The approved visual motion must remain in every release, without touching intake.
+  await page.locator(".passport-feature").scrollIntoViewIfNeeded();
+  assert.equal(await page.locator(".passport-feature .passport-cover").count(), 1);
+  await page.waitForFunction(() => document.querySelector(".passport-cover")?.naturalWidth > 0);
+  assert.equal(await page.locator(".passport-feature__link").getAttribute("href"), "servicos/passaporte-italiano.html");
+  assert.equal(await page.locator(".hero-title__brand").innerText(), "PINCIO.");
+  assert.equal(await page.locator(".pincio-rome-scene picture img").count(), 1);
+  assert.equal(await page.locator(".service-art--register, .service-art--folder").count(), 2);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await page.locator(".hero-title__brand").evaluate(el => getComputedStyle(el).animationName), "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const publicOptions = await page.locator('#consular-form select[name="servico"] option').allTextContents();
   const publicCards = await page.locator(".service-card, .brazil-card").allTextContents();
   for (const name of removedNames) {
