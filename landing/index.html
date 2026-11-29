@@ -13,6 +13,9 @@
 
     <link rel="stylesheet" href="premium-consular.css" />
     <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/photo-motion.css" />
+    <link rel="stylesheet" href="/service-motion.css" />
+    <link rel="stylesheet" href="/page-motion.css" />
     <link rel="icon" href="/assets/logo-mark-pincio.svg" type="image/svg+xml" />
     <script>
       document.documentElement.classList.add("js");
@@ -114,7 +117,12 @@
         <div class="hero-grid shell">
           <div class="hero-copy">
             <p class="eyebrow"><span></span> Brasil & Itália</p>
-            <h1>PINCIO.<br />Sua assessoria, <em>sem fronteiras.</em></h1>
+            <h1>
+              <span class="hero-title__brand">PINCIO.</span>
+              <span class="hero-title__line">
+                Sua assessoria, <em>sem fronteiras.</em>
+              </span>
+            </h1>
             <p class="hero-text">
               Serviços consulares e documentais no Brasil e na Itália. Cuidamos
               de demandas administrativas brasileiras com organização,
@@ -187,7 +195,8 @@
             </div>
           </div>
           <figure class="hero-image-wrap pincio-photo">
-            <picture
+            <div class="pincio-rome-scene">
+<picture
               ><source
                 type="image/avif"
                 srcset="
@@ -212,6 +221,7 @@
                 loading="eager"
                 decoding="async"
             /></picture>
+</div>
             <figcaption class="photo-credit">
               Roma vista da Terrazza del Pincio. Foto:
               <a
@@ -263,33 +273,50 @@
             inicia contratação.
           </p>
         </div>
-        <div class="services-grid">
-          <a
-            class="service-card service-card--primary"
-            href="servicos/passaporte-italiano.html"
-            ><span class="service-number">01</span
-            ><svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M5 3h14v18H5z M16 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M8 17h8 M12 6v8m-4-4h8"
-              />
-            </svg>
+        <article class="passport-feature">
+          <div class="passport-scene" aria-hidden="true">
+            <img
+              class="passport-cover"
+              src="/assets/pincio-passaporte-italiano.webp"
+              alt=""
+              width="540"
+              height="765"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="passport-feature__copy">
             <h3>Passaporte italiano</h3>
-            <p>
-              Agendamento assistido exclusivamente para renovação do passaporte
-              italiano. Para primeira emissão, apenas apoio documental, sem
-              agendamento.
+            <p>Agendamento assistido para a renovação do seu passaporte italiano.</p>
+            <a class="passport-feature__link" href="servicos/passaporte-italiano.html">
+              Conhecer o serviço
+            </a>
+            <p class="passport-feature__note">
+              <strong>Primeira emissão</strong>
+              Apoio documental, sem agendamento.
             </p>
-            <b>Conhecer o serviço <span>→</span></b></a
-          >
+          </div>
+        </article>
+        <details class="passport-feature__credit">
+          <summary>Créditos da imagem</summary>
+          <p>
+            Passaporte:
+            <a
+              href="https://commons.wikimedia.org/wiki/File:Passaporto_italiano.jpg"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Posotivoli / Wikimedia Commons</a
+            >
+            ·
+            <a
+              href="https://creativecommons.org/licenses/by-sa/4.0/"
+              target="_blank"
+              rel="license noopener noreferrer"
+              >CC BY-SA 4.0</a
+            >, com recorte e ajuste de perspectiva.
+          </p>
+        </details>
+        <div class="services-grid services-grid--after-passport">
           <a class="service-card" href="servicos/aire.html"
             ><span class="service-number">02</span
             ><svg
@@ -304,6 +331,13 @@
             >
               <path d="m3 11 9-8 9 8 M5 10v11h14V10 M10 21v-7h4v7" />
             </svg>
+            <span class="service-art service-art--register" aria-hidden="true">
+              <span class="service-art__paper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="m3 11 9-8 9 8M6 10v10h12V10m-8 10v-6h4v6" />
+                </svg>
+              </span>
+            </span>
             <h3>AIRE</h3>
             <p>
               Preparação para primeira inscrição, atualização de endereço,
@@ -371,6 +405,9 @@
             >
               <path d="M3 6h7l2 3h9v12H3z" />
             </svg>
+            <span class="service-art service-art--folder" aria-hidden="true">
+              <span class="service-art__paper"></span>
+            </span>
             <h3>Montagem de pasta para processos</h3>
             <p>
               Conferência e montagem de pasta documental para processos de
@@ -739,6 +776,7 @@
       ><span>Fale conosco</span></a
     >
     <script src="premium-consular.js" defer></script>
+    <script src="/scroll-motion.js" defer></script>
     <script src="/site.js" defer></script>
   </body>
 </html>
