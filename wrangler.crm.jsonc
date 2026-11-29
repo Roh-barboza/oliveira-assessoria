@@ -24,6 +24,6 @@
     "directory": "./landing",
     "binding": "ASSETS",
     "html_handling": "none",
-    "run_worker_first": ["/", "/api/*", "/crm.html"]
+    "run_worker_first": true
   }
 }

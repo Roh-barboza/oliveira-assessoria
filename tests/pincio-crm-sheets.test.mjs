@@ -228,7 +228,11 @@ test("personal template setup checks empty finance-ready sandbox and does not en
 test("single-file installation bundle matches source",async()=>{
  const setup=await readFile("apps-script/pincio-crm/Setup.gs","utf8");
  const bundled=await readFile("docs/pincio/install/PINCIO_CRM.gs","utf8");
- assert.equal(bundled.split("\n").slice(1).join("\n"),code.trimEnd()+"\n\n"+setup.trimEnd()+"\n");
+ const normalizeEol=value=>value.replace(/\r\n/g,"\n");
+ assert.equal(
+  normalizeEol(bundled).split("\n").slice(1).join("\n"),
+  normalizeEol(code).trimEnd()+"\n\n"+normalizeEol(setup).trimEnd()+"\n",
+ );
 });
 
 
