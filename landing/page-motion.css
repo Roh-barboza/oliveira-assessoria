@@ -162,3 +162,43 @@
     to { color: #e1c98e; }
   }
 }
+
+
+/* Typography motion: progressive enhancement, with the original semantic text intact.
+   No animation is applied to forms, menu controls or the CRM. */
+@media (prefers-reduced-motion: no-preference) {
+  .kinetic-ready .hero-title__brand,
+  .kinetic-ready .hero-title__line,
+  .kinetic-ready .hero-title__line em {
+    animation: none;
+  }
+  .kinetic-word { display: inline-block; white-space: nowrap; }
+  .kinetic-letter { display: inline-block; }
+  .kinetic-hero .kinetic-letter,
+  .kinetic-hero .kinetic-word {
+    animation: pincio-letter-rise 740ms cubic-bezier(.18,.82,.23,1)
+      calc(45ms + var(--kinetic-index, 0) * 45ms) backwards;
+  }
+  .kinetic-hero .hero-title__line .kinetic-word {
+    animation-duration: 830ms;
+    animation-delay: calc(180ms + var(--kinetic-index, 0) * 75ms);
+  }
+  .kinetic-enter .kinetic-word {
+    animation: pincio-word-rise 650ms cubic-bezier(.2,.78,.23,1)
+      calc(var(--kinetic-index, 0) * 45ms) backwards;
+  }
+  .kinetic-enter .kinetic-word:last-child {
+    animation-duration: 760ms;
+  }
+  @keyframes pincio-letter-rise {
+    from { opacity: .45; transform: translate3d(0,.24em,0) rotate(-3deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pincio-word-rise {
+    from { opacity: .6; transform: translate3d(0,.28em,0); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-letter, .kinetic-word { animation: none !important; transform: none !important; }
+}
