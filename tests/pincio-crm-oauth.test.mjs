@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { handleCrm } from "../server/crm/http.mjs";
 import { seal } from "../server/crm/auth.mjs";
+import worker from "../server/crm/worker.mjs";
 
 const origin = "https://crm.example.invalid";
 const email = "admin@example.invalid";
@@ -70,4 +71,32 @@ test("Google OAuth requires state, verified allowlisted identity and active Shee
   const logout = await call("op=logout", { method: "POST", headers: { cookie: session, origin } });
   assert.equal(logout.status, 303);
   assert.match(logout.headers.get("Set-Cookie"), /Max-Age=0/);
+});
+
+test("Worker secures every static response and keeps private pages uncached", async () => {
+  const requested = [];
+  const env = {
+    ASSETS: {
+      fetch: async request => {
+        requested.push(new URL(request.url).pathname);
+        return new Response("<html>fixture</html>", {
+          headers: { "Content-Type": "text/html" },
+        });
+      },
+    },
+  };
+  const call = path => worker.fetch(new Request(origin + path), env);
+  const home = await call("/");
+  assert.equal(requested[0], "/index.html");
+  assert.equal(home.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(home.headers.get("X-Frame-Options"), "DENY");
+  assert.equal(home.headers.get("X-Robots-Tag"), "noindex, nofollow");
+  assert.equal(home.headers.get("Permissions-Policy"), "camera=(), microphone=(), geolocation=()");
+
+  const checklist = await call("/ir/formulario.html");
+  assert.equal(checklist.headers.get("Cache-Control"), "no-store, private");
+
+  const crm = await call("/crm.html");
+  assert.equal(crm.headers.get("Cache-Control"), "no-store, private");
+  assert.match(crm.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
 });
