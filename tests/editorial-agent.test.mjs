@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, mkdir, writeFile, stat } from "node:fs/promises";
 import { readdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { tmpdir } from "node:os";
+import { platform, tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
@@ -93,7 +93,7 @@ test("gera rascunho local com busca simulada, fontes permitidas e aprovação fa
     assert.equal(draft.status, "draft");
     assert.deepEqual(draft.review, { approved: false, reviewer: null, approvedAt: null, notes: "" });
     assert.equal(draft.sources[0].accessedAt, "2026-11-27");
-    assert.equal(file.mode & 0o777, 0o600);
+    if (platform() !== "win32") assert.equal(file.mode & 0o777, 0o600);
     assert.equal(request.options.headers.Authorization, "Bearer mock-secret");
     assert.equal(await readFile(path, "utf8").then((v) => v.includes("mock-secret")), false);
     await assert.rejects(
