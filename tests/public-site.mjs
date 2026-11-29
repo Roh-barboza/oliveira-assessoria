@@ -568,5 +568,10 @@ try {
   );
 } finally {
   await browser.close();
-  server?.close();
+  if (server) {
+    await new Promise((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+      server.closeAllConnections?.();
+    });
+  }
 }
