@@ -30,8 +30,8 @@ test("PINCIO canonical, Italian brand assets and safe technical continuity", asy
     readFile("server/platform/pdf.mjs", "utf8"),
     readFile("api/operacional.mjs", "utf8"),
   ]);
-  assert.match(index, /https:\/\/pincio-assessoria\.vercel\.app/);
-  assert.match(siteMap, /https:\/\/pincio-assessoria\.vercel\.app/);
+  assert.match(index, /https:\/\/pincio-homologacao\.oliveira-assessoria-site\.workers\.dev/);
+  assert.match(siteMap, /https:\/\/pincio-homologacao\.oliveira-assessoria-site\.workers\.dev/);
   assert.doesNotMatch(siteMap, /oliveira-assessoria\.vercel\.app/);
   assert.match(pdf, /PINCIO ASSESSORIA INTERNACIONAL/);
   assert.match(api, /https:\/\/pincio-assessoria\.vercel\.app/);
