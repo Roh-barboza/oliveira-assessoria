@@ -5,12 +5,23 @@
   "summary": "Entenda a finalidade do AIRE, quando a inscrição é necessária e por que manter o cadastro atualizado pelo FAST IT.",
   "category": "Serviços consulares",
   "slug": "aire-o-que-e-e-quem-precisa-se-inscrever",
+  "coverImage": {
+    "src": "/assets/pincio-roma-1600.webp",
+    "alt": "Vista de Roma a partir da Terrazza del Pincio",
+    "creditUrl": "/creditos.html",
+    "license": "CC BY-SA 4.0"
+  },
+  "relatedService": {
+    "name": "Assessoria administrativa para AIRE",
+    "href": "/servicos/aire.html",
+    "ctaHref": "/#contato"
+  },
   "createdAt": "2026-11-30T00:44:21.388Z",
   "status": "draft",
   "body": [
     {
       "type": "paragraph",
-      "text": "O AIRE (Anagrafe degli Italiani Residenti all'Estero) é o cadastro de cidadãos italianos que residem fora da Itália. É um procedimento administrativo diferente do reconhecimento da cidadania italiana e permite organizar os dados de residência perante as autoridades competentes.",
+      "text": "O AIRE (Anagrafe degli Italiani Residenti all'Estero) é o cadastro de cidadãos italianos que residem fora da Itália. É um procedimento administrativo diferente do reconhecimento da cidadania italiana e permite organizar os dados de residência perante as autoridades competentes. As regras nacionais receberam novas disposições em 2026, por isso a orientação vigente do consulado responsável deve ser conferida antes do pedido.",
       "level": null,
       "items": [],
       "sourceIds": [
@@ -27,7 +38,7 @@
     },
     {
       "type": "paragraph",
-      "text": "De acordo com o Ministério das Relações Exteriores italiano, o registro abrange quem transfere sua residência ao exterior por período superior a doze meses e quem já vive fora da Itália, inclusive cidadãos nascidos no exterior ou que adquiriram a cidadania posteriormente. Há exceções específicas, como deslocamentos de curta duração e determinadas categorias em serviço oficial.",
+      "text": "De acordo com o Ministério das Relações Exteriores italiano, devem se inscrever os cidadãos que fixam no exterior sua residência habitual e aqueles que já residem fora sem cadastro. Em geral, não se inscrevem pessoas que permanecem no exterior por menos de doze meses, trabalhadores sazonais e determinadas categorias em serviço oficial; a página oficial também descreve uma hipótese facultativa específica.",
       "level": null,
       "items": [],
       "sourceIds": [
@@ -136,7 +147,7 @@
       "url": "https://www.esteri.it/it/servizi-opportunita/italiani-all-estero/aire_0/",
       "publisher": "Ministero degli Affari Esteri e della Cooperazione Internazionale",
       "datePublished": null,
-      "accessedAt": "2026-11-29",
+      "accessedAt": "2026-11-30",
       "supports": [
         "Obrigação, exceções, prazo e transferência"
       ]
@@ -147,7 +158,7 @@
       "url": "https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/anagrafe-degli-italiani-residenti-allestero-aire/",
       "publisher": "Consulado-Geral da Itália em São Paulo",
       "datePublished": null,
-      "accessedAt": "2026-11-29",
+      "accessedAt": "2026-11-30",
       "supports": [
         "Atualização cadastral, serviços e particularidades da sede"
       ]
@@ -158,7 +169,7 @@
       "url": "https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/anagrafe-degli-italiani-residenti-allestero-aire/como-criar-sua-conta-no-portal-fast-it/",
       "publisher": "Consulado-Geral da Itália em São Paulo",
       "datePublished": null,
-      "accessedAt": "2026-11-29",
+      "accessedAt": "2026-11-30",
       "supports": [
         "Finalidade e serviços do portal"
       ]

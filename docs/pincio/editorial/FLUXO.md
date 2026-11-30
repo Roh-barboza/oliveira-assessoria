@@ -39,7 +39,7 @@ As operações de pesquisa e de publicação têm flags de ativação independen
 
 ## Formato dos artigos
 
-Cada rascunho contém pauta encontrada, título, resumo, categoria, blocos de texto, referências explícitas, fontes com órgão e datas de consulta, pontos de revisão e estado de aprovação. A lista pública exibe artigos aprovados; cada artigo mostra suas fontes, data e aviso informativo.
+Cada rascunho contém pauta encontrada, título, resumo, categoria, imagem de capa local licenciada, serviço relacionado, CTA, blocos de texto, referências explícitas, fontes com órgão e datas de consulta, pontos de revisão e estado de aprovação. A lista pública exibe artigos aprovados; cada artigo mostra capa e créditos, fontes, data, metadados Open Graph, dados estruturados e aviso informativo.
 
 ## Testes
 
