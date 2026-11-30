@@ -8,7 +8,7 @@ const START = "<!-- PINCIO-EDITORIAL-ARTICLES:START -->";
 const END = "<!-- PINCIO-EDITORIAL-ARTICLES:END -->";
 const EMPTY_START = "<!-- PINCIO-EDITORIAL-EMPTY:START -->";
 const EMPTY_END = "<!-- PINCIO-EDITORIAL-EMPTY:END -->";
-const DEFAULT_ORIGIN = "https://pincio-assessoria.vercel.app";
+const DEFAULT_ORIGIN = "https://pincio-homologacao.oliveira-assessoria-site.workers.dev";
 const CATEGORIES = new Set(["Serviços consulares", "Documentação", "Brasil", "Itália"]);
 
 const escapeHtml = (value) =>

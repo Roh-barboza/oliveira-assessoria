@@ -1,0 +1,176 @@
+{
+  "topicFound": "AIRE: cadastro de cidadãos italianos residentes no exterior",
+  "requestedTopic": "O que é AIRE e quem precisa se inscrever?",
+  "title": "AIRE: o que é e quem precisa se inscrever?",
+  "summary": "Entenda a finalidade do AIRE, quando a inscrição é necessária e por que manter o cadastro atualizado pelo FAST IT.",
+  "category": "Serviços consulares",
+  "slug": "aire-o-que-e-e-quem-precisa-se-inscrever",
+  "createdAt": "2026-11-30T00:44:21.388Z",
+  "status": "draft",
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "O AIRE (Anagrafe degli Italiani Residenti all'Estero) é o cadastro de cidadãos italianos que residem fora da Itália. É um procedimento administrativo diferente do reconhecimento da cidadania italiana e permite organizar os dados de residência perante as autoridades competentes.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Quem precisa se inscrever?",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "De acordo com o Ministério das Relações Exteriores italiano, o registro abrange quem transfere sua residência ao exterior por período superior a doze meses e quem já vive fora da Itália, inclusive cidadãos nascidos no exterior ou que adquiriram a cidadania posteriormente. Há exceções específicas, como deslocamentos de curta duração e determinadas categorias em serviço oficial.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando há transferência de residência ao exterior, a declaração deve ser apresentada ao consulado competente em até 90 dias da transferência. Em situações específicas, a inscrição pode ocorrer de ofício. Quem teve a cidadania reconhecida recentemente deve verificar as instruções da sede responsável e sua situação cadastral antes de encaminhar outro pedido.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "AIRE e FAST IT: qual é a diferença?",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "O AIRE é o cadastro; o FAST IT é o portal oficial de serviços consulares que permite consultar a situação cadastral e encaminhar solicitações disponíveis. Criar uma conta no portal não equivale à conclusão da inscrição.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Como se preparar",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "list",
+      "text": "",
+      "level": null,
+      "items": [
+        "Identifique o consulado competente pelo endereço de residência.",
+        "Confira a documentação solicitada pela sede responsável.",
+        "Verifique se os dados correspondem aos documentos.",
+        "Acompanhe a solicitação e responda a pedidos de complementação."
+      ],
+      "sourceIds": [
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Por que manter o cadastro atualizado?",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "O cadastro é relevante para serviços consulares e exercício de direitos eleitorais. O Consulado-Geral da Itália em São Paulo alerta que a falta de atualização, especialmente do endereço, pode atrasar procedimentos de passaporte. Mudanças de residência devem ser comunicadas conforme as orientações da circunscrição competente.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Em São Paulo, o FAST IT permite determinadas atualizações cadastrais, mas não substitui os procedimentos de registro civil. Consulte o setor competente se houve alteração no estado civil.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Como a PINCIO pode auxiliar",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "Precisa organizar os documentos para inscrição ou atualização do AIRE? Solicite uma análise administrativa à PINCIO. Os prazos, a análise e a efetivação do cadastro são responsabilidade dos órgãos públicos competentes.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S2"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Anagrafe Italiani residenti all’estero (A.I.R.E.)",
+      "url": "https://www.esteri.it/it/servizi-opportunita/italiani-all-estero/aire_0/",
+      "publisher": "Ministero degli Affari Esteri e della Cooperazione Internazionale",
+      "datePublished": null,
+      "accessedAt": "2026-11-29",
+      "supports": [
+        "Obrigação, exceções, prazo e transferência"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Registro de italianos residentes no exterior (AIRE)",
+      "url": "https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/anagrafe-degli-italiani-residenti-allestero-aire/",
+      "publisher": "Consulado-Geral da Itália em São Paulo",
+      "datePublished": null,
+      "accessedAt": "2026-11-29",
+      "supports": [
+        "Atualização cadastral, serviços e particularidades da sede"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Por que é fundamental usar o portal FAST IT e como criar sua conta",
+      "url": "https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/anagrafe-degli-italiani-residenti-allestero-aire/como-criar-sua-conta-no-portal-fast-it/",
+      "publisher": "Consulado-Geral da Itália em São Paulo",
+      "datePublished": null,
+      "accessedAt": "2026-11-29",
+      "supports": [
+        "Finalidade e serviços do portal"
+      ]
+    }
+  ],
+  "reviewPoints": [
+    "Revisão humana de aplicabilidade territorial e aprovação editorial antes da publicação."
+  ],
+  "review": {
+    "approved": false,
+    "reviewer": null,
+    "approvedAt": null,
+    "notes": "Pesquisa em três fontes oficiais, aguardando aprovação."
+  }
+}
