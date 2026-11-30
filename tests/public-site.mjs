@@ -264,10 +264,18 @@ try {
   await page.waitForFunction(() => document.querySelector(".passport-cover")?.naturalWidth > 0);
   assert.equal(await page.locator(".passport-feature__link").getAttribute("href"), "servicos/passaporte-italiano.html");
   assert.equal(await page.locator(".hero-title__brand").innerText(), "PINCIO.");
+  assert.equal(await page.locator(".hero-title__brand .kinetic-letter").count(), 7);
+  assert.match(await page.locator(".hero-copy h1").getAttribute("aria-label"), /PINCIO\. Sua assessoria, sem fronteiras\./);
+  assert.ok(await page.locator(".hero-title__line .kinetic-word").count() >= 4);
+  await page.locator("#italia .section-heading h2").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector("#italia .section-heading h2")?.classList.contains("kinetic-enter"));
+  assert.equal(await page.locator("#italia .section-heading h2").textContent().then(s => s.trim()), "Sua vida consular italiana em ordem.");
+
   assert.equal(await page.locator(".pincio-rome-scene picture img").count(), 1);
   assert.equal(await page.locator(".service-art--register, .service-art--folder").count(), 2);
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await page.locator(".hero-title__brand").evaluate(el => getComputedStyle(el).animationName), "none");
+  assert.equal(await page.locator(".kinetic-letter").first().evaluate(el => getComputedStyle(el).animationName), "none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const publicOptions = await page.locator('#consular-form select[name="servico"] option').allTextContents();
   const publicCards = await page.locator(".service-card, .brazil-card").allTextContents();
