@@ -1,8 +1,9 @@
-# Fechamento operacional PINCIO — 29/11/2026
+# Fechamento operacional PINCIO — 30/11/2026
 
 ## Ambiente confirmado
 - Worker pincio-homologacao, origem https://pincio-homologacao.oliveira-assessoria-site.workers.dev.
-- Visual publicado: versão 247d03a0-811f-45e8-9865-71981811cdbe, commit e8806ae8035657acd1cc3df718605a6515a4c710.
+- Versão publicada após a integração editorial: 5234b42d-8549-43fa-b2c4-687bda13bfb8, deployment b8f2d18a-c92f-4016-8490-8fd4e156548c, commit 984c9567bb285e5d281e37d499f0170f39286177.
+- Versão visual anterior preservada: 247d03a0-811f-45e8-9865-71981811cdbe. O visual aprovado não foi redesenhado.
 - Workers Builds conectado à branch feature/pincio-crm-sheets, com testes, --keep-vars e flags explícitas.
 - Rollback anterior: cd88b4ab-ba83-4939-bad9-f4bdd2c32e27. Não reverter registros sem reconciliação.
 - Vercel preservada como referência.
@@ -14,6 +15,15 @@
 - Confirmar identificação legal da prestadora/controlador e canal de privacidade. Não divulgar e-mail pessoal de login.
 - Rascunho AIRE exige revisão humana registrada. Não declarar publicação sem conferência ao vivo.
 - Preservar noindex até aprovação comercial; manter CRM, APIs e formulário fiscal fora dos índices.
+
+## Controles documentados
+
+- `POLITICA-RETENCAO.md`: matriz proposta, exceções e aprovações pendentes.
+- `POLITICA-BACKUP.md`: cópia privada e recuperação não destrutiva.
+- `CONTROLE-ACESSO.md`: menor privilégio, conta autorizada e evidências de homologação.
+- `RESPOSTA-INCIDENTES.md`: contenção, evidência mínima, recuperação e comunicação.
+- `DIREITOS-TITULARES.md`: fluxo de atendimento sem coleta excessiva.
+- `MANUAL-OPERACIONAL.md`: rotinas diária/mensal, editorial, mudança e rollback.
 
 ## Proposta de retenção — não aplicada
 - Leads não convertidos: revisar necessidade após 90 dias da última interação e eliminar/anonimizar em até 180 dias se não houver finalidade legítima vigente.

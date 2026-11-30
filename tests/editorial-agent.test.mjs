@@ -37,6 +37,17 @@ const article = {
   title: "Guia <script> seguro",
   summary: "Resumo claro sobre a consulta de fontes oficiais e suas limitações.",
   category: "Serviços consulares",
+  coverImage: {
+    src: "/assets/pincio-roma-1600.webp",
+    alt: "Vista documental de Roma",
+    creditUrl: "/creditos.html",
+    license: "CC BY-SA 4.0",
+  },
+  relatedService: {
+    name: "Assessoria administrativa relacionada",
+    href: "/servicos/aire.html",
+    ctaHref: "/#contato",
+  },
   body: [
     { type: "paragraph", text: "Confira a informação no canal responsável.", level: null, items: [], sourceIds: ["S1"] },
     { type: "heading", text: "Como verificar", level: 2, items: [], sourceIds: [] },
@@ -91,6 +102,8 @@ test("gera rascunho local com busca simulada, fontes permitidas e aprovação fa
     assert.equal(request.body.tools[0].type, "web_search");
     assert.ok(request.body.tools[0].filters.allowed_domains.includes("gov.br"));
     assert.equal(draft.status, "draft");
+    assert.equal(draft.coverImage.src, "/assets/pincio-roma-1600.webp");
+    assert.equal(draft.relatedService.href, "/servicos.html");
     assert.deepEqual(draft.review, { approved: false, reviewer: null, approvedAt: null, notes: "" });
     assert.equal(draft.sources[0].accessedAt, "2026-11-27");
     if (platform() !== "win32") assert.equal(file.mode & 0o777, 0o600);
@@ -179,6 +192,11 @@ test("publicador cria HTML escapado, índice e sitemap apenas depois da aprovaç
     assert.doesNotMatch(page, /<script> seguro/);
     assert.match(page, /aria-label="Fontes citadas"/);
     assert.match(page, /rel="noopener noreferrer" target="_blank"/);
+    assert.match(page, /property="og:type" content="article"/);
+    assert.match(page, /type="application\/ld\+json"/);
+    assert.match(page, /class="article-cover pincio-photo"/);
+    assert.match(page, /href="\/servicos\/aire\.html"/);
+    assert.match(page, /href="\/#contato"/);
     assert.match(index, /Guia &lt;script&gt; seguro/);
     assert.doesNotMatch(index, /Em breve/);
     assert.match(sitemap, /\/artigos\/guia-script-seguro\.html/);

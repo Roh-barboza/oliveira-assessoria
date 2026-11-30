@@ -249,6 +249,17 @@ export async function generateEditorialDraft({
     ...article,
     requestedTopic: discover ? "Descoberta editorial de pauta recente" : topic.trim(),
     slug,
+    coverImage: {
+      src: "/assets/pincio-roma-1600.webp",
+      alt: "Vista de Roma a partir da Terrazza del Pincio",
+      creditUrl: "/creditos.html",
+      license: "CC BY-SA 4.0",
+    },
+    relatedService: {
+      name: "Assessoria administrativa e documental da PINCIO",
+      href: "/servicos.html",
+      ctaHref: "/#contato",
+    },
     createdAt: now.toISOString(),
     status: "draft",
     sources: article.sources.map((source) => ({

@@ -33,6 +33,18 @@ function requireApprovedArticle(draft) {
   if (!CATEGORIES.has(draft.category)) throw new Error("Categoria editorial inválida.");
   if (!Array.isArray(draft.sources) || draft.sources.length < 2)
     throw new Error("O artigo precisa manter pelo menos duas fontes oficiais.");
+  if (
+    !draft.coverImage ||
+    !/^\/assets\/[a-z0-9-]+\.(?:avif|webp|png|jpe?g)$/.test(draft.coverImage.src || "") ||
+    !draft.coverImage.alt?.trim() ||
+    draft.coverImage.creditUrl !== "/creditos.html" ||
+    !draft.coverImage.license?.trim()
+  ) throw new Error("O artigo precisa de uma imagem de capa local com crédito e licença.");
+  if (
+    !draft.relatedService?.name?.trim() ||
+    !/^\/servicos(?:\/[a-z0-9-]+)?\.html(?:#[a-z0-9-]+)?$/.test(draft.relatedService.href || "") ||
+    draft.relatedService.ctaHref !== "/#contato"
+  ) throw new Error("O artigo precisa apontar para um serviço interno e para o contato.");
 
   const sourcesById = new Map();
   for (const source of draft.sources) {
@@ -98,6 +110,20 @@ function renderPage(draft, sourcesById, origin) {
     })
     .join("\n");
   const publishedDate = new Date(draft.review.approvedAt).toISOString().slice(0, 10);
+  const articleUrl = `${origin}/artigos/${draft.slug}.html`;
+  const coverUrl = `${origin}${draft.coverImage.src}`;
+  const structuredData = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: draft.title,
+    description: draft.summary,
+    image: coverUrl,
+    datePublished: publishedDate,
+    dateModified: publishedDate,
+    mainEntityOfPage: articleUrl,
+    author: { "@type": "Organization", name: "PINCIO Assessoria Internacional" },
+    publisher: { "@type": "Organization", name: "PINCIO Assessoria Internacional", url: origin },
+  }).replaceAll("<", "\\u003c");
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -106,9 +132,17 @@ function renderPage(draft, sourcesById, origin) {
   <title>${escapeHtml(draft.title)} | PINCIO Assessoria Internacional</title>
   <meta name="description" content="${escapeHtml(draft.summary)}">
   <meta name="robots" content="noindex,nofollow">
-  <link rel="canonical" href="${origin}/artigos/${draft.slug}.html">
+  <link rel="canonical" href="${articleUrl}">
+  <meta property="og:title" content="${escapeHtml(draft.title)}">
+  <meta property="og:description" content="${escapeHtml(draft.summary)}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="${articleUrl}">
+  <meta property="og:image" content="${coverUrl}">
+  <meta property="og:image:alt" content="${escapeHtml(draft.coverImage.alt)}">
+  <meta property="og:locale" content="pt_BR">
   <link rel="stylesheet" href="/site.css">
   <link rel="icon" href="/assets/logo-mark-pincio.svg" type="image/svg+xml">
+  <script type="application/ld+json">${structuredData}</script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -122,7 +156,9 @@ function renderPage(draft, sourcesById, origin) {
     <nav class="article-breadcrumb" aria-label="Trilha de navegação"><a href="/conteudos.html">Conteúdos</a><span aria-hidden="true">/</span><span>${escapeHtml(draft.category)}</span></nav>
     <article class="editorial-article">
       <header class="article-heading"><p class="eyebrow eyebrow--dark">${escapeHtml(draft.category)}</p><h1>${escapeHtml(draft.title)}</h1><p class="article-summary">${escapeHtml(draft.summary)}</p><p class="article-meta">Equipe PINCIO · Atualizado em <time datetime="${publishedDate}">${publishedDate}</time></p></header>
+      <figure class="article-cover pincio-photo"><img src="${escapeHtml(draft.coverImage.src)}" alt="${escapeHtml(draft.coverImage.alt)}" width="1600" height="1067" fetchpriority="high"><figcaption class="photo-credit">Imagem licenciada sob ${escapeHtml(draft.coverImage.license)}. <a href="${escapeHtml(draft.coverImage.creditUrl)}">Autoria e créditos</a>.</figcaption></figure>
       <div class="article-body">${renderBody(draft.body, sourcesById)}</div>
+      <aside class="article-cta" aria-labelledby="article-cta-title"><p class="eyebrow eyebrow--dark">Atendimento PINCIO</p><h2 id="article-cta-title">${escapeHtml(draft.relatedService.name)}</h2><p>Organize a documentação e confira o procedimento aplicável ao seu caso antes do protocolo.</p><div class="article-cta-actions"><a href="${escapeHtml(draft.relatedService.href)}">Conhecer o serviço</a><a class="btn btn-gold" href="${escapeHtml(draft.relatedService.ctaHref)}">Solicitar análise</a></div></aside>
       <section class="article-sources" aria-labelledby="sources-title"><h2 id="sources-title">Fontes consultadas</h2><ol>${sources}</ol><p>Conteúdo informativo, sujeito a mudanças e às regras aplicáveis a cada caso. Consulte os canais oficiais para confirmar a orientação atual.</p></section>
     </article>
   </main>

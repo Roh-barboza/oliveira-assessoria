@@ -182,6 +182,38 @@ test("scheduled summaries include only internal counts and leave disabled automa
   assert.doesNotMatch(report, /Nome fictício/);
 });
 
+test("daily automation is pinned to its configured owner and exposes only safe status", async () => {
+  const automation = await readFile("apps-script/pincio-crm-automation/Code.gs", "utf8");
+  const values = new Map([
+    ["PINCIO_CRM_OWNER_EMAIL", "owner@example.invalid"],
+    ["PINCIO_CRM_SHEET_ID", "synthetic-sheet"],
+    ["PINCIO_CRM_BACKUP_FOLDER_ID", "private-backup"],
+    ["PINCIO_CRM_RECOVERY_FOLDER_ID", "private-recovery"],
+    ["PINCIO_CRM_BACKUP_ENABLED", "1"],
+    ["PINCIO_CRM_DAILY_EMAIL_ENABLED", "1"],
+    ["lastBackupStatus", "ok"],
+  ]);
+  let effective = "owner@example.invalid";
+  const properties = {
+    getProperty: key => values.get(key) || null,
+    setProperty: (key, value) => values.set(key, value),
+    setProperties: entries => Object.entries(entries).forEach(([key, value]) => values.set(key, value)),
+  };
+  const sandbox = vm.createContext({
+    PropertiesService: { getScriptProperties: () => properties },
+    Session: { getEffectiveUser: () => ({ getEmail: () => effective }) },
+    ScriptApp: { getProjectTriggers: () => [{ getHandlerFunction: () => "runCrmDailyAutomation" }] },
+  });
+  vm.runInContext(automation, sandbox);
+  const status = sandbox.checkCrmDailyAutomation();
+  assert.equal(status.triggerInstalled, true);
+  assert.equal(status.lastBackupStatus, "ok");
+  assert.equal("ownerEmail" in status, false);
+  assert.equal("sheetId" in status, false);
+  effective = "other@example.invalid";
+  assert.throws(() => sandbox.checkCrmDailyAutomation(), /exclusivamente pela conta proprietária/);
+});
+
 test("the administrator can reassign follow-ups and change cadence, and a pending document keeps the process stage", () => {
   const s = state();
   const operator = "operator@example.invalid";
