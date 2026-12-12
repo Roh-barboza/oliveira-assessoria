@@ -1,0 +1,271 @@
+{
+  "topicFound": "Organização de uma pasta para AIRE e demais serviços consulares",
+  "requestedTopic": "Montagem de pasta documental",
+  "title": "Como montar uma pasta documental para serviços consulares",
+  "summary": "Aprenda a organizar uma pasta documental para o AIRE e outros serviços consulares, conferir exigências locais e preparar arquivos antes de enviar seu pedido.",
+  "category": "Documentação",
+  "slug": "como-montar-uma-pasta-documental-para-servicos-consulares",
+  "coverImage": {
+    "src": "/assets/pincio-roma-1600.webp",
+    "alt": "Vista de Roma e da Piazza del Popolo a partir da Terrazza del Pincio",
+    "creditUrl": "/creditos.html",
+    "license": "CC BY-SA 4.0"
+  },
+  "relatedService": {
+    "name": "Assessoria administrativa para AIRE",
+    "href": "/servicos/aire.html",
+    "ctaHref": "/#contato"
+  },
+  "createdAt": "2026-12-12T11:23:09Z",
+  "status": "draft",
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Uma pasta documental bem organizada começa pela escolha do procedimento, não pela emissão de certidões. Inscrição no AIRE, atualização de endereço e registro civil têm exigências próprias. Antes de pagar por documentos, identifique o serviço e a representação competente pelo seu local de residência.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "1. Separe os documentos por finalidade",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "Se a cidadania foi reconhecida pelo próprio consulado de São Paulo, a sede informa que já encaminhou de ofício o pedido de inscrição ao município italiano. Nesse cenário, consulte a ficha antes de preparar um pedido repetido. Se a cidadania foi reconhecida em outra sede ou na Itália, siga as instruções específicas para sua situação.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "type": "list",
+      "text": "",
+      "level": null,
+      "items": [
+        "01_Identificacao: documentos válidos e cópias legíveis.",
+        "02_Residencia: comprovantes aceitos pela circunscrição.",
+        "03_Formularios: versão correta do pedido e assinaturas exigidas.",
+        "04_Estado_Civil: atos, traduções e apostilas apenas quando necessários.",
+        "05_Protocolos: recibos de envio e comunicações recebidas."
+      ],
+      "sourceIds": [
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "2. Monte os anexos para o AIRE",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "Para uma primeira inscrição em São Paulo, a organização pode acompanhar os três grupos de anexos indicados pela sede: formulário, identificação e prova de residência. O comprovante deve identificar o adulto solicitante, o endereço integral e a data de emissão, respeitando o limite local de três meses. Não presuma que um documento aceito em outra circunscrição será suficiente.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S2"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes de enviar, compare nomes e sobrenomes com os registros italianos. São Paulo orienta preencher os campos do FAST IT sem acentos e exige atenção às assinaturas; a página de primeira inscrição prevê dispensa de assinatura do formulário quando o acesso é realizado com SPID ou CIE. Para pedidos envolvendo menores, consulte as exigências de identificação e consentimento dos responsáveis.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S2",
+        "S6"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "3. Adapte a pasta à circunscrição",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "Há uma diferença prática entre São Paulo e Brasília: São Paulo pede solicitação própria para cada adulto italiano, inclusive cônjuges. Brasília indica uma exceção para o casal em que ambos são italianos. A Embaixada também prevê alternativas documentadas quando certos familiares não têm comprovante de residência no próprio nome, enquanto São Paulo não aceita declarações como prova de residência. Confira as condições locais antes de montar uma pasta familiar.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S2",
+        "S3",
+        "S6"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Em Brasília, documentos adicionais podem ser pertinentes à forma de reconhecimento da cidadania. A página oficial menciona, por exemplo, a decisão judicial e a transcrição dos atos no município competente para quem obteve o reconhecimento pela via judicial. Não trate esses itens como uma lista universal para todos os italianos.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S3"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "4. Não misture registro civil com atualização cadastral",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "Em São Paulo, o registro civil segue canal próprio. A sede indica remessa postal com aviso de recebimento e, conforme o ato, certidão em inteiro teor emitida há menos de seis meses, com apostila e tradução juramentada também apostilada. Para cidadãos reconhecidos em outra sede ou na Itália, a orientação geral do setor exige que a inscrição AIRE esteja concluída antes do envio. Confirme a lista específica do ato e as regras relativas a documentos digitais.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "5. Faça uma revisão antes de encaminhar",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "list",
+      "text": "",
+      "level": null,
+      "items": [
+        "Abra cada arquivo e confira se todas as páginas estão legíveis, orientadas e completas.",
+        "Compare o formulário com os dados dos documentos e do endereço real.",
+        "Confira formato, tamanho dos anexos e assinaturas na plataforma ou nas instruções locais.",
+        "Guarde uma cópia privada do material efetivamente enviado e do protocolo.",
+        "Não compartilhe senhas, documentos pessoais ou links de acesso em pastas públicas."
+      ],
+      "sourceIds": [
+        "S2",
+        "S3",
+        "S4",
+        "S6"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A divisão em pastas é uma sugestão de organização, não uma exigência oficial. Na entrega, utilize os canais e formatos da autoridade responsável. O envio de um pedido não equivale à sua conclusão: acompanhe a tramitação e eventuais solicitações complementares.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S2",
+        "S5"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Como a PINCIO pode auxiliar",
+      "level": 2,
+      "items": [],
+      "sourceIds": []
+    },
+    {
+      "type": "paragraph",
+      "text": "Precisa preparar a documentação para inscrição ou atualização do AIRE? A PINCIO oferece orientação administrativa e documental para identificar o procedimento e organizar os arquivos. Solicite uma análise pelo serviço de assessoria AIRE. A avaliação, os prazos e as decisões cabem às autoridades competentes.",
+      "level": null,
+      "items": [],
+      "sourceIds": [
+        "S1",
+        "S5"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Registro de italianos residentes no exterior (AIRE)",
+      "url": "https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/anagrafe-degli-italiani-residenti-allestero-aire/",
+      "publisher": "Consulado-Geral da Itália em São Paulo",
+      "datePublished": null,
+      "accessedAt": "2026-12-12",
+      "supports": [
+        "Inscrição de ofício, serviço adequado e separação do registro civil"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Primeira inscrição no AIRE neste Consulado",
+      "url": "https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/anagrafe-degli-italiani-residenti-allestero-aire/prima-iscrizione-ai-r-e-pressoquesto-consolato/",
+      "publisher": "Consulado-Geral da Itália em São Paulo",
+      "datePublished": null,
+      "accessedAt": "2026-12-12",
+      "supports": [
+        "Anexos, comprovante, adultos, menores e assinatura"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Primeira inscrição no cadastro consular da Embaixada",
+      "url": "https://ambbrasilia.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/cadastro-consular/primeira-inscricao-no-cadastro-consular-da-embaixada/",
+      "publisher": "Embaixada da Itália em Brasília",
+      "datePublished": null,
+      "accessedAt": "2026-12-12",
+      "supports": [
+        "Exceção para cônjuges, residência e documentos conforme reconhecimento"
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Informações importantes antes de enviar documentos",
+      "url": "https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/stato-civile/informacoes-importantes-ler-atentamente-antes-de-enviar-documentos/",
+      "publisher": "Consulado-Geral da Itália em São Paulo",
+      "datePublished": null,
+      "accessedAt": "2026-12-12",
+      "supports": [
+        "Canal postal e documentos de registro civil"
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Anagrafe Italiani residenti all’estero (A.I.R.E.)",
+      "url": "https://www.esteri.it/it/servizi-opportunita/italiani-all-estero/aire_0/",
+      "publisher": "Ministero degli Affari Esteri e della Cooperazione Internazionale",
+      "datePublished": null,
+      "accessedAt": "2026-12-12",
+      "supports": [
+        "Responsabilidades cadastrais e autoridades competentes"
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "Instruções para o preenchimento correto dos dados no portal FAST IT",
+      "url": "https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/anagrafe-degli-italiani-residenti-allestero-aire/istruzioni-per-corretto-inserimento-dati-fast-it/",
+      "publisher": "Consulado-Geral da Itália em São Paulo",
+      "datePublished": null,
+      "accessedAt": "2026-12-12",
+      "supports": [
+        "Preenchimento, assinaturas e prova de residência"
+      ]
+    }
+  ],
+  "reviewPoints": [
+    "Revisar a aplicabilidade local e as exceções de documentação de menores e de reconhecimento judicial antes da publicação.",
+    "Confirmar que os créditos existentes acompanham a imagem local e que o fluxo de implantação autorizado está vigente."
+  ],
+  "review": {
+    "approved": false,
+    "reviewer": null,
+    "approvedAt": null,
+    "notes": "Rascunho original pesquisado em seis páginas oficiais em 12/12/2026. Resumo utilizado como metadescrição pelo publicador atual. Aguardando revisão humana."
+  }
+}
