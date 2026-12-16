@@ -1,3 +1,16 @@
+// Use the Web Analytics site configured for this host, including during DNS propagation.
+(() => {
+  const host = location.hostname;
+  const token = host === "pincioassessoria.com.br" ? "49697b6d3e5b4985829b0171128e738c"
+    : host === "pincio.oliveira-assessoria-site.workers.dev" ? "191d9e9ffcb84fdd95140a556ca0fdd3" : "";
+  if (!token || document.querySelector("script[data-cf-beacon]")) return;
+  const script = document.createElement("script");
+  script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  script.async = true;
+  script.dataset.cfBeacon = JSON.stringify({ token });
+  document.head.append(script);
+})();
+
 /* Navigation enhances an accessible, visible fallback when JavaScript is unavailable. */
 document.documentElement.classList.add("js");
 const toggle = document.getElementById("menu-toggle");

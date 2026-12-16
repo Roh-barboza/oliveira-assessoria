@@ -1,5 +1,10 @@
 // Production public surface. The CRM worker owns storage and its own credentials.
-const publicOrigin = "https://pincio.oliveira-assessoria-site.workers.dev";
+const fallbackOrigin = "https://pincio.oliveira-assessoria-site.workers.dev";
+const primaryOrigin = "https://pincioassessoria.com.br";
+const redirectsToPrimary = new Set(["http://pincioassessoria.com.br", "http://www.pincioassessoria.com.br", "https://www.pincioassessoria.com.br"]);
+function sameOrigin(request) {
+  return request.headers.get("origin")===new URL(request.url).origin && request.headers.get("sec-fetch-site")!=="cross-site";
+}
 const intake = "https://pincio-homologacao.oliveira-assessoria-site.workers.dev";
 const short = ["/curso-aire", "/assistente-passaporte"];
 const retired = new Set(["/servicos/registro-filhos.html", "/servicos/certidoes-italianas.html","/servicos/carta-identita.html","/servicos/regularizacao-consular.html"]);
@@ -11,7 +16,7 @@ function metric(env, key) {
 const courseStages=new Set(["aula_inicio","aula_fim","aviso_clique","form_inicio","form_falha"]);
 async function handleCourseStage(request,env,key) {
   if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
-  if(request.headers.get("origin")!==publicOrigin || request.headers.get("sec-fetch-site")==="cross-site")return reject(403);
+  if(!sameOrigin(request))return reject(403);
   if(!courseStages.has(key))return reject(404);
   if(Number(request.headers.get("content-length")||0)>0)return reject(400);
   if(request.body) {
@@ -26,7 +31,7 @@ async function handleCourseStage(request,env,key) {
 }
 async function handleLead(request,env) {
   if(request.method!=="POST") return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
-  if(request.headers.get("origin")!==publicOrigin || request.headers.get("sec-fetch-site")==="cross-site") return reject(403);
+  if(!sameOrigin(request))return reject(403);
   if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json") return reject(415);
   if(!request.body || Number(request.headers.get("content-length")||0)>12288) return reject(413);
   const stream=request.body.getReader(), bytes=new Uint8Array(12288);
@@ -58,13 +63,19 @@ async function handleLead(request,env) {
 export default {
   async fetch(request,env) {
     const url = new URL(request.url);
-    if(url.origin!==publicOrigin)return reject(404);
     const path=url.pathname;
+    if(redirectsToPrimary.has(url.origin)){
+      if(!["GET","HEAD"].includes(request.method))return reject(403);
+      return Response.redirect(primaryOrigin+path+url.search,301);
+    }
+    if(url.origin!==fallbackOrigin && url.origin!==primaryOrigin)return reject(404);
     if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
     if(path==="/api/leads")return handleLead(request,env);
     if(path.startsWith("/api/"))return reject(404);
     if(!["GET","HEAD"].includes(request.method))return reject(405);
-    const redirect = to=>Response.redirect(publicOrigin+to+url.search,301);
+    const redirect = to=>Response.redirect(url.origin+to+url.search,301);
+    if(path==="/aire" || path==="/aire/")return redirect("/servicos/aire.html");
+    if(path==="/bot-passaporte" || path==="/bot-passaporte/")return redirect("/assistente-passaporte");
     if(path==="/index.html")return redirect("/");
     if(retired.has(path))return redirect("/servicos.html");
     if(path==="/servicos/organizacao-documental.html")return redirect("/servicos/montagem-pasta-processual.html");

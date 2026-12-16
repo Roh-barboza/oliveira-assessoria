@@ -1,6 +1,6 @@
 # PINCIO · site público
 
-A versão pública fica em https://pincio.oliveira-assessoria-site.workers.dev/ e usa o Worker `pincio`. O CRM permanece no Worker `pincio-homologacao` e recebe somente os dados do formulário por meio do vínculo de serviço `INTAKE`. As credenciais ficam no próprio CRM. A área de imposto de renda roda localmente no navegador e permanece fora do índice.
+O site oficial é [pincioassessoria.com.br](https://pincioassessoria.com.br/) e usa o Worker `pincio`. O www redireciona para o endereço sem www e preserva os parâmetros de campanha. O endereço [workers.dev](https://pincio.oliveira-assessoria-site.workers.dev/) permanece disponível como alternativa. Os dois endereços utilizam URLs canônicas do domínio oficial. O CRM permanece no Worker `pincio-homologacao` e recebe somente os dados do formulário por meio do vínculo de serviço `INTAKE`. As credenciais ficam no próprio CRM. A área de imposto de renda roda localmente no navegador e permanece fora do índice.
 
 ## Validação e publicação
 
@@ -10,12 +10,13 @@ Na raiz do repositório, com Node.js 24 e Wrangler configurado na conta da PINCI
 node tests/pincio-public.mjs
 node tests/curso-aire.mjs
 node scripts/build-public.mjs
+node tests/pincio-dominio.mjs
 npx wrangler deploy --config wrangler.public.jsonc
 ```
 
 A lista de arquivos em `scripts/build-public.mjs` controla o que é publicado. Inclua ali as novas páginas e mídias e atualize o mapa do site. Os cabeçalhos da homologação e as telas administrativas ficam fora da distribuição pública.
 
-Os dois endereços públicos antigos da Vercel usam uma regra de projeto com redirecionamento 307 para as páginas listadas, preservando parâmetros de consulta. Ao trocar de domínio, revisar a regra, as URLs canônicas, os metadados, o sitemap, robots.txt, a origem do Worker e a configuração do Web Analytics.
+Os dois endereços públicos antigos da Vercel usam uma regra de projeto com redirecionamento 307 para as páginas listadas, preservando parâmetros de consulta. O Worker aceita formulários e eventos apenas quando a origem HTTPS coincide com o endereço da página. O atalho `/aire` leva a `/servicos/aire.html` e `/bot-passaporte` leva a `/assistente-passaporte`. O curso mantém `/curso-aire`.
 
 ## Acompanhamento
 

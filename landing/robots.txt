@@ -9,4 +9,4 @@ Disallow: /equipe
 Disallow: /contratos
 Disallow: /ativacao
 Disallow: /solicitar
-Sitemap: https://pincio.oliveira-assessoria-site.workers.dev/sitemap.xml
+Sitemap: https://pincioassessoria.com.br/sitemap.xml
