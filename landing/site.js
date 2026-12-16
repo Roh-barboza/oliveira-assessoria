@@ -77,3 +77,30 @@ if (
     form.addEventListener("reset",()=>setTimeout(()=>{service.value="AIRE";update()},0));
   }
 })();
+
+(() => {
+ const offer = new URLSearchParams(location.search).get("oferta");
+ const bot = offer === "bot-passaporte";
+ if (!select || (!bot && offer !== "consultoria-aire")) return;
+ const expected = bot ? "Passaporte italiano" : "AIRE";
+ if(select.value !== expected) return;
+ const form = select.form, field = form.elements.mensagem;
+ const title = document.querySelector("#contato .contact-copy h2");
+ const desc = title.nextElementSibling, button = form.querySelector("button[type=submit]").firstChild;
+ const initial = [title.textContent,desc.textContent,button.textContent];
+ const message = bot ? "Quero receber pelo WhatsApp o aviso de lançamento do bot de agendamento (R$ 997,00 por licença anual)." : "Quero contratar a consultoria AIRE por R$ 899,00. Podem confirmar os próximos passos pelo WhatsApp?";
+ function update(){
+   const active = select.value === expected;
+   form.dataset.offer = active ? offer : "";
+   title.textContent = active ? (bot ? "Aviso de lançamento do bot" : "Consultoria AIRE · R$ 899,00") : initial[0];
+   desc.textContent = active ? (bot ? "R$ 997,00 por licença anual. Receba o aviso pelo WhatsApp, sem compra ou cobrança." : "Informe seu nome e WhatsApp. Vamos confirmar o escopo e o pagamento com você. O envio não gera cobrança.") : initial[1];
+   button.textContent = active ? (bot ? "Quero receber o aviso " : "Solicitar contratação ") : initial[2];
+   if(active && !field.value) field.value = message;
+   if(!active && field.value === message) field.value = "";
+   field.maxLength = active ? 1940 : 2000;
+ }
+ update();
+ select.addEventListener("change",update);
+ form.addEventListener("intake:idle",update);
+ form.addEventListener("reset",()=>setTimeout(()=>{select.value=expected;update()},0));
+})();

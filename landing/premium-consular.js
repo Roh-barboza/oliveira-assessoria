@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = new FormData(form);
     const wantsCourse = form.dataset.interest === "curso-aire" && data.get("servico") === "AIRE";
     const fromAssistant = form.dataset.referral === "assistente-passaporte" && data.get("servico") === "Passaporte italiano";
-    const prefix = wantsCourse ? "(Curso AIRE e FAST IT) " : fromAssistant ? "(Assistente de passaporte) " : "";
+    const prefix = form.dataset.offer === "bot-passaporte" ? "(Aviso bot anual R$ 997,00) " : form.dataset.offer === "consultoria-aire" ? "(Contratação consultoria R$ 899,00) " : wantsCourse ? "(Curso AIRE e FAST IT) " : fromAssistant ? "(Assistente de passaporte) " : "";
     const payload = {
       nome: String(data.get("nome") || "").trim(),
       whatsapp: String(data.get("whatsapp") || "").trim(),

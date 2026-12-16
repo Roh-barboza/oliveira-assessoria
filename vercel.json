@@ -138,5 +138,15 @@
       "destination": "/servicos/montagem-pasta-processual.html",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/curso-aire",
+      "destination": "/curso-aire.html"
+    },
+    {
+      "source": "/assistente-passaporte",
+      "destination": "/assistente-passaporte.html"
+    }
   ]
 }
