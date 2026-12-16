@@ -22,12 +22,27 @@ document.addEventListener("DOMContentLoaded", () => {
       if (select) select.value = link.dataset.service;
     }),
   );
+  const button = form?.querySelector('button[type="submit"]');
+  if (!button || !status) return;
+  const idleLabel = [...button.childNodes];
+  const showStatus = (message, state = "error") => {
+    status.dataset.state = state;
+    status.textContent = message;
+  };
+  const invalid = (name, message) => {
+    const field = form.elements.namedItem(name);
+    field.setAttribute("aria-invalid", "true");
+    field.addEventListener("input", () => field.removeAttribute("aria-invalid"), {
+      once: true,
+    });
+    field.focus();
+    showStatus(message);
+  };
   let sending = false;
-  form?.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (sending) return;
     if (!form.reportValidity()) return;
-    const button = form.querySelector('button[type="submit"]');
     const data = new FormData(form);
     const payload = {
       nome: String(data.get("nome") || "").trim(),
@@ -36,60 +51,87 @@ document.addEventListener("DOMContentLoaded", () => {
       website: String(data.get("website") || ""),
       mensagem: `[${data.get("servico")}] ${data.get("mensagem") || ""}`.trim(),
     };
-    if (data.get("website")) {
-      status.textContent =
-        "Não foi possível validar o formulário. Recarregue a página e tente novamente.";
-      return;
+    if (payload.website) {
+      return showStatus("Não foi possível validar o formulário. Recarregue a página e tente novamente.");
     }
-    const digits = payload.whatsapp.replace(/\D/g, "");
     if (
       payload.nome.length < 2 ||
       payload.nome.length > 120 ||
+      /[\x00-\x1f\x7f]/.test(payload.nome)
+    ) {
+      return invalid("nome", "Confira seu nome. Use de 2 a 120 caracteres.");
+    }
+    const digits = payload.whatsapp.replace(/\D/g, "");
+    if (
+      payload.whatsapp.length > 25 ||
+      !/^[+\d\s().-]+$/.test(payload.whatsapp) ||
       digits.length < 10 ||
       digits.length > 15 ||
-      /^(\d)\1+$/.test(digits) ||
-      String(data.get("mensagem") || "").length > 2000
+      /^(\d)\1+$/.test(digits)
     ) {
-      status.textContent =
-        "Confira seu nome, telefone e o limite de 2.000 caracteres da mensagem.";
-      return;
+      return invalid("whatsapp", "Confira o WhatsApp. Inclua o DDD ou o código do país e use de 10 a 15 dígitos.");
+    }
+    if (String(data.get("mensagem") || "").length > 2000 || payload.mensagem.includes("\0")) {
+      return invalid("mensagem", "Confira a mensagem e use até 2.000 caracteres.");
     }
     sending = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     button.disabled = true;
     button.textContent = "Enviando…";
-    status.textContent = "";
+    showStatus("", "pending");
     try {
-      const response = await fetch(
-        "/api/leads",
-        {
-          method: "POST",
-          signal: controller.signal,
-          credentials: "omit",
-          cache: "no-store",
-          referrerPolicy: "no-referrer",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        signal: controller.signal,
+        mode: "same-origin",
+        redirect: "error",
+        credentials: "omit",
+        cache: "no-store",
+        // Omit the page URL while preserving the Origin required by the API.
+        referrer: "",
+        referrerPolicy: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (response.status === 429) {
+        return showStatus("Limite de envios atingido. Aguarde uma hora antes de tentar novamente. Seus dados continuam no formulário.");
+      }
+      if (response.status === 422) {
+        return showStatus("Confira os dados antes de enviar novamente. Seus dados continuam no formulário.");
+      }
+      if (response.status === 403) {
+        return showStatus("O envio não está disponível neste endereço. Seus dados continuam no formulário.");
+      }
       const receipt = await response.json();
-      if (!response.ok || receipt.ok !== true || typeof receipt.protocol !== "string" || !/^[a-f0-9-]{36}$/i.test(receipt.protocol)) throw new Error("Falha no envio");
-      form.reset();
-      status.textContent =
-        "Solicitação enviada. Aguarde a confirmação de recebimento pela equipe. Protocolo: " + receipt.protocol;
-      status.style.color = "#187045";
+      if (
+        !response.ok ||
+        receipt.ok !== true ||
+        typeof receipt.protocol !== "string" ||
+        !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(receipt.protocol)
+      ) throw new Error("Falha no envio");
+      // Never discard edits made while a slow response was on its way.
+      const current = new FormData(form);
+      const edited = [...data].some(([name, value]) => current.get(name) !== value);
+      if (!edited) form.reset();
+      showStatus(
+        "Solicitação enviada. Aguarde a confirmação de recebimento pela equipe. Protocolo: " +
+          receipt.protocol +
+          (edited ? ". As alterações feitas durante o envio ficaram no formulário e ainda não foram enviadas." : ""),
+        "success",
+      );
     } catch {
-      status.textContent = controller.signal.aborted
-        ? "O envio demorou mais que o esperado e não foi confirmado. Você pode tentar novamente sem alterar os dados; envios idênticos são deduplicados por 24 horas."
-        : "Não foi possível confirmar o envio. Seus dados foram mantidos no formulário. Você pode tentar novamente sem alterar os dados; envios idênticos são deduplicados por 24 horas.";
-      status.style.color = "#9a2a38";
+      showStatus(
+        controller.signal.aborted
+          ? "O envio demorou mais que o esperado. Seus dados continuam no formulário. Tente novamente sem alterar os dados para evitar duplicidade."
+          : "Não foi possível confirmar o envio. Seus dados continuam no formulário. Tente novamente sem alterar os dados para evitar duplicidade.",
+      );
     } finally {
       clearTimeout(timeout);
       sending = false;
       button.disabled = false;
-      button.innerHTML = 'Solicitar análise <span aria-hidden="true">→</span>';
+      button.replaceChildren(...idleLabel);
     }
   });
-  if (form) form.querySelector('button[type="submit"]').disabled = false;
+  button.disabled = false;
 });

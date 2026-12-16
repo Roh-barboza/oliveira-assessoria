@@ -20,5 +20,6 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     await mkdir(dirname(output),{recursive:true});
     await writeFile(output,JSON.stringify(report,null,2)+"\n");
   }
+  if (report.status !== "passed") process.exitCode = 1;
   console.log("PINCIO_INTAKE_REPORT "+JSON.stringify(report));
 }

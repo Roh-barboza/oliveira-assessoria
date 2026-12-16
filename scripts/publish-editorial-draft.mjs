@@ -147,7 +147,7 @@ function renderPage(draft, sourcesById, origin) {
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="/" aria-label="PINCIO — página inicial"><img src="/assets/logo-pincio.svg" alt="PINCIO Assessoria Internacional" width="380" height="96"></a>
+    <a class="brand" href="/" aria-label="PINCIO — página inicial"><img src="/assets/logo-pincio-white.svg" alt="PINCIO Assessoria Internacional" width="380" height="96"></a>
     <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="main-nav" aria-expanded="false"><span aria-hidden="true">☰</span></button>
     <nav id="main-nav" class="main-nav" aria-label="Navegação principal"><a href="/servicos.html#italia">Itália</a><a href="/servicos.html#brasil">Brasil</a><a href="/conteudos.html" aria-current="page">Conteúdos</a><a href="/#processo">Como funciona</a><a href="/#contato">Contato</a></nav>
     <a class="header-cta" href="/#contato">Solicitar análise</a>

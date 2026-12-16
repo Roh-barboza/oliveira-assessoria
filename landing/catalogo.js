@@ -39,6 +39,18 @@ if (search && category) {
     count.textContent = `${visible} ${visible === 1 ? "serviço encontrado" : "serviços encontrados"}`;
     empty.hidden = visible !== 0;
   };
+  // An explicit link to a region must still work after a search hid it.
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href]");
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = new URL(link.href);
+    if (target.origin !== location.origin || target.pathname !== location.pathname) return;
+    if (!["#italia", "#brasil"].includes(target.hash)) return;
+    search.value = "";
+    category.value = "todos";
+    update();
+  });
+  window.addEventListener("pageshow", update);
   search.addEventListener("input", update);
   category.addEventListener("change", update);
 }

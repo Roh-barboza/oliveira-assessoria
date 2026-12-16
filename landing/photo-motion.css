@@ -81,18 +81,60 @@
 .passport-scene {
   display: grid;
   place-items: center;
-  min-height: clamp(290px, 35vw, 460px);
+  min-height: clamp(300px, 35vw, 460px);
+  perspective: 900px;
+  background:
+    repeating-radial-gradient(ellipse at 50% 52%, transparent 0 38px, #d1b87926 39px, transparent 40px),
+    radial-gradient(ellipse at 64% 30%, #356354, #082d28 59%, #011e1b);
 }
-
+.passport-book {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateZ(-10deg) rotateY(-24deg) rotateX(12deg);
+  width: clamp(142px, 16vw, 220px);
+  aspect-ratio: 540 / 765;
+  background: #442529;
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: 12px 28px 32px #010e0b7a, 6px 12px 10px #010e0b52;
+}
 .passport-cover {
   display: block;
-  width: clamp(114px, 14vw, 180px);
-  height: auto;
-  border: 1px solid #3d2220;
-  border-left: 3px solid #39221f;
-  border-radius: 3px 10px 10px 3px;
-  box-shadow: 2px 4px 5px #39251b24, 12px 18px 30px #39251b38;
-  transform: rotate(9deg);
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform: translateZ(10px);
+  box-shadow: inset 2px 1px #60242f, 0 0 0 1px #52151e;
+}
+.passport-pages {
+  position: absolute;
+  inset: 2px 1px;
+  border-radius: inherit;
+  background: #e6d8bb;
+  transform: translateZ(9px);
+  transform-style: preserve-3d;
+  box-shadow: 0 0 0 1px #56252a;
+}
+.passport-pages::before,
+.passport-pages::after {
+  content: "";
+  position: absolute;
+  background: repeating-linear-gradient(90deg, #b4a48b, #f8ebc7 2px);
+  transform-origin: right;
+  width: 9px;
+  right: 0;
+  top: 9px;
+  height: calc(100% - 18px);
+  transform: rotateY(-90deg);
+}
+.passport-pages::after {
+  background: repeating-linear-gradient(0deg, #b4a48b, #f8ebc7 2px);
+  height: 9px;
+  top: auto;
+  bottom: 0;
+  width: calc(100% - 10px);
+  right: 9px;
+  transform-origin: bottom;
+  transform: rotateX(90deg);
 }
 
 .passport-feature__credit {
@@ -118,16 +160,6 @@
   text-underline-offset: 3px;
 }
 
-@media (min-width: 1101px) {
-  #italia .services-grid--after-passport {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #italia .services-grid--after-passport .service-card:nth-child(n) {
-    grid-column: auto;
-  }
-}
-
 @media (max-width: 650px) {
   .passport-feature {
     grid-template-columns: minmax(0, 1fr);
@@ -137,12 +169,12 @@
     min-height: clamp(215px, 61vw, 252px);
   }
 
-  .passport-cover {
+  .passport-book {
     width: clamp(105px, 34vw, 130px);
   }
 
   .passport-feature__copy {
-    padding: 8px 23px 24px;
+    padding: 25px 23px;
   }
 
   .passport-feature h3 {
@@ -165,10 +197,10 @@
       scale(var(--rome-scale, 1.15));
   }
 
-  .passport-scene .passport-cover {
-    transform: perspective(850px)
+  .passport-book {
+    transform:
       translate3d(var(--passport-x, 0%), var(--passport-y, 0px), 0)
       rotateZ(var(--passport-angle, 9deg))
-      rotateY(var(--passport-depth, 0deg));
+      rotateY(var(--passport-depth, -24deg)) rotateX(12deg);
   }
 }

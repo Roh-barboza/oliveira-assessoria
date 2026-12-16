@@ -43,8 +43,24 @@
   color: var(--ink);
   font-size: 16px;
 }
+.catalog-summary {
+  margin: 12px 0 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 18px;
+}
+.catalog-summary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
 #catalog-count {
-  margin: 18px 0 36px;
+  margin: 0;
   color: var(--muted);
   font-size: 13px;
 }

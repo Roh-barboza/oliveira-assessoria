@@ -3,24 +3,6 @@
  * Insere a base jurídica no Postgres com embeddings Gemini
  */
 
-require('dotenv').config();
-const { Pool } = require('pg');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
-
-// ─── CONFIG ───────────────────────────────────────────────────────────────────
-
-const pool = new Pool({
-  host:     process.env.PG_HOST,
-  port:     parseInt(process.env.PG_PORT || '5432'),
-  user:     process.env.PG_USER,
-  password: process.env.PG_PASSWORD,
-  database: process.env.PG_DB,
-  ssl:      process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false,
-});
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const embedModel = genAI.getGenerativeModel({ model: 'text-embedding-004' });
-
 // ─── BASE DE CONHECIMENTO ─────────────────────────────────────────────────────
 
 const artigos = [
@@ -41,48 +23,57 @@ const artigos = [
   // ... mais artigos podem ser adicionados aqui
 ];
 
-async function generateEmbedding(text) {
-  const result = await embedModel.embedContent(text);
-  return result.embedding.values;
+async function seed(pool, model) {
+  const rows = [];
+  const values = [];
+  for (const { area, titulo, conteudo, tags, fonte } of artigos) {
+    const result = await model.embedContent(`${titulo}\n${conteudo}`);
+    const vector = result?.embedding?.values;
+    if (!Array.isArray(vector) || vector.length !== 768 || !vector.every(Number.isFinite)) {
+      throw new Error('Vetor incompatível com conhecimento_juridico.embedding.');
+    }
+    const row = [area, titulo, conteudo, tags, fonte, JSON.stringify(vector)];
+    const placeholders = row.map((_, index) => `$${values.length + index + 1}`);
+    rows.push(`(${placeholders.join(', ')})`);
+    values.push(...row);
+  }
+
+  // Uma instrução atômica após todas as chamadas externas. Preserve edições manuais.
+  const result = await pool.query(`
+    INSERT INTO conhecimento_juridico (area, titulo, conteudo, tags, fonte, embedding)
+    VALUES ${rows.join(', ')}
+    ON CONFLICT (titulo) DO NOTHING
+  `, values);
+  return result.rowCount;
 }
 
-async function seed() {
-  const client = await pool.connect();
+async function main() {
+  require('dotenv').config();
+  const { Pool } = require('pg');
+  const { GoogleGenerativeAI } = require('@google/generative-ai');
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: 'text-embedding-004' });
+  const pool = new Pool({
+    host: process.env.PG_HOST,
+    port: parseInt(process.env.PG_PORT || '5432', 10),
+    user: process.env.PG_USER,
+    password: process.env.PG_PASSWORD,
+    database: process.env.PG_DB,
+    ssl: process.env.PG_SSL === 'true' ? { rejectUnauthorized: false } : false,
+  });
   try {
-    console.log('--- Iniciando Seed de Conhecimento Jurídico ---');
-    
-    // Limpar tabela antes de inserir (opcional, dependendo do uso)
-    // await client.query('DELETE FROM conhecimento_juridico');
-
-    for (const artigo of artigos) {
-      console.log(`Processando: ${artigo.titulo}`);
-      
-      const embedding = await generateEmbedding(`${artigo.titulo}\n${artigo.conteudo}`);
-      
-      const query = `
-        INSERT INTO conhecimento_juridico (area, titulo, conteudo, tags, fonte, embedding)
-        VALUES ($1, $2, $3, $4, $5, $6)
-      `;
-      
-      const values = [
-        artigo.area,
-        artigo.titulo,
-        artigo.conteudo,
-        artigo.tags,
-        artigo.fonte,
-        `[${embedding.join(',')}]`
-      ];
-      
-      await client.query(query, values);
-    }
-    
-    console.log('--- Seed concluído com sucesso! ---');
-  } catch (err) {
-    console.error('Erro durante o seed:', err);
+    const inserted = await seed(pool, model);
+    console.log(`Seed concluído. Artigos inseridos: ${inserted}.`);
   } finally {
-    client.release();
     await pool.end();
   }
 }
 
-seed();
+if (require.main === module) {
+  main().catch(() => {
+    console.error('Falha no seed. Verifique as dependências, o modelo de 768 dimensões e o banco.');
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { seed };

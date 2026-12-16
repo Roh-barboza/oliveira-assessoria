@@ -1,5 +1,6 @@
 {
-  "outputDirectory": "landing",
+  "buildCommand": "node scripts/build-vercel.mjs",
+  "outputDirectory": "dist-vercel",
   "headers": [
     {
       "source": "/api/leads",

@@ -1,29 +1,4 @@
 /* Home composition. Foundations and interactive states live in site.css. */
-.top-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 9px max(32px, calc((100vw - 1240px) / 2));
-  background: var(--forest-deep);
-  color: #dce5df;
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-.hero-premium {
-  background: var(--forest);
-  color: white;
-}
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
-  gap: 64px;
-  align-items: center;
-  padding-block: 64px;
-}
-.hero-copy {
-  padding-block: 12px;
-}
 .eyebrow {
   display: flex;
   align-items: center;
@@ -35,95 +10,6 @@
   width: 24px;
   height: 1px;
   background: currentColor;
-}
-.hero-copy h1 {
-  margin: 0;
-  font-size: clamp(42px, 4.2vw, 64px);
-  line-height: 1.08;
-  letter-spacing: -0.045em;
-}
-.hero-copy h1 em {
-  font-weight: 500;
-  font-style: normal;
-  color: #e1c98e;
-}
-.hero-text {
-  max-width: 520px;
-  margin: 24px 0 30px;
-  font-size: 16px;
-  color: #dce5df;
-  line-height: 1.8;
-}
-.hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.hero-notes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 22px;
-  margin-top: 36px;
-  padding-top: 24px;
-  border-top: 1px solid #3c5b4e;
-  color: #d6e1da;
-  font-size: 11px;
-}
-.hero-notes .icon {
-  width: 16px;
-  height: 16px;
-  margin-right: 5px;
-  color: #e1c98e;
-}
-.hero-image-wrap {
-  width: 100%;
-  border-radius: 2px;
-  overflow: hidden;
-}
-.hero-image-wrap img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1672/941;
-  object-fit: contain;
-}
-.intro-band {
-  background: var(--cream);
-  border-bottom: 1px solid var(--line);
-}
-.intro-band__inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 32px;
-  padding-block: 28px;
-}
-.intro-band p {
-  max-width: 930px;
-  margin: 0;
-  color: #5a6058;
-  font: 500 19px/1.6 var(--serif);
-}
-.intro-band strong {
-  font-weight: 600;
-  color: var(--forest);
-}
-.italian-rule {
-  display: flex;
-  gap: 4px;
-}
-.italian-rule i {
-  width: 18px;
-  height: 3px;
-  background: #32805a;
-}
-.italian-rule i:nth-child(2) {
-  background: #deddd3;
-}
-.italian-rule i:last-child {
-  background: #9d3c45;
 }
 .services-section {
   padding-block: var(--space-section);
@@ -154,7 +40,7 @@
 }
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 .service-card {
@@ -424,7 +310,7 @@
 }
 .consular-form {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   padding: 32px;
   border: 1px solid var(--line);
@@ -432,6 +318,7 @@
   background: var(--paper);
 }
 .consular-form label {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -483,15 +370,6 @@
   box-shadow: 0 4px 16px #061f1b20;
 }
 @media (max-width: 1100px) {
-  .hero-grid {
-    gap: 32px;
-  }
-  .hero-actions {
-    gap: 16px;
-  }
-  .hero-copy h1 {
-    font-size: 48px;
-  }
   .services-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -506,28 +384,6 @@
   }
 }
 @media (max-width: 900px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-    padding-block: 48px;
-    gap: 36px;
-  }
-  .hero-copy {
-    padding: 0;
-  }
-  .hero-copy h1 {
-    max-width: 700px;
-    font-size: clamp(40px, 7vw, 58px);
-  }
-  .hero-text {
-    max-width: 680px;
-  }
-  .hero-notes {
-    margin-top: 28px;
-  }
-  .hero-image-wrap {
-    max-width: 760px;
-    margin-inline: auto;
-  }
   .section-heading,
   .brazil-heading,
   .process-grid,
@@ -543,60 +399,8 @@
   .brazil-grid {
     grid-template-columns: 1fr;
   }
-  .top-line {
-    padding-inline: 20px;
-  }
-  .intro-band__inner {
-    gap: 20px;
-  }
-  .intro-band p {
-    font-size: 17px;
-  }
 }
 @media (max-width: 560px) {
-  .top-line span:last-child {
-    display: none;
-  }
-  .top-line {
-    font-size: 9px;
-    letter-spacing: 0.08em;
-  }
-  .hero-grid {
-    padding-block: 40px;
-    gap: 28px;
-  }
-  .hero-copy h1 {
-    font-size: 41px;
-  }
-  .hero-text {
-    font-size: 15px;
-  }
-  .hero-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .hero-actions .button {
-    padding: 12px 10px;
-    font-size: 13px;
-    min-height: 48px;
-  }
-  .hero-actions .icon {
-    display: none;
-  }
-
-  .hero-notes {
-    gap: 12px;
-    font-size: 10px;
-  }
-  .hero-notes span:last-child {
-    flex-basis: 100%;
-  }
-  .intro-band__inner {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-block: 24px;
-  }
   .services-grid {
     grid-template-columns: 1fr;
   }
@@ -699,16 +503,6 @@
   font-size: 11px;
   font-weight: 600;
 }
-/* Five remaining Italian services fill both rows after the catalog reduction. */
-@media (min-width: 1101px) {
-  #italia .services-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  #italia .service-card { grid-column: span 2; }
-  #italia .service-card:nth-last-child(-n + 2) { grid-column: span 3; }
-}
-@media (min-width: 561px) and (max-width: 1100px) {
-  #italia .service-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-
 /* WhatsApp pictogram, with the existing institutional contact treatment. */
 .floating-contact .whatsapp-icon { width: 22px; height: 22px; color: #5ce68c; flex: 0 0 22px; }
 .floating-contact span { white-space: nowrap; }

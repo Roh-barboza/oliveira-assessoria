@@ -69,8 +69,16 @@ try{
  await page.reload();await page.locator("#app").waitFor({state:"visible"});await tab("clients");await waitText("#client-list","Lead Fictício");
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.setViewportSize({width:1366,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert.equal(await page.locator("#search-coverage").isVisible(),false);
+ const dashboard=ctx.apply_(s,"dashboard",{},actor,"dashboard",now);
+ dashboard.metrics.leads=201;
+ await page.route("**/api/crm?op=dashboard",route=>route.fulfill({json:{ok:true,data:dashboard}}),{times:1});
+ await page.getByRole("button",{name:"Atualizar painel"}).click();
+ await waitText("#search-coverage","de 201");
+ assert.equal(await page.locator("#search-coverage").isVisible(),true);
  authorized=false;await page.getByRole("button",{name:"Atualizar painel"}).click();await page.locator("#gate").waitFor({state:"visible"});
  assert.equal(await page.locator("#client-list").textContent(),"");
+ assert.equal(await page.locator("#search-coverage").textContent(),"");
  assert.deepEqual(errors,[]);
  console.log("CRM UI: cadastro, duplicidade, tarefas, contato, venda, cliente, parcelas, recebimento idempotente, pendência, avanço, recarga, sessão e layout verificados em base simulada.");
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

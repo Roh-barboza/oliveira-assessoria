@@ -42,7 +42,6 @@
     const reveal = (top) => clamp((height * 0.96 - top) / (height * 0.35));
     const introProgress = reveal(introTop);
     intro.style.setProperty("--intro-progress", String(introProgress));
-    intro.style.setProperty("--intro-text-y", `${(1 - introProgress) * 8}px`);
     sectionHeadings.forEach((heading, index) => {
       const amount = reveal(headingPositions[index]);
       heading.style.setProperty("--heading-y", `${(1 - amount) * 16}px`);
@@ -53,10 +52,10 @@
       step.style.setProperty("--step-emphasis", emphasis.toFixed(3));
     });
 
-    passport.style.setProperty("--passport-x", `${-30 + passportProgress * 68}%`);
+    passport.style.setProperty("--passport-x", `${-9 + passportProgress * 18}%`);
     passport.style.setProperty("--passport-y", `${(0.09 - passportProgress * 0.18) * passportBounds.height}px`);
-    passport.style.setProperty("--passport-angle", `${-15 + passportProgress * 37}deg`);
-    passport.style.setProperty("--passport-depth", `${-15 + passportProgress * 29}deg`);
+    passport.style.setProperty("--passport-angle", `${-13 + passportProgress * 25}deg`);
+    passport.style.setProperty("--passport-depth", `${-36 + passportProgress * 24}deg`);
 
     cards.forEach((card, index) => {
       const top = cardPositions[index];

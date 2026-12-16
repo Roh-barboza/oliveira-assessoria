@@ -519,3 +519,43 @@ button:disabled {
   .editorial-empty { grid-template-columns: 34px 1fr; gap: 12px; }
   .editorial-empty a { grid-column: 2; }
 }
+
+/* A identidade da navegação é a mesma nas páginas públicas e no catálogo. */
+.site-header {
+  background: #021c19;
+  border-bottom: 1px solid #e6cb922b;
+}
+.site-header .header-cta {
+  color: #f5d69a;
+  background: transparent;
+  border-color: #e6c58cba;
+  border-radius: 6px;
+  padding-block: 10px;
+}
+.site-header .header-cta:hover { color: #03211d; background: #f3d492; }
+.site-header :focus-visible, .site-footer :focus-visible, .hero :focus-visible { outline-color: #f7d99e; }
+.site-header .main-nav { background: transparent; }
+.site-header .main-nav a {
+  color: #faf8ee;
+  font-size: 14px;
+  border-color: #fff2;
+}
+.site-header .main-nav a:hover { color: #f3d492; }
+.site-header .menu-toggle { color: #f2d7a2; border-color: #e5c49566; }
+@media (max-width: 900px) {
+  .site-header { max-height: 90svh; overflow-y: auto; }
+  html:not(.js) .site-header { position: static; max-height: none; }
+  html:not(.js) .menu-toggle { display: none; }
+}
+@media (max-width: 420px) {
+  .site-header .brand img { width: 177px; }
+}
+@media (min-width: 901px) {
+  .hero.hero-simple {
+    background:
+      linear-gradient(90deg, #021c19 0 40%, #021c19e0 51%, #021c1920 87%),
+      url("/assets/pincio-mundo-1200.webp") right 42% / 61% auto no-repeat, #021c19;
+  }
+  .hero.hero-simple :is(h1, p, .hero-actions) { max-width: 55%; }
+}
+.hero.hero-simple :is(h1, p, .hero-actions) { text-wrap: pretty; }

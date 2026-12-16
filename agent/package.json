@@ -5,7 +5,8 @@
   "description": "Seed legado do banco de conhecimento do bot n8n. Não é o agente editorial do blog.",
   "main": "seed-knowledge.js",
   "scripts": {
-    "seed": "node seed-knowledge.js"
+    "seed": "node seed-knowledge.js",
+    "test": "node --test seed-knowledge.test.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",

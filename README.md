@@ -8,7 +8,10 @@ O nome técnico do repositório, cookies, tabelas e variáveis legadas `oliveira
 
 Node 24.x. `npm ci` e `npm run serve` para o site estático local. `npm run dev` inicia o simulador local exclusivamente sintético. Não copiar credenciais reais para testes.
 
-- `npm test`: navegação, formulários interceptados, acessibilidade e responsividade.
+- `npm test` verifica navegação, formulários interceptados, acessibilidade e responsividade.
+- `npm run test:cinema` verifica a cena, a pausa, a redução de movimento e os atalhos do catálogo.
+- `node --test tests/vercel-build.test.mjs` confere os endereços no pacote da Vercel.
+- `node --test agent/seed-knowledge.test.js` valida a carga legada com dados em memória.
 - `npm run test:platform`: autenticação, MFA, permissões, documentos, backups e demais testes isolados.
 - `npm run test:operational-ui`: interface operacional com APIs simuladas e contrato do webhook sem envio real.
 - `npm run test:editorial`: testes locais do agente editorial e do bloqueio de publicação.
@@ -20,9 +23,15 @@ Node 24.x. `npm ci` e `npm run serve` para o site estático local. `npm run dev`
 
 ## Formulários e dados
 
-O formulário central é controlado por `landing/premium-consular.js`. Preserva o contrato JSON `{nome, whatsapp, area, mensagem}` e o endpoint n8n legado `/webhook/oliveira-leads`. Retorno HTTP não comprova sozinho recebimento no destino final, deduplicação ou ausência de notificações posteriores. Essas etapas exigem homologação do workflow e confirmação da equipe.
+O formulário central usa `landing/premium-consular.js` e envia JSON por `POST /api/leads` na mesma origem. Os campos são `nome`, `whatsapp`, `area`, `mensagem` com o serviço entre colchetes e `website` vazio para controle de spam. Só há confirmação de sucesso com resposta positiva e protocolo válido.
+
+Na linha de desenvolvimento do CRM, `server/crm/public-intake.mjs` seleciona o adaptador de planilhas. O serviço depende de configuração explícita. Na Vercel, a integração é restrita ao projeto e às origens de produção permitidas. A prévia estática e os testes locais não enviam contatos à equipe. O banco PostgreSQL e os arquivos de n8n continuam no histórico técnico.
 
 Não registrar dados pessoais ou credenciais em evidências. O checklist IR mantém o rascunho no navegador e gera arquivo local; não transmite a declaração ou acessa a conta gov.br.
+
+## Interface e publicação
+
+O site estático de desenvolvimento e a homologação Cloudflare usam `landing/`. O comando `node scripts/build-vercel.mjs` prepara `dist-vercel/` para a Vercel com os metadados do endereço PINCIO. O bloqueio de indexação permanece ativo. Consulte a [revisão de dezembro](docs/pincio/REVISAO-3D-2026-12-15.md) para detalhes de produção, testes e limitações.
 
 ## Marca, fotografia e pendências
 

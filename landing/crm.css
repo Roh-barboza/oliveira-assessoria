@@ -53,3 +53,4 @@ select, input, textarea { min-height: 44px; }
   .workspace nav { position: static; }
   .kanban { grid-template-columns: repeat(6, minmax(min(16rem, 85%), 1fr)); }
 }
+#search-coverage { margin: 16px 0; border-left: 3px solid #ac894d; padding: 12px 16px; background: #faf3e4; color: #473714; font-size: .9rem; }

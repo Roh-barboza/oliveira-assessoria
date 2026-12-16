@@ -10,7 +10,7 @@ function field(label,name,type,values){const wrap=el("label",label);const input=
 function submitForm(fields,label,handler){const form=el("form");fields.forEach(f=>form.append(f));const b=el("button",label);form.append(b);form.addEventListener("submit",e=>{e.preventDefault();handler(Object.fromEntries(new FormData(form)));});return form;}
 function showGate(message){
  state.data=null;state.pending=null;state.stale=false;
- for(const id of ["metrics","lead-list","task-list","client-list","sale-list","process-list","finance-metrics","payment-plans","installments","followup-settings","service","filter-service"])$(id).replaceChildren();
+ for(const id of ["search-coverage","metrics","lead-list","task-list","client-list","sale-list","process-list","finance-metrics","payment-plans","installments","followup-settings","service","filter-service"])$(id).replaceChildren();
  $("new-lead").reset();$("search").value="";$("notice").textContent="";
  $("app").hidden=true;$("gate").hidden=false;$("logout").hidden=true;
  $("gate-text").textContent=message;
@@ -104,7 +104,21 @@ function renderLeads(){const node=$("lead-list");node.replaceChildren();
  const history=(state.data.contacts||[]).filter(x=>x.lead_id===l.id);if(history.length){const details=el("details");details.append(el("summary","Histórico de contatos ("+history.length+")"));for(const h of history)details.append(el("p",date(h.data)+" · "+h.canal+" · "+h.resultado+(h.observacao?" | "+h.observacao:"")));item.append(details);}(columns.get(l.status)||node).append(item);}
  for(const lane of columns.values())if(lane.children.length===1)lane.append(el("p","Nenhum lead."));
 }
-function render(){const d=state.data,m=d.metrics;$("metrics").replaceChildren();for(const [k,v] of [["Leads",m.leads],["Em atendimento",m.active],...(Number.isFinite(m.converted)?[["Taxa de conversão",percent.format(m.leads?m.converted/m.leads:0)]]:[]),["Tarefas vencidas",m.overdue],["Vendas no mês",m.sales],["Valor contratado no mês",money(m.salesCents)],["Serviços ativos",m.processes]]){const card=el("div",undefined,"metric");card.append(el("span",k),el("strong",v));$("metrics").append(card);}
+// Dashboard totals may cover more rows than the lists available for local search.
+function showSearchCoverage(data){
+ const details=[];
+ if(data.metrics.leads>data.leads.length)details.push("Leads disponíveis na busca: "+data.leads.length+" de "+data.metrics.leads+".");
+ const capped=[
+  [data.tasks,200,"tarefas"],[data.sales,100,"vendas"],[data.processes,200,"processos"],
+  [data.clients,300,"clientes"],[data.contacts,500,"atendimentos"],
+  [data.history,500,"histórico"],[data.finance?.installments,500,"parcelas"]
+ ].filter(([rows,limit])=>rows?.length>=limit).map(([, ,label])=>label);
+ if(capped.length)details.push("Pode haver mais registros em "+capped.join(", ")+".");
+ const message=$("search-coverage");
+ message.hidden=!details.length;
+ message.textContent=details.length?"A busca inclui apenas os registros carregados. "+details.join(" "):"";
+}
+function render(){const d=state.data,m=d.metrics;showSearchCoverage(d);$("metrics").replaceChildren();for(const [k,v] of [["Leads",m.leads],["Em atendimento",m.active],...(Number.isFinite(m.converted)?[["Taxa de conversão",percent.format(m.leads?m.converted/m.leads:0)]]:[]),["Tarefas vencidas",m.overdue],["Vendas no mês",m.sales],["Valor contratado no mês",money(m.salesCents)],["Serviços ativos",m.processes]]){const card=el("div",undefined,"metric");card.append(el("span",k),el("strong",v));$("metrics").append(card);}
  const service=$("service");const selected=service.value;service.replaceChildren();for(const s of d.services){const o=el("option",s);o.value=s;service.append(o);}if(d.services.includes(selected))service.value=selected;
  const filter=$("filter-service");
  const currentFilter=filter.value;
