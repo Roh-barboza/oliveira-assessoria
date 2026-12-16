@@ -39,10 +39,11 @@
   <meta property="og:title" content="Imposto de Renda Pessoa Física | PINCIO Assessoria Internacional" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://pincioassessoria.com.br/imposto-de-renda.html" />
-<meta property="og:image" content="https://pincioassessoria.com.br/assets/pincio-roma-1600.webp" />
+<meta property="og:image" content="https://pincioassessoria.com.br/assets/cenas/ir.webp" />
 <meta property="og:locale" content="pt_BR" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Imposto de Renda Pessoa Física | PINCIO Assessoria Internacional", "url": "https://pincioassessoria.com.br/imposto-de-renda.html", "isPartOf": {"@type": "WebSite", "name": "PINCIO Assessoria Internacional", "url": "https://pincioassessoria.com.br/"}}</script>
   <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="stylesheet" href="/ofertas.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -92,29 +93,35 @@
     </header>
 
     <main id="conteudo" tabindex="-1">
-      <section class="service-hero">
-        <div class="container service-hero__grid">
-          <div>
-            <span class="eyebrow">Brasil · Checklist de documentos</span>
-            <h1>Organize seu Imposto de Renda.</h1>
-            <p>
-              Separe informes e comprovantes com o checklist. Para saber se há atendimento individual, informe o ano da declaração e o tipo de dúvida. A disponibilidade depende da análise do caso.
-            </p>
-            <div class="service-hero__actions">
-              <a
-                class="btn btn-primary"
-                href="/?servico=Imposto%20de%20Renda#contato"
-                >Consultar atendimento</a
-              >
-              <a class="text-link" href="ir/formulario.html"
-                >Abrir checklist</a
-              >
-            </div>
-            <p class="local-checklist-note">
-              O checklist funciona no seu dispositivo e não envia dados à equipe.
-            </p>
+      <section class="pc-scene" aria-labelledby="titulo-oferta">
+        <img class="pc-photo" alt="" fetchpriority="high" width="758" height="502" src="/assets/cenas/ir.webp">
+        <div class="shell"><div class="pc-copy">
+          <a class="pc-region" href="/servicos.html#brasil">Organização de documentos no Brasil</a>
+          <h1 id="titulo-oferta">Imposto de <em>Renda</em></h1>
+          <p class="pc-lede">Separe informes e comprovantes para a declaração com uma lista que funciona no seu dispositivo. Se precisar de ajuda individual, conte o ano e a sua dúvida.</p>
+          <div class="pc-price"><strong>Orçamento individual</strong><a href="#pagamento">Pagamento ↓</a></div>
+          <div class="pc-actions"><a class="btn btn-gold" href="/?servico=Imposto%20de%20Renda#contato">Consultar atendimento <span aria-hidden="true">→</span></a>
+          <a class="pc-link" href="/ir/formulario.html">Abrir checklist gratuito</a></div>
+          <p class="pc-hint">O checklist é gratuito e fica no seu dispositivo.</p>
+        </div></div>
+      </section>
+      <section id="exemplos" class="pc-examples">
+        <div class="shell pc-grid">
+          <div><p class="pc-label">A PINCIO na prática</p>
+            <h2>Como quer organizar a declaração?</h2>
           </div>
-          <aside
+          <div class="pc-cases">
+            <details name="situacao" open><summary>Quero usar a lista por conta própria</summary><p>Abra o checklist e marque o que já reuniu. Os dados preenchidos na lista ficam no seu dispositivo e não são enviados à PINCIO.</p></details>
+            <details name="situacao"><summary>Quero orientação individual</summary><p>Informe o ano da declaração e o tipo de dúvida. A equipe confirma se pode atender ao seu caso. Deixe valores, CPF e dados bancários fora do formulário.</p></details>
+          </div>
+        </div>
+      </section>
+      <section class="pc-pay" id="pagamento"><div class="shell pc-grid"><div>
+        <p class="pc-label">Condições de pagamento</p><h2>Quanto custa o atendimento?</h2></div>
+        <div><p>A equipe confirma se pode atender ao pedido e informa o valor e as formas de pagamento pelo WhatsApp antes de você contratar.</p><p>O envio do formulário não gera cobrança. Taxas oficiais e despesas de terceiros ficam à parte.</p>
+        <a class="pc-next" href="/?servico=Imposto%20de%20Renda#contato">Consultar atendimento →</a></div>
+      </div></section>
+<div class="shell pc-ir-index"><aside
             class="service-summary service-index"
             aria-label="Índice do serviço"
           >
@@ -133,10 +140,7 @@
                 ><a href="#ir-fontes">Orientações oficiais</a>
               </nav>
             </details>
-          </aside>
-        </div>
-      </section>
-
+          </aside></div>
       <section id="inclui" class="service-section">
         <div class="container">
           <span class="eyebrow eyebrow--dark">Conferência documental</span>
@@ -261,7 +265,7 @@
             </section>
             <section aria-labelledby="ir-excluido">
               <h2 id="ir-excluido">O que não está incluído</h2>
-              <ul class="checklist">
+              <ul class="pc-out">
                 <li>Impostos devidos, taxas e despesas de terceiros.</li>
                 <li>
                   Serviços ou anos de declaração que a equipe não confirmou.
@@ -427,6 +431,7 @@
           >
         </div>
       </section>
+    <div class="pc-bar"><span>Sem compromisso</span><a class="btn btn-gold" href="/?servico=Imposto%20de%20Renda#contato">Pedir análise →</a></div>
     </main>
 
     <footer class="site-footer">
@@ -452,5 +457,6 @@
       </div>
     <p class="footer-photo-credit"><a href="/creditos.html">Fotografia e créditos</a></p></footer>
     <script src="/site.js?v=994c97dd37" defer></script>
+    <script type="module" src="/ofertas.js"></script>
   </body>
 </html>

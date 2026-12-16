@@ -5,6 +5,18 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../',import.meta.url));
 const output = join(root, "dist-pincio-public");
 const publicFiles = [
+  "ofertas.js",
+  "ofertas.css",
+  "servicos/processos-administrativos.html",
+  "assets/cenas/aire.webp",
+  "assets/cenas/curso.webp",
+  "assets/cenas/estado-civil.webp",
+  "assets/cenas/fast-it.webp",
+  "assets/cenas/ir.webp",
+  "assets/cenas/passaporte.webp",
+  "assets/cenas/pasta.webp",
+  "assets/cenas/processos.webp",
+
   "assets/fonts/DM-Sans-OFL.txt",
   "assets/fonts/Playfair-OFL.txt",
   "assets/fonts/dm-sans-latin.woff2",
