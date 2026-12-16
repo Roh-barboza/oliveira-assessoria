@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node tests/public-site.mjs",
+    "test:crm": "node --test tests/pincio-crm-*.test.mjs && node tests/pincio-form-crm-e2e.mjs && node tests/pincio-crm-ui.mjs",
     "test:cinema": "node tests/cinema.mjs",
     "serve": "node scripts/serve.mjs",
     "audit": "node scripts/lighthouse.mjs",

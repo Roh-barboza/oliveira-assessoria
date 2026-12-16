@@ -24,9 +24,9 @@ try{
   try{
    const body=route.request().method()==="POST"?route.request().postDataJSON():{id:"dashboard",data:{}};
    let result;
-   if(op!=="dashboard"&&writes.has(body.id))result=writes.get(body.id);
-   else{result=ctx.apply_(s,op,body.data,actor,body.id,now);if(op!=="dashboard")writes.set(body.id,result);}
-   if(op!=="dashboard"&&loseNextWrite){loseNextWrite=false;return route.abort();}
+   if(op!=="dashboard"&&op!=="details"&&writes.has(body.id))result=writes.get(body.id);
+   else{result=ctx.apply_(s,op,body.data,actor,body.id,now);if(op!=="dashboard"&&op!=="details")writes.set(body.id,result);}
+   if(op!=="dashboard"&&op!=="details"&&loseNextWrite){loseNextWrite=false;return route.abort();}
    return send({ok:true,data:result});
   }catch(e){return send({ok:false,error:e.message},e.status||503);}
  });
@@ -70,10 +70,63 @@ try{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.setViewportSize({width:1366,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  assert.equal(await page.locator("#search-coverage").isVisible(),false);
+ // Older leads must remain reachable without loading the entire funnel.
+ for(let i=1;i<=207;i++){
+  s.LEADS.push({...s.LEADS[0],id:"site-"+i,nome:"Ficha "+i,origem:"site",status:"contratado"});
+ }
+ const firstLead=s.LEADS[0].id;
+ for(let i=1;i<=52;i++)s.ATENDIMENTOS.push({id:"nota-"+i,lead_id:firstLead,data:now,canal:"Telefone",resultado:"Anotação "+i});
+ await page.reload();await page.locator("#app").waitFor({state:"visible"});
+ const pager=page.locator("#lead-list-pages");
+ const pick=pager.locator("select");
+ await waitText("#lead-list-pages","1–25 de 208");
+ assert.ok(await pager.getByText("Anterior").isDisabled());
+ await pager.getByText("Próxima").click();
+ await waitText("#lead-list-pages","26–50 de 208");
+ await pick.selectOption("9");
+ await waitText("#lead-list-pages","201–208 de 208");
+ assert.ok(await pager.getByText("Próxima").isDisabled());
+ await waitText("#lead-list","Lead Fictício");
+ const history=page.locator("#lead-list details").filter({hasText:"Histórico de contatos"});
+ await history.locator("summary").click();
+ await history.getByText("Carregar mais").click();
+ await waitText("#lead-list .detail-count","50 de 53");
+ await history.getByText("Carregar mais").click();
+ await history.locator(".detail-controls").waitFor({state:"detached"});
+ assert.equal(await history.locator("p").count(),53);
+ await tab("clients");await tab("leads");
+ assert.equal(await pick.inputValue(),"9");
+ await page.locator("#filter-origin").selectOption("site");
+ await waitText("#lead-list-pages","1–25 de 207");
+ await pick.selectOption("8");await waitText("#lead-list-pages","176–200 de 207");
+ await page.locator("#search").fill("Ficha 1");
+ await waitText("#lead-list-pages","1–25 de 111");
+ await page.locator("#search").fill("lead ficticio");
+ await page.waitForFunction(()=>document.querySelectorAll("#lead-list article").length===0);
+ await page.locator("#filter-origin").selectOption("manual");
+ await waitText("#lead-list","Lead Fictício");
+ assert.equal(await page.locator("#lead-list article").count(),1);
+ assert.equal(await page.locator("#lead-list .lane:visible").count(),1);
+ assert.equal(await page.locator("#lead-list .protocol").textContent(),"Protocolo "+firstLead);
+ assert.ok(await pager.isHidden());
+ await page.locator("#filter-origin").selectOption("");
+ await page.locator("#search").fill("");
+ await waitText("#lead-list-pages","1–25 de 208");
+ await page.setViewportSize({width:320,height:730});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ failDashboard=true;
+ await pager.getByText("Próxima").click();
+ await page.locator("#stale-panel").waitFor({state:"visible"});
+ assert.equal(await pick.inputValue(),"1");
+ failDashboard=false;
+ await page.getByRole("button",{name:"Atualizar painel"}).click();
+ await page.locator("#stale-panel").waitFor({state:"hidden"});
+ s.LEADS.splice(1);
  const dashboard=ctx.apply_(s,"dashboard",{},actor,"dashboard",now);
+ delete dashboard.pagination; // Legacy Apps Script with a truncated dashboard.
  dashboard.metrics.leads=201;
  await page.route("**/api/crm?op=dashboard",route=>route.fulfill({json:{ok:true,data:dashboard}}),{times:1});
- await page.getByRole("button",{name:"Atualizar painel"}).click();
+ await page.reload();
  await waitText("#search-coverage","de 201");
  assert.equal(await page.locator("#search-coverage").isVisible(),true);
  authorized=false;await page.getByRole("button",{name:"Atualizar painel"}).click();await page.locator("#gate").waitFor({state:"visible"});

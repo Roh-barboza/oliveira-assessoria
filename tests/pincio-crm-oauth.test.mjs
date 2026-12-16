@@ -62,6 +62,19 @@ test("Google OAuth requires state, verified allowlisted identity and active Shee
   assert.equal(loggedIn.headers.get("Location"), "/crm.html");
   const session = loggedIn.headers.getSetCookie().find(value => value.startsWith(sessionCookie + "=")).split(";")[0];
   assert.equal((await call("", { headers: { cookie: session } })).status, 200);
+  const read = (op, data, requestOrigin = origin) => call("op=" + op, {
+    method: "POST", headers: { cookie: session, origin: requestOrigin, "content-type": "application/json" },
+    body: JSON.stringify({ data }),
+  });
+  assert.equal((await read("dashboard", { search: "Ana", pages: { leads: 2 } })).status, 200);
+  assert.equal((await read("dashboard", { pages: { leads: 0 } })).status, 422);
+  assert.equal((await read("dashboard", { pages: { leads: "2" } })).status, 422);
+  assert.equal((await read("dashboard", { search: "A".repeat(161) })).status, 422);
+  assert.equal((await read("dashboard", { pages: { unknown: 1 } })).status, 422);
+  assert.equal((await read("dashboard", {}, "https://other.example.invalid")).status, 403);
+  assert.equal((await read("details", { kind: "contacts", parent: "l1", page: 2 })).status, 200);
+  assert.equal((await read("details", { kind: "users", parent: "l1", page: 1 })).status, 422);
+  assert.equal((await read("contact", {})).status, 422);
   active = false;
   assert.equal((await call("", { headers: { cookie: session } })).status, 403);
 

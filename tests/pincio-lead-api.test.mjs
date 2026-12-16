@@ -20,6 +20,9 @@ test("API rejects cross-origin, methods, invalid payloads and missing persistenc
   assert.equal((await run(req({...valid,mensagem:"a".repeat(13000)}))).status,413);
   assert.equal(calls,0);
   assert.equal((await createLeadHandler({allowedOrigins:new Set([origin])})(req())).status,503);
+  const invalidProtocol=await run(req());
+  assert.equal(invalidProtocol.status,503);
+  assert.equal((await invalidProtocol.json()).protocol,undefined);
   const failure=createLeadHandler({store:{save:async()=>{throw Error("private details");}},allowedOrigins:new Set([origin])});
   const res=await failure(req());
   assert.equal(res.status,503);assert.doesNotMatch(await res.text(),/private details/);

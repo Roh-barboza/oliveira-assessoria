@@ -9,6 +9,22 @@
 5. Em **Financeiro**, use uma parcela para pagamento à vista ou divida o total em várias parcelas. Registre cada recebimento com o valor e a data efetivos. Valores contratados, recebidos e a receber têm significados diferentes.
 6. Se um envio ficar sem confirmação, repita com os mesmos dados na mesma página para reutilizar o identificador. Se o painel estiver desatualizado, atualize antes de continuar. Use **Sair** ao terminar.
 
+## Consulta de registros antigos
+
+O painel mostra 25 resultados por página. **Anterior**, **Próxima** e o seletor de página aparecem quando há mais de uma página. Leads, tarefas, clientes, vendas, serviços, planos de pagamento e parcelas têm páginas independentes. A troca de aba preserva a posição. Tarefas pendentes seguem a ordem de vencimento. As demais listas começam pelas últimas linhas gravadas.
+
+A busca por nome, telefone, serviço ou protocolo percorre toda a base carregada pelo Apps Script antes da paginação. Ela ignora acentos nos nomes e aceita telefones com pontuação. Mudar a pesquisa volta à primeira página das listas. Origem e serviço filtram apenas o funil. Os indicadores gerais e financeiros continuam refletindo a base completa. Em históricos de contatos, etapas e serviços do cliente, use **Carregar mais** para consultar os próximos 25 itens.
+
+A consulta usa o corpo de uma requisição autenticada e não coloca o termo na URL. A abertura do painel, a busca e a navegação não gravam linhas em OPERACOES. As páginas refletem a planilha no momento da consulta. Novas inclusões e baixas podem mudar a posição dos registros entre leituras. Use o protocolo para localizar uma ficha específica.
+
+### Atualização e validação
+
+1. Use uma cópia privada com dados fictícios. Confira o vínculo da implantação do Apps Script com essa cópia na conta proprietária. Não altere o modo de uma base desconhecida.
+2. Atualize a implantação de teste do aplicativo web com [PINCIO_CRM.gs](install/PINCIO_CRM.gs). O arquivo reúne Code.gs e Setup.gs. Preserve as propriedades e a URL da implantação. A paginação não exige novas colunas nem a reinicialização da planilha.
+3. Use o site e a API da mesma revisão. Uma implantação antiga do Apps Script continua enviando listas limitadas. O painel antigo pode mostrar apenas parte da base. Se a versão instalada ainda não devolver `pagination`, o novo painel mantém o aviso de cobertura quando identifica esses limites.
+4. Em ambiente isolado, envie um contato fictício no site, anote o protocolo e repita os mesmos dados. Procure o protocolo no CRM com uma conta autorizada. Confira um lead de origem site, uma tarefa pendente de primeiro contato e uma entrada de criação na auditoria. O reenvio pode gerar outro identificador em OPERACOES, mas deve devolver o mesmo protocolo.
+5. Execute `npm run test:crm` no clone com dependências e Chrome disponíveis. O teste automatizado usa o navegador, os handlers e o código do Apps Script com sessão e serviços do Google simulados. A validação da implantação hospedada e do login real é uma etapa independente.
+
 ## Segurança e integridade
 
 - O Google verifica a identidade. O backend exige a lista de e-mails permitidos e o cadastro de usuário ativo na planilha. A sessão tem validade de oito horas e usa cookie HttpOnly, Secure e SameSite. A autorização é verificada novamente no Apps Script.

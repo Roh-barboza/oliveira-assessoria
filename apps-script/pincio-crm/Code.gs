@@ -99,17 +99,124 @@ function finances_(s,month,today){
   if(row.vencimento<today)overdue+=balance;
   return {...row,paid,balance};
  });
- return {monthPaid,pending,overdue,installments:installments.slice(-500).reverse(),plannedSales:[...new Set(s.PARCELAS.map(row=>row.venda_id))],methods:PAYMENT_METHODS};
+ return {monthPaid,pending,overdue,installments:installments.reverse(),plannedSales:[...new Set(s.PARCELAS.map(row=>row.venda_id))],methods:PAYMENT_METHODS};
+}
+const PAGE_SIZE=25;
+const PAGE_KEYS=["leads","tasks","clients","sales","processes","plans","installments"];
+function pageNumber_(value){
+ if(!Number.isSafeInteger(value)||value<1)fail_(422,"Página inválida.");
+ return value;
+}
+function pageOf_(rows,requested){
+ const total=rows.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+ const page=Math.min(requested||1,pages),start=(page-1)*PAGE_SIZE;
+ return {rows:rows.slice(start,start+PAGE_SIZE),meta:{page,pages,total,size:PAGE_SIZE}};
+}
+function searchKey_(value){
+ return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+}
+function pageQuery_(input){
+ const {pages={},search="",origin="",service=""}=input;
+ if(Object.keys(input).some(k=>!["pages","search","origin","service"].includes(k))||
+    !pages||Array.isArray(pages)||typeof pages!=="object"||!["","manual","site"].includes(origin))fail_(422,"Filtros inválidos.");
+ for(const key of Object.keys(pages)){
+  if(!PAGE_KEYS.includes(key))fail_(422,"Lista inválida.");
+  pageNumber_(pages[key]);
+ }
+ return {pages,origin,service:text_(service,100,false),search:searchKey_(text_(search,160,false))};
+}
+// Histories belong to their visible parent, independently of its position in the sheet.
+const DETAIL_KEYS={contacts:["ATENDIMENTOS","lead_id"],history:["HISTORICO_SERVICOS","processo_id"],clientProcesses:["PROCESSOS","cliente_id"]};
+function detailRows_(kind,row){
+ return kind==="clientProcesses"?{id:row.id,cliente_id:row.cliente_id,servico:row.servico,etapa:row.etapa}:row;
+}
+function detailPage_(s,p){
+ if(!Object.keys(DETAIL_KEYS).includes(p.kind))fail_(422,"Histórico inválido.");
+ const [table,field]=DETAIL_KEYS[p.kind],id=id_(p.parent);
+ const result=pageOf_(s[table].filter(row=>row[field]===id).reverse(),pageNumber_(p.page));
+ return {rows:result.rows.map(row=>detailRows_(p.kind,row)),meta:result.meta};
+}
+function attachDetails_(s,d,kind,parents){
+ const [table,field]=DETAIL_KEYS[kind],counts=new Map(parents.map(row=>[row.id,0]));
+ d[kind]=[];
+ for(let i=s[table].length-1;i>=0;i--){
+  const row=s[table][i],parent=row[field];
+  if(!counts.has(parent))continue;
+  const count=counts.get(parent);
+  if(count<PAGE_SIZE)d[kind].push(detailRows_(kind,row));
+  counts.set(parent,count+1);
+ }
+ d.detailTotals[kind]=Object.fromEntries(counts);
+}
+function dashboard_(s,input,user,now){
+ const {pages,search,origin,service}=pageQuery_(input);
+ const today=businessDate_(now),month=today.slice(0,7);
+ const tasks=s.TAREFAS.filter(x=>x.status==="pendente").sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento))||String(a.id).localeCompare(String(b.id)));
+ const monthSales=s.VENDAS.filter(x=>x.status==="registrada"&&Number.isFinite(Date.parse(x.data))&&businessDate_(x.data).slice(0,7)===month);
+ const index=rows=>new Map(rows.map(row=>[row.id,row]));
+ const leads=index(s.LEADS),clients=index(s.CLIENTES),processes=index(s.PROCESSOS),sales=index(s.VENDAS);
+ function relations(row){
+  const process=processes.get(row.processo_id),sale=sales.get(row.venda_id||process?.venda_id);
+  const client=clients.get(row.cliente_id||process?.cliente_id||sale?.cliente_id);
+  const lead=leads.get(row.lead_id||sale?.lead_id||client?.lead_id);
+  return {lead,client,process,sale};
+ }
+ const phone=/^[+()\d\s.-]+$/.test(search)?search.replace(/\D/g,""):"";
+ function matches(row){
+  if(!search)return true;
+  const {lead,client,process,sale}=relations(row);
+  if(phone&&[row,lead,client].some(person=>String(person?.whatsapp||"").replace(/\D/g,"").includes(phone)))return true;
+  return [row.id,row.nome,row.whatsapp,row.responsavel,row.servico,row.titulo,row.etapa,row.origem,
+   row.lead_id,row.processo_id,row.cliente_id,row.venda_id,lead?.id,lead?.nome,lead?.whatsapp,
+   client?.nome,client?.whatsapp,process?.servico,sale?.servico].some(v=>v!=null&&searchKey_(v).includes(search));
+ }
+ const pagination={};
+ function select(key,rows){
+  const result=pageOf_(search?rows.filter(matches):rows,pages[key]);
+  pagination[key]=result.meta;
+  return result.rows;
+ }
+ const finance=finances_(s,month,today);
+ const newestSales=s.VENDAS.slice().reverse();
+ if(finance){
+  const planned=new Set(finance.plannedSales);
+  finance.plans=select("plans",newestSales.filter(row=>row.status==="registrada"&&!planned.has(row.id)));
+  finance.installments=select("installments",finance.installments).map(row=>({...row,servico:sales.get(row.venda_id)?.servico||""}));
+
+ }
+ const d={
+  pagination,detailTotals:{},finance,
+  settings:user.perfil==="admin"?{
+   staff:s.USUARIOS.filter(activeUser_).map(row=>String(row.email).toLowerCase()),
+   followup:[config_(s,"followup_1_dias",1),config_(s,"followup_2_dias",3),config_(s,"followup_3_dias",7)]
+  }:null,
+  metrics:{
+   leads:s.LEADS.length,converted:s.LEADS.filter(x=>x.status==="contratado").length,
+   active:s.LEADS.filter(x=>OPEN.includes(x.status)).length,overdue:tasks.filter(x=>x.vencimento<now).length,
+   sales:monthSales.length,salesCents:monthSales.reduce((n,x)=>n+Number(x.valor_centavos),0),
+   processes:s.PROCESSOS.filter(x=>x.status==="ativo").length
+  },
+  services:[...new Set(s.FLUXOS.map(x=>x.servico))],
+  leads:select("leads",s.LEADS.filter(row=>(!origin||row.origem===origin)&&(!service||row.servico===service)).reverse()),
+  tasks:select("tasks",tasks).map(row=>{
+   const {lead,client,process}=relations(row);
+   return {...row,displayName:lead?.nome||client?.nome||process?.servico||""};
+  }),
+  sales:select("sales",newestSales).map(row=>({...row,displayName:leads.get(row.lead_id)?.nome||clients.get(row.cliente_id)?.nome||""})),
+  clients:select("clients",s.CLIENTES.slice().reverse()),
+  processes:select("processes",s.PROCESSOS.slice().reverse()).map(row=>({...row,displayName:clients.get(row.cliente_id)?.nome||""}))
+ };
+ if(finance){const planned=new Set(finance.plannedSales);finance.plannedSales=d.sales.filter(row=>planned.has(row.id)).map(row=>row.id);}
+ attachDetails_(s,d,"contacts",d.leads);
+ attachDetails_(s,d,"history",d.processes);
+ attachDetails_(s,d,"clientProcesses",d.clients);
+ return d;
 }
 function apply_(s,action,p,actor,id,now){
  if(actor==="public"){if(action!=="intake")fail_(403,"Acesso não autorizado.");return intake_(s,p,actor,id,now);}
  const user=member_(s,actor);
- if(action==="dashboard"){
-  const active=s.LEADS.filter(x=>OPEN.includes(x.status)),tasks=s.TAREFAS.filter(x=>x.status==="pendente").sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento)));
-  const today=businessDate_(now),month=today.slice(0,7);
-  const monthSales=s.VENDAS.filter(x=>x.status==="registrada"&&Number.isFinite(Date.parse(x.data))&&businessDate_(x.data).slice(0,7)===month);
-  return {settings:user.perfil==="admin"?{staff:s.USUARIOS.filter(activeUser_).map(row=>String(row.email).toLowerCase()),followup:[config_(s,"followup_1_dias",1),config_(s,"followup_2_dias",3),config_(s,"followup_3_dias",7)]}:null,finance:finances_(s,month,today),metrics:{leads:s.LEADS.length,converted:s.LEADS.filter(x=>x.status==="contratado").length,active:active.length,overdue:tasks.filter(x=>x.vencimento<now).length,sales:monthSales.length,salesCents:monthSales.reduce((n,x)=>n+Number(x.valor_centavos),0),processes:s.PROCESSOS.filter(x=>x.status==="ativo").length},leads:s.LEADS.slice(-200).reverse(),tasks:tasks.slice(0,200),sales:s.VENDAS.slice(-100).reverse(),processes:s.PROCESSOS.slice(-200).reverse(),contacts:s.ATENDIMENTOS.slice(-500).reverse(),history:s.HISTORICO_SERVICOS.slice(-500).reverse(),clients:s.CLIENTES.slice(-300).reverse(),services:[...new Set(s.FLUXOS.map(x=>x.servico))]};
- }
+ if(action==="dashboard")return dashboard_(s,p,user,now);
+ if(action==="details")return detailPage_(s,p);
  if(action==="assignLead"){
   if(user.perfil!=="admin")fail_(403,"Apenas administradores podem atribuir leads.");
   const lead=find_(s.LEADS,id_(p.lead_id));
@@ -233,11 +340,12 @@ function doPost(e){
   const {state,meta}=load_(SpreadsheetApp.openById(sheetId));
   if(state.CONFIG.find(x=>x.chave==="modo")?.valor!=="ativo")fail_(503,"Base em homologação.");
   if(actor!=="public")member_(state,actor);
+  if(action==="dashboard"||action==="details")return json_({ok:true,data:apply_(state,action,payload,actor,op,new Date().toISOString())});
   const hash=sign_(JSON.stringify([actor,action,payload]),key),prev=state.OPERACOES.find(x=>x.id===op);
   if(prev){if(prev.hash!==hash)fail_(409,"Identificador já utilizado.");return json_({ok:true,data:JSON.parse(prev.resultado)});}
   const before=JSON.parse(JSON.stringify(state)),now=new Date().toISOString();
   const data=apply_(state,action,payload,actor,op,now);
-  if(action!=="dashboard"){state.OPERACOES.push({id:op,hash,resultado:JSON.stringify(data),criado_em:now});commit_(sheetId,before,state,meta);}
+  state.OPERACOES.push({id:op,hash,resultado:JSON.stringify(data),criado_em:now});commit_(sheetId,before,state,meta);
   return json_({ok:true,data});
  }catch(err){return json_({ok:false,status:err.status||503,error:err.status?err.message:"Serviço temporariamente indisponível."});}
  finally{if(lock)try{lock.releaseLock();}catch(_){}}

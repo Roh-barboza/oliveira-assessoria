@@ -5,7 +5,21 @@ const headers={"Cache-Control":"no-store, private","X-Robots-Tag":"noindex, nofo
 const reply=(b,status=200)=>Response.json(b,{status,headers});
 const redir=(location,cookies=[])=>{const h=new Headers({...headers,Location:location});cookies.forEach(c=>h.append("Set-Cookie",c));return new Response(null,{status:303,headers:h});};
 const SESSION="__Host-pincio-crm",STATE="__Host-pincio-oauth";
-const ACTIONS=new Set(["dashboard","createLead","contact","sale","advance","paymentPlan","receivePayment","setFollowup","processNote","assignLead"]);
+const ACTIONS=new Set(["dashboard","details","createLead","contact","sale","advance","paymentPlan","receivePayment","setFollowup","processNote","assignLead"]);
+const PAGE_KEYS=new Set(["leads","tasks","clients","sales","processes","plans","installments"]);
+function validRead(op,data){
+ const page=value=>Number.isSafeInteger(value)&&value>0;
+ if(op==="details"){
+  return Object.keys(data).every(key=>["kind","parent","page"].includes(key))&&
+   ["contacts","history","clientProcesses"].includes(data.kind)&&typeof data.parent==="string"&&
+   /^[a-zA-Z0-9:_-]{1,100}$/.test(data.parent)&&page(data.page);
+ }
+ const {pages={},search="",origin="",service=""}=data;
+ return Object.keys(data).every(key=>["pages","search","origin","service"].includes(key))&&
+  typeof search==="string"&&search.length<=160&&typeof service==="string"&&service.length<=100&&
+  ["","manual","site"].includes(origin)&&pages&&typeof pages==="object"&&!Array.isArray(pages)&&
+  Object.entries(pages).every(([key,value])=>PAGE_KEYS.has(key)&&page(value));
+}
 export async function handleCrm(req,env){
  const url=new URL(req.url),op=url.searchParams.get("op")||"dashboard",origin=env.PINCIO_CRM_ORIGIN,key=env.PINCIO_CRM_SESSION_SECRET;
  if(env.PINCIO_CRM_ENABLED!=="1"||url.origin!==origin||!origin?.startsWith("https://")||!key||key.length<32||key===env.PINCIO_CRM_SHARED_SECRET||!env.PINCIO_CRM_ALLOWED_EMAILS?.split(",").some(email=>email.trim())||!env.PINCIO_GOOGLE_CLIENT_ID||!env.PINCIO_GOOGLE_CLIENT_SECRET||!sheetsConfigured(env))return reply({ok:false,error:"CRM aguardando configuração."},503);
@@ -39,12 +53,20 @@ export async function handleCrm(req,env){
   if(session?.type!=="session"||!permitted(session.email,env))return reply({ok:false,error:"Faça login."},401);
   if(req.method==="POST"&&(req.headers.get("origin")!==origin||req.headers.get("sec-fetch-site")==="cross-site"))return reply({ok:false,error:"Origem inválida."},403);
   if(op==="logout"&&req.method==="POST")return redir("/crm.html",[makeCookie(SESSION,"",0)]);
-  if(!ACTIONS.has(op)||(op==="dashboard"?req.method!=="GET":req.method!=="POST"))return reply({ok:false,error:"Operação inválida."},405);
+  const read=op==="dashboard"||op==="details";
+  if(!ACTIONS.has(op)||(req.method!=="POST"&&!(op==="dashboard"&&req.method==="GET")))return reply({ok:false,error:"Operação inválida."},405);
   let data={},id=randomUUID();
   if(req.method==="POST"){
    if(req.headers.get("content-type")?.split(";")[0]!=="application/json")return reply({ok:false,error:"Formato inválido."},415);
    const parts=[];let bytes=0;for await(const chunk of req.body||[]){bytes+=chunk.length;if(bytes>8192)return reply({ok:false,error:"Solicitação grande demais."},413);parts.push(Buffer.from(chunk));}
-   try{const b=JSON.parse(Buffer.concat(parts).toString());if(!b||typeof b.data!=="object"||!b.data||Array.isArray(b.data)||!/^[a-f0-9-]{36}$/i.test(b.id))return reply({ok:false,error:"Dados inválidos."},422);data=b.data;id=b.id;}catch{return reply({ok:false,error:"JSON inválido."},400);}
+   let body;
+   try{body=JSON.parse(Buffer.concat(parts).toString());}catch{return reply({ok:false,error:"JSON inválido."},400);}
+   data=body?.data;
+   if(!data||typeof data!=="object"||Array.isArray(data)||
+      (read?!validRead(op,data):typeof body.id!=="string"||!/^[a-f0-9-]{36}$/i.test(body.id))){
+    return reply({ok:false,error:"Dados inválidos."},422);
+   }
+   if(!read)id=body.id;
   }
   return reply({ok:true,data:await sheetsCall({actor:session.email,action:op,data,id},env)});
  }catch(e){

@@ -54,3 +54,23 @@ select, input, textarea { min-height: 44px; }
   .kanban { grid-template-columns: repeat(6, minmax(min(16rem, 85%), 1fr)); }
 }
 #search-coverage { margin: 16px 0; border-left: 3px solid #ac894d; padding: 12px 16px; background: #faf3e4; color: #473714; font-size: .9rem; }
+
+.page-group{min-width:0}
+.pager,.detail-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.pager{
+ position:sticky;top:0;z-index:1;scroll-margin:10px;
+ padding:10px 0;margin:8px 0;border-bottom:1px solid #dedfd8;
+ background:#fff;font-size:.94rem;font-variant-numeric:tabular-nums;
+}
+.pager span{margin-right:auto;color:#395249}
+.pager button,.pager select,.detail-controls button{width:auto;min-height:44px;padding:8px 12px}
+.pager button:disabled{cursor:default;background:#e1e5e1;color:#41514c;opacity:1}
+.detail-controls{margin:8px 0;font-size:.9rem}
+@media(max-width:560px){
+ .pager{display:grid;grid-template-columns:1fr auto 1fr;gap:5px;font-size:.875rem}
+ .pager span{grid-column:1/-1}
+ .pager button,.pager select{min-width:0;padding:6px}
+}
+
+.kanban.focused{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.record .protocol{font-size:.8rem;color:#365446;user-select:all}
