@@ -1,0 +1,87 @@
+/* The two layers keep the same projection of the Brazil–Italy route at any width. */
+.hero.hero-simple.aire-flight {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#021c19;
+}
+.aire-flight .aire-art {
+  position:absolute;
+  z-index:-2;
+  right:0;
+  top:50%;
+  translate:0 -50%;
+  width:min(72vw,1580px);
+  aspect-ratio:3/2;
+  pointer-events:none;
+  transform-origin:62% 56%;
+}
+.aire-flight .aire-art :is(img,canvas) {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.aire-flight::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(90deg,#021c19 30%,#021c19f5 36%,#021c19ba 46%,#021c190f 62%,transparent 75%),
+    linear-gradient(0deg,#021c197d,transparent 15%,transparent 83%,#021c1936);
+}
+.aire-flight .cinema-control:not([hidden]) {
+  position:absolute;
+  bottom:clamp(12px,2vw,30px);
+  right:clamp(16px,4vw,70px);
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  color:#fff4d8;
+  background:#021c19d9;
+  border:1px solid #fff2cb9c;
+  border-radius:50%;
+  cursor:pointer;
+}
+.aire-flight .cinema-control:hover {background:#17483d}
+.aire-flight .cinema-control:not(.paused) .play,
+.aire-flight .cinema-control.paused .pause {display:none}
+.aire-flight .hero-actions {gap:14px}
+.aire-flight .btn-outline {background:#021c19b8}
+.aire-flight .btn-outline:hover {background:#17483d;color:#fff}
+@media (min-width:901px) {
+  .hero.hero-simple.aire-flight :is(h1,p,.hero-actions) {max-width:49%}
+  .aire-flight::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#021c1938,transparent 22%)}
+}
+@media (min-width:901px) and (max-width:1190px) {
+  .hero.hero-simple.aire-flight {padding-block:44px}
+  .aire-flight .aire-art {width:83vw;right:-7%;top:49%}
+  .aire-flight .aire-art::after {content:"";position:absolute;inset:-1px;background:linear-gradient(#021c19,transparent 10%,transparent 89%,#021c19)}
+  .hero.hero-simple.aire-flight .hero-actions {gap:10px}
+  .aire-flight .hero-actions .btn {font-size:13px;padding-inline:12px}
+}
+@media (max-width:900px) {
+  .hero.hero-simple.aire-flight {padding:32px 0 min(60vw,465px)}
+  .aire-flight .aire-art {width:min(108vw,835px);right:50%;top:auto;bottom:0;translate:50% 0}
+  .aire-flight::before {background:linear-gradient(0deg,#021c1945,transparent 9%,transparent min(45vw,343px),#021c19 min(66vw,520px))}
+  .aire-flight .breadcrumbs {margin-bottom:17px}
+  .aire-flight .hero-actions {margin-top:20px;gap:10px}
+  .aire-flight .wrap h1 {margin:9px 0 12px}
+  .aire-flight .wrap p {margin-block:12px;line-height:1.45}
+}
+@media (max-width:540px) {
+  .hero.hero-simple.aire-flight {padding-top:23px}
+  .aire-flight .hero-actions .btn {min-height:46px;padding:11px 12px;width:100%}
+  .aire-flight .hero-actions .btn-outline {background:#021c19}
+  .aire-flight .cinema-control:not([hidden]) {right:12px;bottom:10px}
+  .aire-flight .breadcrumbs {margin-bottom:15px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .aire-flight .aire-art {animation:aire-horizon 16s ease-in-out infinite alternate paused}
+  .aire-flight.flight-running .aire-art {animation-play-state:running}
+  @keyframes aire-horizon {
+    from {transform:translate3d(0,0,0) scale(1.01)}
+    to {transform:translate3d(-.9%,.4%,0) scale(1.066)}
+  }
+}

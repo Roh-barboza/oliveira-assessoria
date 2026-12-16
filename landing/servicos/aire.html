@@ -34,11 +34,12 @@
       crossorigin
     />
     <link rel="stylesheet" href="/catalogo.css" />
+  <link rel="stylesheet" href="/aire-movimento.css?v=9dd3d4015f">
   <link rel="canonical" href="https://pincio.oliveira-assessoria-site.workers.dev/servicos/aire.html" />
   <meta property="og:title" content="AIRE | PINCIO Assessoria Internacional" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://pincio.oliveira-assessoria-site.workers.dev/servicos/aire.html" />
-<meta property="og:image" content="https://pincio.oliveira-assessoria-site.workers.dev/assets/pincio-roma-1600.webp" />
+<meta property="og:image" content="https://pincio.oliveira-assessoria-site.workers.dev/assets/pincio-mundo-1200.webp" />
 <meta property="og:locale" content="pt_BR" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "AIRE | PINCIO Assessoria Internacional", "url": "https://pincio.oliveira-assessoria-site.workers.dev/servicos/aire.html", "isPartOf": {"@type": "WebSite", "name": "PINCIO Assessoria Internacional", "url": "https://pincio.oliveira-assessoria-site.workers.dev/"}}</script>
   <meta name="robots" content="index,follow,max-image-preview:large" />
@@ -91,13 +92,21 @@
       </div>
     </header>
     <main id="conteudo" tabindex="-1">
-      <section class="hero hero-simple">
+      <section class="hero hero-simple aire-flight" aria-labelledby="consultoria-aire">
+        <div class="aire-art" aria-hidden="true">
+          <picture>
+            <source media="(max-width:620px)" type="image/avif" srcset="/assets/pincio-mundo-720.avif">
+            <source type="image/avif" srcset="/assets/pincio-mundo-720.avif 720w, /assets/pincio-mundo-1200.avif 1200w, /assets/pincio-mundo-1536.avif 1536w" sizes="(max-width:900px) 105vw, 69vw">
+            <img src="/assets/pincio-mundo-1200.webp" width="1536" height="1024" alt="" fetchpriority="high">
+          </picture>
+          <canvas id="flight" hidden></canvas>
+        </div>
         <div class="wrap">
           <nav class="breadcrumbs" aria-label="Localização">
             <a href="/servicos.html#italia">Serviços italianos</a> / AIRE
           </nav>
           <p class="kicker">Cadastro consular</p>
-          <h1>Consultoria AIRE</h1>
+          <h1 id="consultoria-aire">Consultoria AIRE</h1>
           <p>Primeira inscrição ou mudança de endereço? A PINCIO confere seus documentos, aponta o que falta e prepara um roteiro para você enviar o pedido pelo FAST IT.</p>
           <p><strong style="font-size:1.65rem;color:#ffe2a4">R$ 899,00</strong><br>Serviço privado e opcional. O portal oficial é gratuito.</p>
           <div class="hero-actions">
@@ -106,6 +115,12 @@
             ><a class="btn btn-outline" href="#incluido">Ver o que está incluído</a>
           </div>
         </div>
+        <button class="cinema-control" type="button" hidden aria-label="Pausar animação" aria-controls="flight">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+              <path class="play" d="M6 3v18l14-9z" />
+            </svg>
+          </button>
       </section>
       <section class="section">
         <div class="wrap service-layout">
@@ -332,5 +347,6 @@
       </div>
     <p class="footer-photo-credit"><a href="/creditos.html">Fotografia e créditos</a></p></footer>
     <script src="/site.js" defer></script>
+    <script src="/cinema.js?v=ba0effb42a" defer></script>
   </body>
 </html>

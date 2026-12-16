@@ -28,6 +28,7 @@ const publicFiles = [
   "assets/pincio-roma-672.avif",
   "assets/pincio-roma-960.avif",
   "assets/pincio-roma-960.webp",
+  "aire-movimento.css",
   "assistente-passaporte.css",
   "assistente-passaporte.html",
   "assistente-passaporte.js",

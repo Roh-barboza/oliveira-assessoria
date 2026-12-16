@@ -12,7 +12,7 @@ function setup(respond=receipt) {
   const metrics=[],calls=[],network=[],transit=[],map=new Map();
   class Element {
     value='';textContent='';childNodes=[];hidden=false;listeners={};dataset={};
-    classList={toggle(){}};
+    classList={toggle(){},contains(){return false}};
     addEventListener(type,fn){this.listeners[type]=fn}
     emit(type='click'){return this.listeners[type]?.({preventDefault(){}})}
     setAttribute(key,value){this[key]=value}
@@ -28,6 +28,10 @@ function setup(respond=receipt) {
   function get(s){if(!map.has(s))map.set(s,new Element());return map.get(s)}
   const choices=[0,1,2].map(n=>Object.assign(new Element(),{dataset:{option:String(n)}}));
   const all={button:choices,'#fontes a':['inscricao','associacao','endereco'].map(href=>({href})), '[data-cta]':[get('topo'),get('barra')]};
+  const screens=[get('#ac-sheet-tab'),get('#ac-lesson-tab'),get('.ac-start')];
+  screens.forEach((button,i)=>button.dataset.screen=i?'aula':'ficha');
+  all['[data-screen]']=screens;
+  get('#ac-lesson').hidden=true;
   const form=get('#ac-form');
   form.elements={website:new Element()};
   const env={INTAKE:{fetch:async req=>{calls.push(await req.json());return respond()}},EVENTS:{writeDataPoint:p=>metrics.push(p.indexes[0])}};
@@ -44,10 +48,23 @@ function setup(respond=receipt) {
     fill(){get('#ac-name').value="Exemplo local";get('#ac-tel').value='11000000000';get('#ac-name').emit('input');get('#ac-tel').emit('input')}};
 }
 const test=setup();
+assert.equal(test.get('#ac-sheet').hidden,false);
+assert.equal(test.get('#ac-lesson').hidden,true);
+assert.match(html,/Simulação · Dados fictícios/);
+assert.equal((html.match(/details name="scheda"/g) ?? []).length,5);
+test.get('.ac-start').emit();
+assert.equal(test.get('#ac-sheet').hidden,true);
+assert.equal(test.get('#ac-lesson').hidden,false);
+assert.equal(test.network.length,0);
 for(const [i,answer] of [1,0,2].entries()){
   test.choices[answer].emit();
   assert.match(test.get('#ac-verdict').textContent,/Acertou/);
   assert.equal(test.get('#ac-source').href,['associacao','inscricao','endereco'][i]);
+  test.get('#ac-sheet-tab').emit();
+  assert.equal(test.get('#ac-lesson').hidden,true);
+  test.get('#ac-lesson-tab').emit();
+  assert.equal(test.get('#ac-lesson').hidden,false);
+  assert.equal(test.get('#ac-reply').hidden,false);
   if(i!==2)test.get('#ac-next').emit();
 }
 test.get('#ac-restart').emit();test.choices[2].emit();

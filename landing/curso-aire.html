@@ -18,7 +18,7 @@
     <link rel="preload" href="/assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/site.css" />
-    <link rel="stylesheet" href="/curso-aire.css" />
+    <link rel="stylesheet" href="/curso-aire.css?v=5ab5da3c5e" />
     <script type="application/ld+json">
       {
         "@context":"https://schema.org",
@@ -59,7 +59,8 @@
           <span aria-hidden="true">☰</span>
         </button>
         <nav id="main-nav" class="main-nav" aria-label="Navegação principal">
-          <a href="#exemplo">Aula gratuita</a>
+          <a href="#ficha" data-screen="ficha">Ficha consular</a>
+          <a href="#exemplo" data-screen="aula">Aula gratuita</a>
           <a href="#programa">O que você aprende</a>
           <a href="#duvidas">Dúvidas</a>
           <a href="/servicos/aire.html">Assessoria</a>
@@ -92,15 +93,77 @@
             <p class="ac-lede">Aprenda a fazer sua inscrição, encontrar sua ficha consular e atualizar seu endereço no portal italiano. Saiba qual pedido escolher antes de enviar seus documentos.</p>
             <div class="ac-actions">
               <a class="ac-cta" data-cta="topo" href="#aviso">Quero o aviso de abertura <span aria-hidden="true">↓</span></a>
-              <a class="ac-try" href="#exemplo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></svg>Testar a aula gratuita</a>
+              <a class="ac-try" href="#exemplo" data-screen="aula"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></svg>Testar a aula gratuita</a>
             </div>
             <p class="ac-caption">Lista gratuita por WhatsApp. Sem matrícula ou cobrança.</p>
           </div>
-          <figure class="ac-example" id="exemplo" aria-labelledby="aula-titulo">
-            <div class="ac-device">
+          <figure class="ac-example" id="exemplo" aria-label="Ficha consular e aula gratuita">
+            <div class="ac-device" id="ficha">
               <div class="ac-display">
-                <div class="ac-bar"><span>PINCIO</span><span>Aula gratuita · AIRE</span></div>
-                <div class="ac-demo">
+                <div class="ac-screen-bar" role="group" aria-label="Escolha o que ver no notebook">
+                  <button type="button" id="ac-sheet-tab" aria-pressed="true" aria-controls="ac-sheet" data-screen="ficha">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c0-4 6-4 6 0m2-7h4m-4 4h4"/></svg>Ficha consular
+                  </button>
+                  <button type="button" id="ac-lesson-tab" aria-pressed="false" aria-controls="ac-lesson" data-screen="aula">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg>Aula gratuita
+                  </button>
+                </div>
+                <section class="ac-sheet" id="ac-sheet" aria-labelledby="ac-sheet-title">
+                  <div class="ac-sheet-heading">
+                    <div>
+                      <p class="ac-mock">Simulação · Dados fictícios</p>
+                      <h2 id="ac-sheet-title" lang="it">Scheda anagrafica</h2>
+                    </div>
+                    <svg aria-hidden="true" width="30" height="20" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#008450"/><rect x="20" width="10" height="20" fill="#ca3441"/></svg>
+                  </div>
+                  <div class="ac-sections" lang="it">
+                    <details name="scheda" open>
+                      <summary>Dati personali</summary>
+                      <dl>
+                        <div><dt>Cognome</dt><dd>Rossi</dd></div>
+                        <div><dt>Nome</dt><dd>Giulia</dd></div>
+                        <div><dt>Luogo di nascita</dt><dd>San Paolo, Brasile</dd></div>
+                        <div><dt>Stato civile</dt><dd>Coniugata</dd></div>
+                      </dl>
+                    </details>
+                    <details name="scheda">
+                      <summary>Residenza <span>San Paolo</span></summary>
+                      <dl>
+                        <div><dt>Paese</dt><dd>Brasile</dd></div>
+                        <div><dt>Città</dt><dd>San Paolo</dd></div>
+                        <div><dt>Indirizzo</dt><dd>Rua Exemplo, 00</dd></div>
+                        <div><dt>CAP</dt><dd>•••••-•••</dd></div>
+                      </dl>
+                    </details>
+                    <details name="scheda">
+                      <summary>Iscrizione AIRE <span class="ac-indicator">Iscritto</span></summary>
+                      <dl>
+                        <div><dt>Comune di iscrizione</dt><dd>Roma (RM)</dd></div>
+                        <div><dt>Ufficio consolare</dt><dd>San Paolo</dd></div>
+                      </dl>
+                      <p lang="pt-BR">Neste exemplo, a inscrição aparece no município de Roma. O endereço de residência fica em São Paulo.</p>
+                    </details>
+                    <details name="scheda">
+                      <summary>Famiglia anagrafica</summary>
+                      <dl>
+                        <div><dt>Familiare</dt><dd>Marco Rossi</dd></div>
+                        <div><dt>Relazione</dt><dd>Coniuge</dd></div>
+                      </dl>
+                      <p lang="pt-BR">Aqui aparecem os familiares que constam no cadastro consular.</p>
+                    </details>
+                    <details name="scheda">
+                      <summary>Contatti</summary>
+                      <dl>
+                        <div><dt>Telefono</dt><dd>+55 11 ••••-••••</dd></div>
+                        <div><dt>E-mail</dt><dd>giulia@example.org</dd></div>
+                      </dl>
+                      <p lang="pt-BR">Confira se os contatos da sua ficha estão atualizados.</p>
+                    </details>
+                  </div>
+                  <button type="button" class="ac-start" data-screen="aula" aria-controls="ac-lesson">Começar a aula <span aria-hidden="true">→</span></button>
+                </section>
+                <noscript><style>.ac-screen-bar,.ac-start{display:none!important}.aire-course #ac-lesson[hidden]{display:block!important}</style></noscript>
+                <div class="ac-demo" id="ac-lesson" hidden>
                   <div class="ac-steps"><span id="ac-count">Caso 1 de 3</span><span class="ac-dots" aria-hidden="true"><i class="active"></i><i></i><i></i></span></div>
                   <h2 id="aula-titulo" tabindex="-1">Minha ficha não aparece</h2>
                   <p id="ac-case">Já estou inscrita no consulado de São Paulo, mas abri o FAST IT e não encontrei meus dados. O que devo verificar primeiro?</p>
@@ -126,7 +189,7 @@
               </div>
               <div class="ac-base" aria-hidden="true"></div>
             </div>
-            <figcaption>Simulação da PINCIO com exemplos de São Paulo.<br>Escolha uma resposta para ver a explicação.</figcaption>
+            <figcaption>Abra cada seção para explorar a ficha. Este exemplo da PINCIO não tem valor de certidão.</figcaption>
           </figure>
         </div>
       </section>
@@ -176,6 +239,7 @@
           <details><summary>O curso é para quem já tem cidadania italiana?</summary><p>Sim. A proposta é orientar cidadãos italianos que moram fora da Itália e querem cuidar do próprio cadastro consular. O reconhecimento da cidadania é um processo separado.</p></details>
           <details><summary>Quanto custa o curso?</summary><p>O preço e a data de lançamento ainda serão anunciados. A aula desta página e o aviso de abertura são gratuitos. Entrar na lista não reserva vaga nem gera cobrança.</p></details>
           <details><summary>Preciso pagar para usar o FAST IT?</summary><p>Não. O <a href="https://serviziconsolari.esteri.it/" rel="noopener noreferrer" target="_blank">portal oficial FAST IT</a> é gratuito. O curso oferece orientação em português e é independente do governo italiano.</p></details>
+          <details><summary>Onde encontro minha ficha no FAST IT?</summary><p>Na sua conta no <a href="https://serviziconsolari.esteri.it/" target="_blank" rel="noopener noreferrer">FAST IT</a>, entre em <span lang="it">Anagrafe consolare e AIRE</span> e escolha <span lang="it">Visualizzare la propria scheda anagrafica</span>. Se necessário, siga a <a href="https://conssanpaolo.esteri.it/pt/servizi-consolari-e-visti/servizi-per-il-cittadino-italiano/anagrafe-degli-italiani-residenti-allestero-aire/associazione/" rel="noopener noreferrer" target="_blank">orientação do Consulado de São Paulo para associar sua conta</a>. A ficha nesta página é uma <a href="#ficha" data-screen="ficha">simulação com dados fictícios</a>.</p></details>
           <details><summary>Quem prepara o curso?</summary><p>A equipe da PINCIO Assessoria Internacional, que orienta famílias sobre documentação entre Brasil e Itália. Na aula gratuita, você pode conferir as fontes oficiais de cada exemplo.</p></details>
           <details><summary>Preciso enviar documentos ou senha?</summary><p>Para o aviso, basta seu nome e WhatsApp. A aula gratuita também funciona sem cadastro. Mantenha sua senha e seus códigos de acesso somente no portal oficial.</p></details>
           <details><summary>E se eu precisar de ajuda com o meu caso?</summary><p>O curso ensina você a cuidar do cadastro. A <a href="/servicos/aire.html">consultoria individual de AIRE custa R$ 899,00</a> e é contratada separadamente. A decisão e o prazo de resposta dependem das autoridades competentes.</p></details>
@@ -222,7 +286,7 @@
       </p>
     </footer>
     <script src="/site.js" defer></script>
-    <script src="/curso-aire.js" defer></script>
+    <script src="/curso-aire.js?v=d11f63e090" defer></script>
   </body>
 </html>
 

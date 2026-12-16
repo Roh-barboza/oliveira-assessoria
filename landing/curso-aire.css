@@ -227,3 +227,79 @@
     @keyframes ac-pan {to{transform:scale(1.11) translate3d(0,3%,0)}}
   }
 }
+
+/* Example inside the laptop. Labels stay in Italian as in the lesson. */
+.aire-course .ac-screen-bar {display:flex;align-items:stretch;background:#0c332e;padding:0 .55rem;gap:.4rem}
+.aire-course .ac-screen-bar button {
+  flex:1;display:flex;align-items:center;justify-content:center;gap:.52rem;
+  min-height:48px;cursor:pointer;border:0;background:transparent;
+  border-bottom:3px solid transparent;
+  font:650 .88rem/1.2 var(--sans);color:#e0ebe6;padding:.5rem .1rem .34rem
+}
+.ac-screen-bar button svg {width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;flex-shrink:0}
+.aire-course .ac-screen-bar button[aria-pressed=true] {color:#ffe0a3;border-color:#f0c87d;background:#ffffff0d}
+.aire-course .ac-screen-bar button:hover {background:#ffffff18}
+.aire-course .ac-screen-bar button:focus-visible {outline-offset:-4px;outline-color:#ffe9ac}
+.aire-course .ac-sheet {
+  background:#f5f6f5;color:#162f42; padding:1rem 1.24rem .95rem;
+  font:500 .86rem/1.38 var(--sans)
+}
+.aire-course .ac-sheet-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;gap:.3rem}
+.aire-course .ac-sheet-heading svg {flex:none;border-radius:2px;box-shadow:0 0 0 1px #0b332b1c}
+.aire-course .ac-mock {color:#6a521f;font-size:.64rem;text-transform:uppercase;font-weight:750;letter-spacing:.1em;margin-bottom:.17rem}
+.aire-course #ac-sheet-title {font:700 clamp(1.14rem,1.6vw,1.37rem)/1.22 var(--sans);letter-spacing:-.035em}
+.ac-sections {border:1px solid #d2d9df;border-radius:.38rem;overflow:hidden;background:#fff}
+.aire-course .ac-sheet details {border:0}
+.aire-course .ac-sheet details+details {border-top:1px solid #d4dfe5}
+.aire-course .ac-sheet summary {
+  display:flex;align-items:center;justify-content:flex-start;gap:.55rem;
+  min-height:41px;padding:.47rem .85rem;color:#1c4567;font-weight:700
+}
+.aire-course .ac-sheet summary:focus-visible {outline-offset:-3px;outline-color:#a67322}
+.aire-course .ac-sheet summary::before {
+  content:"";width:7px;height:7px;transform:rotate(-45deg);
+  border:solid currentColor;border-width:0 1.8px 1.8px 0;margin-right:.3rem
+}
+.aire-course .ac-sheet summary::after {display:none}
+.aire-course .ac-sheet summary span {margin-left:auto;font-size:.77rem;color:#37566a;font-weight:600}
+.aire-course .ac-sheet summary .ac-indicator {
+  padding:.17rem .5rem;background:#e0f2e6;color:#165231;border-radius:1.2rem;display:inline-flex;align-items:center;gap:.32rem;
+}
+.aire-course .ac-sheet .ac-indicator::before {content:"";height:6px;width:6px;border-radius:50%;background:#1a7747}
+.aire-course .ac-sheet details[open] summary {background:#194e79;color:white}
+.aire-course .ac-sheet details[open] summary span:not(.ac-indicator) {color:white}
+.aire-course .ac-sheet details[open] summary::before {transform:translateY(-2px) rotate(45deg)}
+.aire-course .ac-sheet summary:hover {background:#e8f2f8;color:#14354b}
+.aire-course .ac-sheet dl {margin:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem;padding:.66rem .86rem .75rem}
+.aire-course .ac-sheet dt {color:#4a6173;font-size:.73rem;line-height:1.28}
+.aire-course .ac-sheet dd {margin:.11rem 0 0;overflow-wrap:anywhere;font-size:.89rem;font-weight:650}
+.aire-course .ac-sheet details p {color:#385364;margin:0 .86rem .8rem;font-size:.8rem}
+.aire-course .ac-start {
+  width:100%;display:flex;gap:.75rem;align-items:center;justify-content:center;cursor:pointer;
+  margin-top:.72rem;color:white;background:var(--forest);border:none;min-height:44px;
+  font-weight:700;border-radius:.4rem;font-size:.9rem
+}
+.aire-course .ac-start span {font-size:1.1rem}
+.aire-course .ac-start:hover {background:#1b5346}
+.aire-course .ac-example figcaption {max-width:27rem}
+.aire-course #ac-lesson {min-height:26rem}
+@media (max-width:620px) {
+  .aire-course .ac-sheet {padding:.85rem .65rem .72rem;font-size:.81rem}
+  .aire-course .ac-screen-bar {gap:.15rem;padding-inline:.1rem}
+  .aire-course .ac-screen-bar button {font-size:.76rem;gap:.32rem;padding-inline:0;min-height:44px}
+  .ac-screen-bar button svg {width:16px;height:16px}
+  .aire-course .ac-sheet dl {padding:.7rem;gap:.58rem .45rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .aire-course .ac-sheet summary {padding:.5rem .7rem;min-height:44px}
+  .aire-course .ac-sheet summary span {font-size:.71rem}
+  .aire-course .ac-sheet dd {font-size:.79rem}
+  .aire-course .ac-mock {font-size:.6rem;letter-spacing:.055em}
+  .aire-course #ac-lesson {min-height:26rem}
+}
+@media(max-width:370px) {
+  .ac-screen-bar button svg {display:none}
+  .aire-course .ac-sheet-heading svg {width:23px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ac-sheet details[open] dl,.ac-sheet details[open] p {animation:ac-emerge .24s ease-out}
+  .ac-sheet summary::before {transition:transform .18s ease-out}
+}

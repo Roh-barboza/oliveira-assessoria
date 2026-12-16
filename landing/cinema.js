@@ -1,9 +1,11 @@
 /* The route is anchored to the artwork's original 1536 × 1024 frame.
-   Only the flight and its light trail move. No WebGL dependency or tracking. */
+   The globe and the canvas share the same frame on both pages. */
 (() => {
-  const hero = document.querySelector(".hero-premium");
+  const hero = document.querySelector(".hero-premium, .aire-flight");
+  if (!hero) return;
   const canvas = hero.querySelector("#flight");
   const control = hero.querySelector(".cinema-control");
+  if (!canvas || !control) return;
   const contact = document.querySelector(".floating-contact");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const ctx = canvas.getContext("2d");
@@ -21,13 +23,13 @@
         if (entry.isIntersecting) blocked.add(entry.target);
         else blocked.delete(entry.target);
       }
-      contact.hidden = blocked.size > 0;
+      if (contact) contact.hidden = blocked.size > 0;
       visible = blocked.has(hero);
       if (ctx) refresh();
     });
-    contact.hidden = true;
+    if (contact) contact.hidden = true;
     for (const section of [hero, document.querySelector("#contato"), document.querySelector(".site-footer")]) {
-      watch.observe(section);
+      if (section) watch.observe(section);
     }
   }
   if (!ctx) return;
@@ -145,7 +147,9 @@
   function refresh() {
     cancelAnimationFrame(frame);
     control.hidden = reduced.matches;
-    if (visible && !document.hidden && !paused && !reduced.matches) {
+    const running = visible && !document.hidden && !paused && !reduced.matches;
+    hero.classList.toggle("flight-running", running);
+    if (running) {
       previous = performance.now();
       frame = requestAnimationFrame(tick);
     }

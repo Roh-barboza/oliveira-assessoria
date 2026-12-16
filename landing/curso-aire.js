@@ -44,12 +44,37 @@
   const next=$('#ac-next'), restart=$('#ac-restart'), advance=$('.ac-advance');
   const sources=document.querySelectorAll('#fontes a');
   let current=0;
+  // Keep the practice state separate from the fictional record. No login or remote data.
+  const sheet=$('#ac-sheet'), lesson=$('#ac-lesson');
+  const sheetTab=$('#ac-sheet-tab'), lessonTab=$('#ac-lesson-tab');
+  const caption=$('.ac-example figcaption');
+  const sheetCaption=caption.textContent;
+  function screen(kind) {
+    const practice=kind==='aula';
+    sheet.hidden=practice;
+    lesson.hidden=!practice;
+    sheetTab.setAttribute('aria-pressed', String(!practice));
+    lessonTab.setAttribute('aria-pressed', String(practice));
+    caption.textContent=practice?'Simulação da PINCIO com exemplos de São Paulo.':sheetCaption;
+  }
+  document.querySelectorAll('[data-screen]').forEach(trigger=>trigger.addEventListener('click',()=>{
+    screen(trigger.dataset.screen);
+    if(trigger.classList.contains('ac-start')) {
+      lessonTab.focus({preventScroll:true});
+      if(window.matchMedia?.('(max-width: 970px)').matches) $('#exemplo').scrollIntoView({block:'start',behavior:'instant'});
+    }
+  }));
+  function openFromHash() {
+    if(window.location?.hash==='#exemplo')screen('aula');
+    if(window.location?.hash==='#ficha')screen('ficha');
+  }
+  window.addEventListener?.('hashchange',openFromHash);
+  openFromHash();
   function showQuestion(number) {
     current=number;
     const item=course[current];
     title.textContent=item.title;
     $('#ac-count').textContent='Caso '+(number+1)+' de '+course.length;
-    $('.ac-example figcaption').textContent='Simulação da PINCIO com exemplos de São Paulo.';
     document.querySelectorAll('.ac-dots i').forEach((dot,i)=>dot.classList.toggle('active',i<=number));
     $('#ac-case').textContent=item.text;
     answers.hidden=false;
@@ -76,7 +101,6 @@
       stage('aula_fim');
       $('#ac-count').textContent='Aula concluída';
     }
-    $('.ac-example figcaption').textContent='Simulação da PINCIO com exemplos de São Paulo.';
     result.focus({preventScroll:true});
     if (window.matchMedia?.('(max-width: 970px)').matches) {
       const bottom = advance.getBoundingClientRect().bottom;
