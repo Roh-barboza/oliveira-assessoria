@@ -8,6 +8,22 @@ const reject = status => Response.json({ok:false},{status,headers:privateHeaders
 function metric(env, key) {
   try { env.EVENTS?.writeDataPoint({indexes:[key],blobs:[key],doubles:[1]}); } catch {}
 }
+const courseStages=new Set(["aula_inicio","aula_fim","aviso_clique","form_inicio","form_falha"]);
+async function handleCourseStage(request,env,key) {
+  if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
+  if(request.headers.get("origin")!==publicOrigin || request.headers.get("sec-fetch-site")==="cross-site")return reject(403);
+  if(!courseStages.has(key))return reject(404);
+  if(Number(request.headers.get("content-length")||0)>0)return reject(400);
+  if(request.body) {
+    // Some HTTP clients expose a readable but empty stream on a zero-byte POST.
+    const reader=request.body.getReader();
+    try {
+      if(!(await reader.read()).done){reader.cancel().catch(()=>{});return reject(400)}
+    } catch {return reject(400)}
+  }
+  metric(env,"curso_"+key);
+  return new Response(null,{status:204,headers:privateHeaders});
+}
 async function handleLead(request,env) {
   if(request.method!=="POST") return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
   if(request.headers.get("origin")!==publicOrigin || request.headers.get("sec-fetch-site")==="cross-site") return reject(403);
@@ -44,6 +60,7 @@ export default {
     const url = new URL(request.url);
     if(url.origin!==publicOrigin)return reject(404);
     const path=url.pathname;
+    if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
     if(path==="/api/leads")return handleLead(request,env);
     if(path.startsWith("/api/"))return reject(404);
     if(!["GET","HEAD"].includes(request.method))return reject(405);
