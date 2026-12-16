@@ -1,0 +1,70 @@
+// Production public surface. The CRM worker owns storage and its own credentials.
+const publicOrigin = "https://pincio.oliveira-assessoria-site.workers.dev";
+const intake = "https://pincio-homologacao.oliveira-assessoria-site.workers.dev";
+const short = ["/curso-aire", "/assistente-passaporte"];
+const retired = new Set(["/servicos/registro-filhos.html", "/servicos/certidoes-italianas.html","/servicos/carta-identita.html","/servicos/regularizacao-consular.html"]);
+const privateHeaders = {"Cache-Control":"no-store, private","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff"};
+const reject = status => Response.json({ok:false},{status,headers:privateHeaders});
+function metric(env, key) {
+  try { env.EVENTS?.writeDataPoint({indexes:[key],blobs:[key],doubles:[1]}); } catch {}
+}
+async function handleLead(request,env) {
+  if(request.method!=="POST") return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
+  if(request.headers.get("origin")!==publicOrigin || request.headers.get("sec-fetch-site")==="cross-site") return reject(403);
+  if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json") return reject(415);
+  if(!request.body || Number(request.headers.get("content-length")||0)>12288) return reject(413);
+  const stream=request.body.getReader(), bytes=new Uint8Array(12288);
+  let size=0, data;
+  try {
+    while(true){
+      const part=await stream.read();
+      if(part.done)break;
+      if(size+part.value.length>bytes.length){stream.cancel().catch(()=>{});return reject(413)}
+      bytes.set(part.value,size);size+=part.value.length;
+    }
+    data=JSON.parse(new TextDecoder().decode(bytes.subarray(0,size)));
+  } catch { return reject(400); }
+  if(!data || typeof data!=="object" || Object.keys(data).some(k=>!["nome","whatsapp","mensagem","area","website"].includes(k)) ||
+    data.website || data.area!=="Assessoria Brasil e Itália" || ["nome","whatsapp","mensagem"].some(k=>typeof data[k]!=="string"))return reject(422);
+  // Only this fixed service endpoint can be reached. No client cookies or tokens.
+  try{
+    const reply=await env.INTAKE.fetch(new Request(intake+"/api/leads",{
+      method:"POST",headers:{"Origin":intake,"Content-Type":"application/json"},
+      redirect:"manual",body:JSON.stringify(data),signal:AbortSignal.timeout(25000)
+    }));
+    if(!reply.ok)return reject([400,413,415,422,429].includes(reply.status)?reply.status:503);
+    const receipt=await reply.json();
+    if(receipt.ok!==true || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(receipt.protocol))return reject(503);
+    if(reply.status===201)metric(env,data.mensagem.startsWith("[AIRE] (Curso AIRE e FAST IT)")?"curso_aviso":data.mensagem.startsWith("[Passaporte italiano] (Assistente de passaporte)")?"passaporte_contato":"assessoria_contato");
+    return Response.json({ok:true,protocol:receipt.protocol},{status:reply.status,headers:privateHeaders});
+  }catch{return reject(503)}
+}
+export default {
+  async fetch(request,env) {
+    const url = new URL(request.url);
+    if(url.origin!==publicOrigin)return reject(404);
+    const path=url.pathname;
+    if(path==="/api/leads")return handleLead(request,env);
+    if(path.startsWith("/api/"))return reject(404);
+    if(!["GET","HEAD"].includes(request.method))return reject(405);
+    const redirect = to=>Response.redirect(publicOrigin+to+url.search,301);
+    if(path==="/index.html")return redirect("/");
+    if(retired.has(path))return redirect("/servicos.html");
+    if(path==="/servicos/organizacao-documental.html")return redirect("/servicos/montagem-pasta-processual.html");
+    for(const slug of short)if(path===slug+".html"||path===slug+"/")return redirect(slug);
+    if(short.includes(path))url.pathname+=".html";
+    if(path==="/")url.pathname="/index.html";
+    const asset=await env.ASSETS.fetch(new Request(url, request));
+    if(asset.status===404)return new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PINCIO | Página indisponível</title><link rel="stylesheet" href="/site.css"><main class="shell"><h1>Página não encontrada</h1><a href="/">Voltar à PINCIO</a></main></html>',{status:404,headers:{...privateHeaders,"Content-Type":"text/html; charset=utf-8"}});
+    const h=new Headers(asset.headers);
+    h.set("X-Content-Type-Options","nosniff");h.set("Referrer-Policy","strict-origin-when-cross-origin");
+    h.set("X-Frame-Options","DENY");h.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");
+    if(path.startsWith("/ir/")){
+      for(const [name,value] of Object.entries(privateHeaders)) h.set(name,value);
+      h.set("Content-Security-Policy","default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
+    }else if(path.startsWith("/assets/")) h.set("Cache-Control","public, max-age=604800, stale-while-revalidate=86400");
+    else h.set("Cache-Control","public, max-age=0, must-revalidate");
+    if(request.method==="GET" && asset.ok && short.includes(path))metric(env, path==="/curso-aire"?"curso_visita":"passaporte_visita");
+    return new Response(asset.body,{status:asset.status,headers:h});
+  }
+};

@@ -1,0 +1,29 @@
+{
+  "name": "pincio",
+  "main": "server/public-site.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [
+    {
+      "binding": "INTAKE",
+      "service": "pincio-homologacao"
+    }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "EVENTS",
+      "dataset": "pincio_site"
+    }
+  ],
+  "assets": {
+    "directory": "./dist-pincio-public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  },
+  "build": {
+    "command": "node scripts/build-public.mjs"
+  }
+}

@@ -39,3 +39,41 @@ if (
   [...select.options].some((option) => option.value === service)
 )
   select.value = service;
+
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const form = document.getElementById("consular-form");
+  const course = qs.get("interesse") === "curso-aire" && qs.get("servico") === "AIRE";
+  if (form && qs.get("origem") === "assistente-passaporte") {
+    form.dataset.referral = "assistente-passaporte";
+    form.elements.mensagem.maxLength = 1970;
+  }
+  if (form && course) {
+    document.querySelectorAll('a[href="#contato"]:not([data-service])').forEach(a => a.href = "/?servico=AIRE#contato");
+    const area = document.querySelector("#contato .contact-copy");
+    const field = form.elements.mensagem;
+    const service = form.elements.servico;
+    const caption = area.querySelector("h2");
+    const desc = area.querySelector("h2 + p");
+    const submit = form.querySelector("button[type=submit]");
+    const original = [caption.textContent, desc.textContent, submit.firstChild.textContent];
+    const optin = "Quero receber pelo WhatsApp o aviso de lançamento do curso de AIRE e FAST IT da PINCIO.";
+    const exit = document.createElement("a");
+    exit.href = "/?servico=AIRE#contato";exit.className = "course-return";
+    exit.textContent = "Prefiro solicitar assessoria";area.append(exit);
+    const update = () => {
+      const interested = service.value === "AIRE";
+      form.dataset.interest = interested ? "curso-aire" : "";
+      exit.hidden = !interested;
+      caption.textContent = interested ? "Receba o aviso de lançamento." : original[0];
+      desc.textContent = interested ? "Informe seu nome e WhatsApp para saber quando o curso de AIRE e FAST IT estiver disponível. O aviso é gratuito e não gera matrícula ou cobrança." : original[1];
+      if (submit.textContent.trim() !== "Enviando…") submit.firstChild.textContent = interested ? "Quero receber o aviso " : original[2];
+      if(interested && !field.value) field.value = optin;
+      if(!interested && field.value === optin) field.value = "";
+      field.maxLength=interested ? 1970 : 2000;
+    };
+    update();service.addEventListener("change",update);
+    form.addEventListener("intake:idle",update);
+    form.addEventListener("reset",()=>setTimeout(()=>{service.value="AIRE";update()},0));
+  }
+})();

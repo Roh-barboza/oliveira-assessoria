@@ -1,0 +1,20 @@
+import worker from "../server/public-site.mjs";
+import assert from "node:assert/strict";
+const origin="https://pincio.oliveira-assessoria-site.workers.dev",intake="https://pincio-homologacao.oliveira-assessoria-site.workers.dev",calls=[],events=[];
+const env={ASSETS:{fetch:async r=>new Response(new URL(r.url).pathname)},INTAKE:{fetch:async r=>{calls.push(r);return Response.json({ok:true,protocol:"abcd5678-0000-0000-0000-000000000000"},{status:201})}},EVENTS:{writeDataPoint:p=>events.push(p.indexes[0])}};
+const payload={nome:"Teste local",whatsapp:"11000000000",mensagem:"[AIRE] (Curso AIRE e FAST IT) Aviso",area:"Assessoria Brasil e Itália",website:""};
+const post=(body=payload,src=origin)=>worker.fetch(new Request(origin+"/api/leads",{method:"POST",body:JSON.stringify(body),headers:{origin:src,"content-type":"application/json",cookie:"private=local",authorization:"test"}}),env);
+const get=path=>worker.fetch(new Request(origin+path),env);
+assert.equal((await post(payload,"https://example.org")).status,403);
+assert.equal((await post({...payload,website:"bot"})).status,422);
+assert.equal((await post({...payload,mensagem:"x".repeat(20000)})).status,413);
+assert.equal((await get("/api/leads")).status,405);
+assert.equal((await get("/api/crm")).status,404);assert.equal(calls.length,0);
+assert.equal((await post()).status,201);assert.equal(calls.length,1);assert.equal(calls[0].url,intake+"/api/leads");assert.equal(calls[0].headers.get("origin"),intake);assert(!calls[0].headers.has("authorization"));assert(!calls[0].headers.has("cookie"));
+assert.deepEqual(await calls[0].json(),payload);assert.deepEqual(events,["curso_aviso"]);
+env.INTAKE.fetch=async()=>Response.json({ok:true});assert.equal((await post()).status,503);
+env.INTAKE.fetch=async()=>new Response(null,{status:429});assert.equal((await post()).status,429);
+assert.equal(await (await get("/curso-aire")).text(),"/curso-aire.html");assert.equal(await (await get("/assistente-passaporte")).text(),"/assistente-passaporte.html");
+assert.equal((await get("/ir/formulario.html")).headers.get("x-robots-tag"),"noindex, nofollow");
+assert.equal((await get("/")).headers.get("x-robots-tag"),null);
+console.log("OK · CRM simulado, privacidade, protocolo, falhas, métricas e rotas")

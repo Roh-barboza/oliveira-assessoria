@@ -1,12 +1,12 @@
-# Ambiente ainda sem autorização de indexação. HTML e headers mantêm noindex.
 User-agent: *
+Allow: /
 Disallow: /api/
-Disallow: /plataforma.html
-Disallow: /solicitar.html
-Disallow: /ir/formulario.html
-Disallow: /ir/laboratorio.html
-Disallow: /crm.html
-Disallow: /equipe.html
-Disallow: /operacional.html
-Disallow: /ativacao.html
-Disallow: /contratos.html
+Disallow: /ir/
+Disallow: /crm
+Disallow: /operacional
+Disallow: /plataforma
+Disallow: /equipe
+Disallow: /contratos
+Disallow: /ativacao
+Disallow: /solicitar
+Sitemap: https://pincio.oliveira-assessoria-site.workers.dev/sitemap.xml

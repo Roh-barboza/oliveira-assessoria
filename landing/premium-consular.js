@@ -19,7 +19,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-service]").forEach((link) =>
     link.addEventListener("click", () => {
       const select = form?.querySelector('[name="servico"]');
-      if (select) select.value = link.dataset.service;
+      if (select) {
+        select.value = link.dataset.service;
+        select.dispatchEvent(new Event("change", {bubbles:true}));
+      }
     }),
   );
   const button = form?.querySelector('button[type="submit"]');
@@ -44,12 +47,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (sending) return;
     if (!form.reportValidity()) return;
     const data = new FormData(form);
+    const wantsCourse = form.dataset.interest === "curso-aire" && data.get("servico") === "AIRE";
+    const fromAssistant = form.dataset.referral === "assistente-passaporte" && data.get("servico") === "Passaporte italiano";
+    const prefix = wantsCourse ? "(Curso AIRE e FAST IT) " : fromAssistant ? "(Assistente de passaporte) " : "";
     const payload = {
       nome: String(data.get("nome") || "").trim(),
       whatsapp: String(data.get("whatsapp") || "").trim(),
       area: data.get("area"),
       website: String(data.get("website") || ""),
-      mensagem: `[${data.get("servico")}] ${data.get("mensagem") || ""}`.trim(),
+      mensagem: `[${data.get("servico")}] ${prefix}${data.get("mensagem") || ""}`.trim(),
     };
     if (payload.website) {
       return showStatus("Não foi possível validar o formulário. Recarregue a página e tente novamente.");
@@ -71,12 +77,12 @@ document.addEventListener("DOMContentLoaded", () => {
     ) {
       return invalid("whatsapp", "Confira o WhatsApp. Inclua o DDD ou o código do país e use de 10 a 15 dígitos.");
     }
-    if (String(data.get("mensagem") || "").length > 2000 || payload.mensagem.includes("\0")) {
+    if ((prefix + String(data.get("mensagem") || "")).length > 2000 || payload.mensagem.includes("\0")) {
       return invalid("mensagem", "Confira a mensagem e use até 2.000 caracteres.");
     }
     sending = true;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 29000);
     button.disabled = true;
     button.textContent = "Enviando…";
     showStatus("", "pending");
@@ -115,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const edited = [...data].some(([name, value]) => current.get(name) !== value);
       if (!edited) form.reset();
       showStatus(
-        "Solicitação enviada. Aguarde a confirmação de recebimento pela equipe. Protocolo: " +
+        (wantsCourse ? "Pedido de aviso de lançamento recebido. Protocolo: " : "Solicitação recebida. Protocolo: ") +
           receipt.protocol +
           (edited ? ". As alterações feitas durante o envio ficaram no formulário e ainda não foram enviadas." : ""),
         "success",
@@ -131,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
       sending = false;
       button.disabled = false;
       button.replaceChildren(...idleLabel);
+      form.dispatchEvent(new Event("intake:idle"));
     }
   });
   button.disabled = false;
