@@ -74,6 +74,7 @@ export default {
     if(path.startsWith("/api/"))return reject(404);
     if(!["GET","HEAD"].includes(request.method))return reject(405);
     const redirect = to=>Response.redirect(url.origin+to+url.search,301);
+    if(path==="/blog" || path==="/blog/")return redirect("/conteudos.html");
     if(path==="/aire" || path==="/aire/")return redirect("/servicos/aire.html");
     if(path==="/bot-passaporte" || path==="/bot-passaporte/")return redirect("/assistente-passaporte");
     if(path==="/index.html")return redirect("/");

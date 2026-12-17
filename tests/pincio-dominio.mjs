@@ -20,8 +20,8 @@ const send=(dest,src,action,site='same-origin')=>visit(dest+action,{method:'POST
 for(const base of [root,legacy]){
   const map=await (await visit(base+'/sitemap.xml')).text();
   const links=[...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
-  assert.equal(links.length,17);
-  assert.equal(new Set(links).size,17);
+  assert.equal(links.length,32);
+  assert.equal(new Set(links).size,32);
   for(const url of links){
     const {origin,pathname}=new URL(url);
     assert.equal(origin,root);
@@ -46,7 +46,7 @@ for(const base of [root,legacy]){
   const cached=await visit(base+'/',{headers:{'if-none-match':'"fixture"'}});
   assert.equal(cached.status,304);
   assert.equal(cached.body,null);
-  for(const [from,to] of [['/aire','/servicos/aire.html'],['/bot-passaporte','/assistente-passaporte'],['/curso-aire.html','/curso-aire']]){
+  for(const [from,to] of [["/blog","/conteudos.html"],["/blog/","/conteudos.html"],["/aire",'/servicos/aire.html'],['/bot-passaporte','/assistente-passaporte'],['/curso-aire.html','/curso-aire']]){
     assert.equal((await visit(base+from+'?utm_source=x')).headers.get('location'),base+to+'?utm_source=x');
   }
   for(const action of ['/api/leads','/api/curso/etapas/aula_inicio']){
@@ -67,4 +67,4 @@ for(const host of [www,www.replace('https:','http:'),root.replace('https:','http
 }
 assert.equal((await visit(root+'.example.net/')).status,404);
 assert.equal((await visit(root+'/api/crm')).status,404);
-console.log('OK · 17 páginas por origem, URLs canônicas e sociais, sitemap, robots, cache, HTTPS, www, atalhos, formulário e eventos com CRM simulado');
+console.log('OK · 32 páginas por origem, URLs canônicas e sociais, sitemap, robots, cache, HTTPS, www, atalhos, formulário e eventos com CRM simulado');
