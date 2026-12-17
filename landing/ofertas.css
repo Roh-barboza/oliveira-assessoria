@@ -86,3 +86,12 @@
   .pc-bar.is-on{display:flex}
   html:has(.pc-bar){scroll-padding-bottom:85px}
 }
+
+/* Keep the headings on the illustrated documents and screens visible. */
+.pc-tile.pc-processos,.pc-tile.pc-fast-it,.pc-tile.pc-estado-civil{object-position:50% 0%}
+.pc-tile.pc-aire{object-position:50% 28%}
+.pc-photo.pc-processos{object-position:100% 0%;transform-origin:100% 0%}
+.pc-photo.pc-fast-it{object-position:92% 0%;transform-origin:92% 0%}
+.pc-photo.pc-ir{object-position:90% 50%;transform-origin:90% 50%}
+.pc-photo.pc-estado-civil{object-position:64% 0%;transform-origin:64% 0%}
+.pc-photo.pc-aire{object-position:58% 20%;transform-origin:58% 20%}
