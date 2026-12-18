@@ -1,4 +1,6 @@
 // Production public surface. The CRM worker owns storage and its own credentials.
+import { conversionFromRequest, sendMetaConversion } from './meta-conversions.mjs';
+
 const fallbackOrigin = "https://pincio.oliveira-assessoria-site.workers.dev";
 const primaryOrigin = "https://pincioassessoria.com.br";
 const redirectsToPrimary = new Set(["http://pincioassessoria.com.br", "http://www.pincioassessoria.com.br", "https://www.pincioassessoria.com.br"]);
@@ -12,6 +14,15 @@ const privateHeaders = {"Cache-Control":"no-store, private","X-Robots-Tag":"noin
 const reject = status => Response.json({ok:false},{status,headers:privateHeaders});
 function metric(env, key) {
   try { env.EVENTS?.writeDataPoint({indexes:[key],blobs:[key],doubles:[1]}); } catch {}
+}
+function trackConversion(request, env, ctx, lead) {
+  if (!env.PINCIO_META_CAPI_TOKEN || !ctx) return;
+  const event = conversionFromRequest(request, Boolean(lead));
+  if (!event) return;
+  ctx.waitUntil(sendMetaConversion(env, event, lead?.whatsapp).then(
+    accepted => metric(env, accepted ? 'meta_capi_aceito' : 'meta_capi_falha'),
+    () => metric(env, 'meta_capi_falha')
+  ));
 }
 const courseStages=new Set(["aula_inicio","aula_fim","aviso_clique","form_inicio","form_falha"]);
 async function handleCourseStage(request,env,key) {
@@ -29,7 +40,7 @@ async function handleCourseStage(request,env,key) {
   metric(env,"curso_"+key);
   return new Response(null,{status:204,headers:privateHeaders});
 }
-async function handleLead(request,env) {
+async function handleLead(request,env,ctx) {
   if(request.method!=="POST") return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
   if(!sameOrigin(request))return reject(403);
   if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json") return reject(415);
@@ -56,12 +67,15 @@ async function handleLead(request,env) {
     if(!reply.ok)return reject([400,413,415,422,429].includes(reply.status)?reply.status:503);
     const receipt=await reply.json();
     if(receipt.ok!==true || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(receipt.protocol))return reject(503);
-    if(reply.status===201)metric(env,data.mensagem.startsWith("[AIRE] (Curso AIRE e FAST IT)")?"curso_aviso":data.mensagem.startsWith("[Passaporte italiano] (Assistente de passaporte)")?"passaporte_contato":"assessoria_contato");
+    if(reply.status===201) {
+      metric(env,data.mensagem.startsWith("[AIRE] (Curso AIRE e FAST IT)")?"curso_aviso":data.mensagem.startsWith("[Passaporte italiano] (Assistente de passaporte)")?"passaporte_contato":"assessoria_contato");
+      trackConversion(request, env, ctx, data);
+    }
     return Response.json({ok:true,protocol:receipt.protocol},{status:reply.status,headers:privateHeaders});
   }catch{return reject(503)}
 }
 export default {
-  async fetch(request,env) {
+  async fetch(request,env,ctx) {
     const url = new URL(request.url);
     const path=url.pathname;
     if(redirectsToPrimary.has(url.origin)){
@@ -70,7 +84,13 @@ export default {
     }
     if(url.origin!==fallbackOrigin && url.origin!==primaryOrigin)return reject(404);
     if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
-    if(path==="/api/leads")return handleLead(request,env);
+    if(path==="/api/leads")return handleLead(request,env,ctx);
+    if(path==="/api/meta/view") {
+      if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
+      if(!sameOrigin(request))return reject(403);
+      trackConversion(request, env, ctx);
+      return new Response(null,{status:204,headers:privateHeaders});
+    }
     if(path.startsWith("/api/"))return reject(404);
     if(!["GET","HEAD"].includes(request.method))return reject(405);
     const redirect = to=>Response.redirect(url.origin+to+url.search,301);

@@ -11,6 +11,63 @@
   document.head.append(script);
 })();
 
+(() => {
+  const pixelId = "1887134662291337";
+  const preference = "pincio_meta_consent";
+  const hasConsent = () => document.cookie.split("; ").includes(preference + "=1");
+
+  const setting = document.getElementById("meta-conversion-consent");
+  if (setting) {
+    const status = document.getElementById("meta-conversion-status");
+    setting.checked = hasConsent();
+    setting.addEventListener("change", () => {
+      const seconds = setting.checked ? 60 * 60 * 24 * 180 : 0;
+      const secure = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = preference + "=1; Path=/; SameSite=Lax; Max-Age=" + seconds + secure;
+      setting.checked = hasConsent();
+      status.textContent = setting.checked ? "Medição avançada ativada." : "Medição avançada desativada.";
+    });
+  }
+
+  function prepare(event) {
+    if (!hasConsent() || typeof window.crypto?.randomUUID !== "function") return null;
+    const id = crypto.randomUUID();
+    return {
+      headers: {
+        "X-Pincio-Meta-Event": event,
+        "X-Pincio-Meta-Event-Id": id,
+        "X-Pincio-Meta-Source": location.pathname,
+      },
+      track() {
+        const sendWhenReady = (attempt) => {
+          if (!hasConsent()) return;
+          if (typeof window.fbq === "function") {
+            window.fbq("trackSingle", pixelId, event, {}, { eventID: id });
+          } else if (attempt < 19) {
+            setTimeout(() => sendWhenReady(attempt + 1), 250);
+          }
+        };
+        sendWhenReady(0);
+      },
+    };
+  }
+
+  window.pincioMetaConversion = prepare;
+  if (["/privacidade.html", "/termos.html", "/creditos.html"].includes(location.pathname)) return;
+  const view = prepare("ViewContent");
+  if (view) {
+    fetch("/api/meta/view", {
+      method: "POST",
+      headers: view.headers,
+      mode: "same-origin",
+      credentials: "same-origin",
+      redirect: "error",
+      keepalive: true,
+    }).catch(() => {});
+    view.track();
+  }
+})();
+
 /* Navigation enhances an accessible, visible fallback when JavaScript is unavailable. */
 document.documentElement.classList.add("js");
 const toggle = document.getElementById("menu-toggle");

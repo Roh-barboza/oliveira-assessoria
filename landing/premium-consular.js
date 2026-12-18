@@ -86,18 +86,19 @@ document.addEventListener("DOMContentLoaded", () => {
     button.disabled = true;
     button.textContent = "Enviando…";
     showStatus("", "pending");
+    const conversion = window.pincioMetaConversion?.(wantsCourse || form.dataset.offer ? "Lead" : "Contact");
     try {
       const response = await fetch("/api/leads", {
         method: "POST",
         signal: controller.signal,
         mode: "same-origin",
         redirect: "error",
-        credentials: "omit",
+        credentials: conversion ? "same-origin" : "omit",
         cache: "no-store",
         // Omit the page URL while preserving the Origin required by the API.
         referrer: "",
         referrerPolicy: "same-origin",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...conversion?.headers },
         body: JSON.stringify(payload),
       });
       if (response.status === 429) {
@@ -116,6 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
         typeof receipt.protocol !== "string" ||
         !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(receipt.protocol)
       ) throw new Error("Falha no envio");
+      if (response.status === 201) conversion?.track();
       // Never discard edits made while a slow response was on its way.
       const current = new FormData(form);
       const edited = [...data].some(([name, value]) => current.get(name) !== value);

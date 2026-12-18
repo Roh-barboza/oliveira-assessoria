@@ -147,10 +147,11 @@
     submit.textContent='Enviando…';
     announce('Aguarde a confirmação do cadastro.');
     const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),29000);
+    const conversion = window.pincioMetaConversion?.('Lead');
     try {
       const response=await fetch('/api/leads',{method:'POST',mode:'same-origin',signal:controller.signal,
-        cache:'no-store',redirect:'error',credentials:'omit',referrer:'',referrerPolicy:'same-origin',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+        cache:'no-store',redirect:'error',credentials:conversion ? 'same-origin' : 'omit',referrer:'',referrerPolicy:'same-origin',
+        headers:{'Content-Type':'application/json',...conversion?.headers},body:JSON.stringify(data)});
       if(response.status===429) {
         announce('Limite de envios atingido. Aguarde uma hora antes de tentar de novo.',true);
         stage('form_falha');return;
@@ -162,6 +163,7 @@
       const receipt=await response.json();
       if(!response.ok || receipt.ok!==true || typeof receipt.protocol!=='string' ||
           !/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(receipt.protocol))throw Error('Protocolo inválido');
+      if (response.status === 201) conversion?.track();
       confirmed=true;
       form.reset();
       form.hidden=true;

@@ -45,3 +45,16 @@ As 32 páginas abaixo têm um carregador de `GTM-NRCF6MJ9` e o fallback `noscrip
 
 - `node scripts/build-public.mjs` e `node tests/pincio-dominio.mjs` passaram. No Chromium, as 32 URLs retornaram HTTP 200. Foram conferidos os dados estruturados, links, metadados e os 164 elementos de imagem. Todos têm texto alternativo.
 - O `gtm.js` retornou HTTP 200 e o `page_view` de `G-8DQWHNTSCZ` recebeu HTTP 204 do endpoint de coleta do GA4. O contêiner publicado inclui uma tag Meta com o pixel `1887134662291337` e `PageView`. Nenhuma das páginas carregou `GTM-TFBPDNPQ`.
+- O Pixel carregou `fbevents.js`, buscou a configuração de `1887134662291337` e registrou uma inicialização e um evento no estado do navegador. O recebimento do `PageView` pela Meta ainda precisa ser confirmado em **Test Events**.
+
+## API de Conversões
+
+O Worker usa `PINCIO_META_CAPI_TOKEN` como segredo e aceita `PINCIO_META_TEST_EVENT_CODE` para o teste isolado. O contêiner GTM continua responsável pela tag Meta de `PageView`. O código do site envia `ViewContent` nas páginas públicas de conteúdo, `Contact` após uma solicitação de atendimento confirmada e `Lead` após uma inscrição ou interesse comercial confirmado. O navegador e o Worker compartilham o mesmo `event_id` para cada evento. Envio de formulário sem gravação nova no CRM não emite outra conversão.
+
+A opção de medição avançada fica na [Política de Privacidade](../../landing/privacidade.html). Quando ativada, o Worker envia IP, agente do usuário e os identificadores `_fbc` e `_fbp` disponíveis. Em `Contact` e `Lead`, envia o SHA-256 do telefone informado. Os formulários atuais não coletam e-mail. Nome, mensagem e parâmetros da URL do formulário ficam fora do payload da Meta.
+
+O teste `node --test tests/pincio-meta-conversions.test.mjs` passou com a Graph API e o CRM simulados. O teste em Chromium confirmou que os três eventos chamam o pixel simulado com o mesmo `event_id` das requisições ao Worker. O aceite real da API e a deduplicação no painel da Meta dependem da credencial e do código de teste no ambiente isolado. O token nunca deve integrar esta branch ou o frontend.
+
+## Search Console
+
+O registro TXT solicitado foi publicado na raiz de `pincioassessoria.com.br` e lido de volta nos resolvedores públicos do Google e da Cloudflare. A propriedade ainda precisa ser verificada no Search Console. Depois, o sitemap público é `https://pincioassessoria.com.br/sitemap.xml`.
