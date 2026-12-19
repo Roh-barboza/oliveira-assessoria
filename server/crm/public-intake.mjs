@@ -1,4 +1,5 @@
 import { createLeadHandler } from "../leads/intake.mjs";
+import { leadEmailNotifier } from "../leads/notify-email.mjs";
 import { sheetsCall, sheetsConfigured } from "./sheets.mjs";
 
 export function handlePublicIntake(request, env, allowedOrigins, fetcher = fetch) {
@@ -13,5 +14,7 @@ export function handlePublicIntake(request, env, allowedOrigins, fetcher = fetch
       }
     },
   } : null;
-  return createLeadHandler({ store, allowedOrigins })(request);
+  // Aviso por e-mail de lead novo (Resend). Sem RESEND_API_KEY fica desligado.
+  const notify = enabled ? leadEmailNotifier(env, fetcher) : null;
+  return createLeadHandler({ store, allowedOrigins, notify })(request);
 }
