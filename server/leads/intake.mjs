@@ -37,7 +37,7 @@ export function validateLead(body) {
   if(mensagem.length>2000||body.mensagem.length>2120||/\x00/.test(mensagem)) return null;
   return {nome,whatsapp,area,servico:match[1],mensagem};
 }
-export function createLeadHandler({store,allowedOrigins}) {
+export function createLeadHandler({store,allowedOrigins,notify=null}) {
   return async request=>{
     if(request.method!=="POST") return error(405,"Método não permitido.",{Allow:"POST"});
     const origin=request.headers.get("origin");
@@ -52,6 +52,12 @@ export function createLeadHandler({store,allowedOrigins}) {
       const result=await store.save(payload);
       if(result.limited) return error(429,"Limite temporário de envios. Tente mais tarde.",{"Retry-After":"3600"});
       if(typeof result.id!=="string"||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(result.id)) return error(503,"Não foi possível confirmar a gravação.");
+      // Aviso (e-mail) só para lead novo, nunca em duplicado/retry, e isolado:
+      // se o aviso falhar, o lead já gravado continua valendo e a resposta é a mesma.
+      if(notify&&!result.duplicate){
+        try{await notify(payload,result);}
+        catch{console.error("lead notification failed");}
+      }
       return reply({ok:true,protocol:result.id},result.duplicate?200:201);
     } catch { return error(503,"Não foi possível confirmar a gravação."); }
   };

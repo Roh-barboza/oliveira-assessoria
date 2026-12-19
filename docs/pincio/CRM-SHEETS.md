@@ -50,3 +50,13 @@ No painel, administradores podem atribuir leads a membros ativos e editar os tr�
 4. Gere localmente um segredo aleatório forte de 32 bytes (por exemplo, `openssl rand -hex 32` em terminal próprio), guarde-o no gerenciador de senhas e configure PINCIO_CRM_SHARED_SECRET diretamente nas propriedades do script e na Vercel. Nunca envie esse valor por chat nem versione o segredo. Execute checkCrmSetup para confirmar a base, finanças, administrador e presença de segredo sem revelar valores.
 5. Implante o aplicativo web como o usuário proprietário. Configure acesso de rede para permitir POST do servidor; a planilha permanece privada e todas as operações de dados exigem HMAC. Teste somente com base fictícia e mantenha as flags desativadas até concluir as verificações.
 6. No Google Cloud, crie cliente Web e use a origem estável da branch de homologação e o callback exato informado na Vercel. Configure o OAuth e o endereço publicado do script nas variáveis privadas, restritas à branch. Depois do redeploy, valide login autorizado, bloqueio de outras contas e a gravação fictícia. Não promova para produção antes da revisão de hospedagem e proteção de dados.
+
+## Aviso por e-mail de lead novo
+
+Todo lead novo do formulário público (não duplicado) gera um e-mail com nome, WhatsApp, serviço, mensagem e protocolo, via Resend (`server/leads/notify-email.mjs`). Falha no e-mail nunca bloqueia a gravação do lead. Variáveis no ambiente do intake (Worker `pincio-homologacao`/CRM e/ou Vercel, conforme onde `/api/leads` estiver ativo):
+
+- `RESEND_API_KEY` (obrigatória para ligar o aviso; sem ela, nada muda)
+- `PINCIO_LEAD_NOTIFY_TO` (opcional; padrão `pincioassessoria@gmail.com`)
+- `PINCIO_LEAD_NOTIFY_FROM` (opcional; padrão `PINCIO <onboarding@resend.dev>`, que sem domínio verificado só entrega ao e-mail dono da conta Resend)
+
+Plano gratuito da Resend cobre o volume do formulário. Para remetente `@pincioassessoria.com.br`, verificar o domínio na Resend (DNS no Cloudflare) e ajustar `PINCIO_LEAD_NOTIFY_FROM`.
