@@ -15,7 +15,7 @@
       }).then(r=>{if(!r.ok) console.warn('PINCIO · Medição da aula indisponível',r.status)}).catch(()=>{});
     } catch {}
   }
-  document.querySelectorAll('[data-cta]').forEach(link => link.addEventListener('click',()=>stage('aviso_clique')));
+
 
   const course = [
     {
@@ -110,79 +110,6 @@
   next.addEventListener('click',()=>{if(current<course.length-1)showQuestion(current+1)});
   restart.addEventListener('click',()=>showQuestion(0));
 
-  const form=$('#ac-form'), submit=form.querySelector('[type=submit]');
-  const status=$('#ac-status'), name=$('#ac-name'), phone=$('#ac-tel');
-  const fields=[name,phone];
-  let busy=false, confirmed=false;
-  const original=[...submit.childNodes];
-  function announce(message, failed=false) {
-    status.toggleAttribute('data-failed',failed);
-    status.textContent=message;
-  }
-  function failField(field,msg) {
-    announce(msg,true);
-    field.setAttribute('aria-invalid','true');
-    field.setAttribute('aria-describedby','ac-status');
-    field.focus();
-  }
-  for (const field of fields) field.addEventListener('input',()=>{
-    stage('form_inicio');
-    field.removeAttribute('aria-invalid');
-    field.removeAttribute('aria-describedby');
-    if(!busy && !confirmed)announce('');
-  });
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();
-    if(busy||confirmed||!form.reportValidity())return;
-    const nome=name.value.trim(), whatsapp=phone.value.trim(), digits=whatsapp.replace(/\D/g,'');
-    if(nome.length<2 || nome.length>120 || /[\x00-\x1f\x7f]/.test(nome))return failField(name,'Informe seu nome com pelo menos duas letras.');
-    if(whatsapp.length>25 || !/^[+\d\s().-]+$/.test(whatsapp) || digits.length<10 || digits.length>15 || /^(\d)\1+$/.test(digits))
-      return failField(phone,'Confira o número com DDD ou código do país. Use de 10 a 15 dígitos.');
-    if(form.elements.website.value)return announce('Recarregue a página e tente novamente.',true);
-    const data={nome,whatsapp,area:'Assessoria Brasil e Itália',website:'',
-      mensagem:'[AIRE] (Curso AIRE e FAST IT) Quero receber pelo WhatsApp o aviso de lançamento do curso de AIRE e FAST IT da PINCIO.'};
-    busy=true;
-    fields.forEach(f=>f.readOnly=true);
-    submit.disabled=true;
-    submit.textContent='Enviando…';
-    announce('Aguarde a confirmação do cadastro.');
-    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),29000);
-    try {
-      const response=await fetch('/api/leads',{method:'POST',mode:'same-origin',signal:controller.signal,
-        cache:'no-store',redirect:'error',credentials:'omit',referrer:'',referrerPolicy:'same-origin',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-      if(response.status===429) {
-        announce('Limite de envios atingido. Aguarde uma hora antes de tentar de novo.',true);
-        stage('form_falha');return;
-      }
-      if(response.status===422) {
-        announce('Confira seu nome e seu WhatsApp com DDD antes de enviar.',true);
-        stage('form_falha');return;
-      }
-      const receipt=await response.json();
-      if(!response.ok || receipt.ok!==true || typeof receipt.protocol!=='string' ||
-          !/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(receipt.protocol))throw Error('Protocolo inválido');
-      confirmed=true;
-      form.reset();
-      form.hidden=true;
-      $('#ac-form-title').textContent='Você está na lista!';
-      announce('Avisaremos pelo WhatsApp quando as inscrições abrirem. Seu protocolo é '+receipt.protocol+'.');
-      document.querySelectorAll('[data-cta]').forEach(a=>a.textContent='Ver minha confirmação');
-      status.focus();
-    } catch {
-      stage('form_falha');
-      announce('Ainda não foi possível confirmar o cadastro. Seus dados continuam aqui. Tente de novo sem alterar os campos para evitar duplicidade.',true);
-    } finally {
-      clearTimeout(timeout);busy=false;
-      if(!confirmed) {
-        fields.forEach(f=>f.readOnly=false);
-        submit.disabled=false;
-        submit.replaceChildren(...original);
-      }
-    }
-  });
-  submit.disabled=false;
-
   const sticky=$('.ac-sticky');
   if ('IntersectionObserver' in window) {
     const hero=$('.ac-hero'), offer=$('.ac-offer'), bottom=$('.ac-final');
@@ -196,3 +123,4 @@
     [hero,offer,bottom].forEach(node=>observer.observe(node));
   }
 })();
+
