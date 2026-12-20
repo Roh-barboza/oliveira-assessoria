@@ -240,3 +240,7 @@ dialog .outline {margin-block:1rem}
   .ac-email {padding-top:.25rem}
   .ac-email-consent {margin-top:.55rem}
 }
+
+.risk-article {display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.risk-action {padding-top:1.4rem}
+.aire-course p.shell.guarantee {max-width:1240px;margin-top:1.5rem;font-size:.9rem}

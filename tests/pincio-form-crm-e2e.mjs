@@ -101,16 +101,22 @@ const capture=()=>intake.fetch(new Request(origin+"/api/emails",{
 }),env);
 assert.equal((await capture()).status,503);
 assert.equal(records("LEADS").length,0);
-const emailRows=[["id","criado_em","email","origem","consentimento"]];
+const emailRows=[["id","criado_em","email","origem","consentimento","consentimento_em","status","descadastrado_em"]];
 const tabId=tabs.size;
 tabs.set("EMAILS",{
   values:emailRows,getSheetId:()=>tabId,getLastRow:()=>emailRows.length,
   getMaxRows:()=>1000,getRange:()=>({getValues:()=>structuredClone(emailRows)})
 });
-for(let n=0;n<2;n++)assert.equal((await capture()).status,200);
+assert.equal((await capture()).status,201);
+assert.equal((await capture()).status,200);
 assert.equal(emailRows.length,2);
-assert.deepEqual(Array.from(emailRows[1]).slice(2),["teste-ficticio@example.invalid","popup_saida_curso","sim"]);
+assert.deepEqual(Array.from(emailRows[1]).slice(2,5),["teste-ficticio@example.invalid","popup_saida_curso","sim"]);
 assert.equal(records("LEADS").length,0);
+assert.equal(emailRows[1][5],emailRows[1][1]);
+assert.equal(emailRows[1][6],"ativo");
+assert.equal(emailRows[1][7],"");
+assert(records("AUDITORIA").some(row=>row.acao==="email.capturado"));
+tabs.delete("EMAILS");
 writes=0;
 process.env.PORT = "0";
 process.env.SITE_ROOT = "landing";
@@ -210,7 +216,7 @@ try {
   assert.equal(task.lead_id, protocol);
   assert.equal(task.tipo, "primeiro_contato");
   assert.equal(task.status, "pendente");
-  assert.equal(records("AUDITORIA").length, 1);
+  assert.equal(records("AUDITORIA").length, 2);
 
   const writesBeforeDashboard = writes;
   const dashboard = () => page.waitForResponse((r) => r.url().startsWith(origin + "/api/crm?op=dashboard"));

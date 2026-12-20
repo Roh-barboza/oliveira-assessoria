@@ -106,7 +106,8 @@ function initializeCrmEmails() {
   load_(sheet);
   if(sheet.getSheetByName("EMAILS"))return {created:false};
   const tab=sheet.insertSheet("EMAILS");
-  tab.getRange(1,1,1,5).setValues([EMAIL_COLUMNS.split(" ")]);
+  const columns=EMAIL_TABLES.EMAILS.split(" ");
+  tab.getRange(1,1,1,columns.length).setValues([columns]);
   tab.setFrozenRows(1);
   return {created:true};
  } finally {lock.releaseLock();}

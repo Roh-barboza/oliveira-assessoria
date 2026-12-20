@@ -7,6 +7,7 @@ const root = fileURLToPath(new URL('../',import.meta.url));
 const output = join(root, "dist-pincio-public");
 const publicFiles = [
   "blog.js",
+  "blog/o-que-e-aire-e-por-que-atualizar.html",
   "blog.css",
   "blog/cidadania-italiana-tribunal-europeu.html",
   "blog/decreto-flussi-2027-calendario.html",

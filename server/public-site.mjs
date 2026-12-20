@@ -1,8 +1,10 @@
-import {captureEmail} from './crm/email-capture.mjs';
+import {createEmailCaptureHandler} from './leads/email-capture.mjs';
 const mediaTypes = {
   html:'text/html; charset=UTF-8', css:'text/css; charset=UTF-8', js:'text/javascript; charset=UTF-8',
   json:'application/json; charset=UTF-8', txt:'text/plain; charset=UTF-8', xml:'application/xml; charset=UTF-8',
   vtt:'text/vtt; charset=UTF-8', mp4:'video/mp4', woff2:'font/woff2', svg:'image/svg+xml',
+  mjs:'text/javascript; charset=UTF-8', jpeg:'image/jpeg', gif:'image/gif', ico:'image/x-icon',
+  webm:'video/webm', pdf:'application/pdf', woff:'font/woff',
   avif:'image/avif', webp:'image/webp', jpg:'image/jpeg', png:'image/png'
 };
 // Production public surface. The CRM worker owns storage and its own credentials.
@@ -77,11 +79,30 @@ async function handleLead(request,env,ctx) {
     const receipt=await reply.json();
     if(receipt.ok!==true || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(receipt.protocol))return reject(503);
     if(reply.status===201) {
-      metric(env,data.mensagem.startsWith("[AIRE] (Curso AIRE e FAST IT)")?"curso_aviso":data.mensagem.startsWith("[Passaporte italiano] (Assistente de passaporte)")?"passaporte_contato":"assessoria_contato");
+      metric(env,(data.mensagem.startsWith("[AIRE] (Assessoria e curso AIRE)")||data.mensagem.startsWith("[AIRE] (Curso AIRE e FAST IT)"))?"curso_aviso":data.mensagem.startsWith("[Passaporte italiano] (Assistente de passaporte)")?"passaporte_contato":"assessoria_contato");
       trackConversion(request, env, ctx, data);
     }
     return Response.json({ok:true,protocol:receipt.protocol},{status:reply.status,headers:privateHeaders});
   }catch{return reject(503)}
+}
+async function handleEmailCapture(request,env,origin) {
+  // Both Workers validate the same allowlist. Forward only the normalized payload.
+  let source;
+  const store={async save(data){
+    source=data.origem;
+    const response=await env.INTAKE.fetch(new Request(intake+'/api/emails',{
+      method:'POST',headers:{Origin:intake,'Content-Type':'application/json'},
+      body:JSON.stringify(data),redirect:'manual',signal:AbortSignal.timeout(25000)
+    }));
+    if(response.status===429)return {limited:true};
+    if(![200,201].includes(response.status))throw Error('CRM indisponível');
+    const receipt=await response.json();
+    if(receipt?.ok!==true)throw Error('Captura não confirmada');
+    return {id:receipt.protocol,duplicate:response.status===200};
+  }};
+  const result=await createEmailCaptureHandler({store,allowedOrigins:new Set([origin])})(request);
+  if(result.status===201)metric(env,'email_capturado_'+source);
+  return result;
 }
 export default {
   async fetch(request,env,ctx) {
@@ -94,15 +115,7 @@ export default {
     if(url.origin!==fallbackOrigin && url.origin!==primaryOrigin)return reject(404);
     if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
     if(path==="/api/leads")return handleLead(request,env,ctx);
-    if(path==="/api/emails")return captureEmail(request,url.origin,async data=>{
-      const response=await env.INTAKE.fetch(new Request(intake+'/api/emails',{
-        method:'POST',headers:{Origin:intake,'Content-Type':'application/json'},
-        body:JSON.stringify(data),redirect:'manual',signal:AbortSignal.timeout(15000)
-      }));
-      if(!response.ok)throw Object.assign(Error('CRM'),{status:response.status});
-      const receipt=await response.json();
-      if(receipt?.ok===true)return receipt;
-    });
+    if(path==="/api/emails")return handleEmailCapture(request,env,url.origin);
     if(path==="/api/meta/view" || path==="/api/meta/checkout") {
       if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
       if(!sameOrigin(request))return reject(403);

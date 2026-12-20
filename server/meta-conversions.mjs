@@ -2,6 +2,7 @@ const endpoint = 'https://graph.facebook.com/v25.0/1887134662291337/events';
 const eventIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const publicPath = /^(?:\/|\/(?:assistente-passaporte|curso-aire)|\/(?:blog\/|servicos\/)?[a-z0-9-]+\.html)$/;
 const formPages = new Set(['/', '/curso-aire']);
+const checkoutProducts = {'curso-aire':'Curso AIRE na Prática','ebook-aire':'Guia AIRE na Prática (PDF)'};
 const nonMarketingPages = new Set(['/privacidade.html', '/termos.html', '/creditos.html']);
 
 function cookies(request) {
@@ -31,7 +32,7 @@ export function conversionFromRequest(request, acceptedLead) {
   const checkout = new URL(request.url).pathname === '/api/meta/checkout';
   const product = request.headers.get('X-Pincio-Meta-Product');
   if (checkout && (path !== '/curso-aire' || request.headers.get('X-Pincio-Meta-Event') !== 'InitiateCheckout' ||
-      !['curso-aire','ebook-aire'].includes(product))) return null;
+      !Object.hasOwn(checkoutProducts,product))) return null;
   const name = checkout ? 'InitiateCheckout' : acceptedLead ? request.headers.get('X-Pincio-Meta-Event') : 'ViewContent';
   if (browser.get('pincio_meta_consent') !== '1' || !eventIdPattern.test(eventId) ||
       !publicPath.test(path) || nonMarketingPages.has(path)) return null;
@@ -49,7 +50,7 @@ export function conversionFromRequest(request, acceptedLead) {
 
   return {
     event_name: name,
-    ...(checkout ? {custom_data:{content_ids:[product],content_type:'product'}} : {}),
+    ...(checkout ? {custom_data:{content_ids:[product],content_name:checkoutProducts[product],content_type:'product',currency:'BRL'}} : {}),
     event_id: eventId,
     event_time: Math.floor(Date.now() / 1000),
     event_source_url: new URL(path, request.url).href,
@@ -73,7 +74,7 @@ export async function sendMetaConversion(env, event, phone) {
     },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(5000),
-    redirect: 'error'
+    redirect: 'manual'
   });
   if (!response.ok) return false;
   return (await response.json()).events_received === 1;

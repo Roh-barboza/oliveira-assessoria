@@ -20,8 +20,8 @@ const send=(dest,src,action,site='same-origin')=>visit(dest+action,{method:'POST
 for(const base of [root,legacy]){
   const map=await (await visit(base+'/sitemap.xml')).text();
   const links=[...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
-  assert.equal(links.length,33);
-  assert.equal(new Set(links).size,33);
+  assert.equal(links.length,34);
+  assert.equal(new Set(links).size,34);
   for(const url of links){
     const {origin,pathname}=new URL(url);
     assert.equal(origin,root);
@@ -67,4 +67,4 @@ for(const host of [www,www.replace('https:','http:'),root.replace('https:','http
 }
 assert.equal((await visit(root+'.example.net/')).status,404);
 assert.equal((await visit(root+'/api/crm')).status,404);
-console.log('OK · 33 páginas por origem, URLs canônicas e sociais, sitemap, robots, cache, HTTPS, www, atalhos, formulário e eventos com CRM simulado');
+console.log('OK · 34 páginas por origem, URLs canônicas e sociais, sitemap, robots, cache, HTTPS, www, atalhos, formulário e eventos com CRM simulado');

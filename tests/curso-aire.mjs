@@ -15,6 +15,15 @@ assert.match(html,/gtm\.blocklist/);
 assert.doesNotMatch(html,/ns\.html\?id=GTM/);
 assert.equal((html.match(/details name="scheda"/g) ?? []).length,5);
 assert.equal(JSON.parse(html.split('application/ld+json">')[1].split('</script>')[0])['@graph'][0].mainEntity['@type'],'Service');
+assert.match(html,/Garantia de 7 dias/);
+assert.match(html,/modulo1-previa.mp4/);
+assert.match(html,/modulo1-poster.jpg/);
+assert.match(html,/id="ac-exit"/);
+assert.match(html,/id="aire-em-dia"/);
+assert.match(html,/o-que-e-aire-e-por-que-atualizar.html/);
+assert.equal((html.match(/data-checkout=/g)??[]).length,3);
+assert(html.includes('https://pay.hotmart.com/P109053696E')&&html.includes('https://pay.hotmart.com/L109060662L'));
+assert(html.indexOf('id="especialistas"')<html.indexOf('id="previa"'));
 const calls=[],metrics=[],events=[],errors=[];
 let status=201;
 const env={
@@ -25,7 +34,7 @@ const env={
   INTAKE:{async fetch(req){
     assert.equal(req.headers.get('cookie'),null);
     const body=await req.json();
-    if(req.url.endsWith('/api/emails'))return Response.json({ok:true,saved:true});
+    if(req.url.endsWith('/api/emails'))return Response.json({ok:true,protocol},{status});
     calls.push(validateLead(body));
     if(status===500)throw Error('offline');
     return Response.json({ok:true,protocol:status===202?'invalid':protocol},{status});
@@ -43,7 +52,11 @@ assert.equal((await post('/api/curso/etapas/aula_fim',undefined,'https://example
 assert.equal((await post('/api/curso/etapas/aula_inicio','extra')).status,400);
 const signup={email:'teste@example.invalid',origem:'popup_saida_curso',website:'',consentimento:true};
 assert.equal((await post('/api/emails',JSON.stringify({...signup,consentimento:false}))).status,422);
-assert.equal((await post('/api/emails',JSON.stringify(signup))).status,200);
+for(status of [201,200,429,503]){
+  assert.equal((await post('/api/emails',JSON.stringify(signup))).status,status);
+}
+assert.equal(metrics.filter(k=>k==='email_capturado_popup_saida_curso').length,1);
+status=201;
 const browser=await chromium.launch({executablePath:browserExecutablePath(),args:['--no-sandbox']});
 try {
   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
@@ -77,6 +90,7 @@ try {
     await p.waitForFunction(()=>document.querySelector('#ac-form').hidden||!document.querySelector('#ac-form button').disabled);
   };
   await visit();
+  assert.equal(await p.locator('#programa li').count(),5);
   await p.click('.practice summary');
   for(const [i,answer] of [1,0,2].entries()){
     await p.click('[data-option="'+answer+'"]');
@@ -96,12 +110,13 @@ try {
   await submit();
   assert.equal(calls.length,1);
   assert.equal(calls[0].servico,'AIRE');
+  assert.match(calls[0].mensagem,/^\(Assessoria e curso AIRE\).*análise gratuita/);
   assert.match(calls[0].mensagem,/País: Brasil.*Página: \/curso-aire.*utm_source=teste.*utm_campaign=campanha/);
   assert.ok((await p.innerText('#ac-status')).includes(protocol));
   assert.equal(await p.locator('.pincio-wa-btn').count(),0);
   assert.equal(events.length,0);
   assert.deepEqual(await p.evaluate(()=>window.tracked),[]);
-  for(const k of ['curso_aula_inicio','curso_aula_fim','curso_analise_clique','curso_interesse_assessoria','curso_form_inicio','assessoria_contato'])assert(metrics.includes(k),k);
+  for(const k of ['curso_aula_inicio','curso_aula_fim','curso_analise_clique','curso_interesse_assessoria','curso_form_inicio','curso_aviso'])assert(metrics.includes(k),k);
   for(status of [200,503,429,202,500]){
     await visit();await fill();await submit();
     assert.equal(await p.evaluate(()=>dataLayer.filter(x=>x.event==='generate_lead').length),0);
@@ -110,7 +125,7 @@ try {
       assert(await p.isEnabled('#ac-form button'));
     }
   }
-  assert.equal(metrics.filter(k=>k==='assessoria_contato').length,1);
+  assert.equal(metrics.filter(k=>k==='curso_aviso').length,1);
   assert(metrics.includes('curso_form_falha'));
   status=201;
   await ctx.addCookies([{name:'pincio_meta_consent',value:'1',url:origin}]);

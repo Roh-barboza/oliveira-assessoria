@@ -1,6 +1,5 @@
 // PINCIO CRM — pacote de instalação. Gerado a partir de Code.gs e Setup.gs; copie este arquivo inteiro para o Code.gs de um único projeto vinculado à cópia pessoal.
 // Deploy as owner; no direct browser access to data. Every request must be signed by the server.
-const EMAIL_COLUMNS="id criado_em email origem consentimento";
 const TABLES={
  LEADS:"id criado_em nome whatsapp servico origem status responsavel mensagem ultimo_contato proximo_followup tentativas atualizado_em",
  TAREFAS:"id lead_id processo_id tipo titulo vencimento responsavel status criado_em concluido_em",
@@ -11,6 +10,11 @@ const TABLES={
  HISTORICO_SERVICOS:"id processo_id data etapa_anterior etapa_nova observacao responsavel",
  FLUXOS:"servico ordem etapa prazo_interno_dias",USUARIOS:"email perfil ativo",
  AUDITORIA:"id data usuario acao entidade_id",CONFIG:"chave valor descricao",OPERACOES:"id hash resultado criado_em"
+};
+// Opcional: só entra no schema quando a aba EMAILS existir na planilha
+// (cabeçalho exato abaixo). Sem a aba, só a captura de e-mail fica indisponível.
+const EMAIL_TABLES={
+ EMAILS:"id criado_em email origem consentimento consentimento_em status descadastrado_em"
 };
 const FINANCE_TABLES={
  PARCELAS:"id venda_id ordem vencimento valor_centavos forma_pagamento",
@@ -46,6 +50,20 @@ function intake_(s,p,actor,id,now){
  if(actor!=="public"){const same=s.LEADS.find(x=>OPEN.includes(x.status)&&x.whatsapp===whatsapp&&x.servico===servico&&x.nome.toLowerCase()===nome.toLowerCase());if(same)return {id:same.id,duplicate:true};}
  const lead={id,criado_em:now,nome,whatsapp,servico,origem:actor==="public"?"site":"manual",status:"novo",responsavel:actor==="public"?"":actor,mensagem,ultimo_contato:"",proximo_followup:now,tentativas:0,atualizado_em:now};
  s.LEADS.push(lead);task_(s,id+":task",id,"","primeiro_contato","Realizar primeiro contato",now,lead.responsavel,now);audit_(s,id,now,actor,"lead.criado",id);
+ return {id,duplicate:false};
+}
+function emailCapture_(s,p,actor,id,now){
+ if(!s.EMAILS)fail_(503,"Captura de e-mail indisponível.");
+ const email=text_(p.email,254,true).toLowerCase(),origem=text_(p.origem,60,true);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||p.consentimento!==true)fail_(422,"E-mail ou consentimento inválido.");
+ if(!["popup_saida_curso","oferta_ebook_aire","pagina_curso_aire"].includes(origem))fail_(422,"Origem inválida.");
+ const hour=Date.parse(now)-3600000;
+ const recent=s.EMAILS.filter(x=>Date.parse(x.criado_em)>=hour);
+ if(recent.length>=60||recent.filter(x=>x.email===email).length>=5)fail_(429,"Limite temporário de envios.");
+ const same=s.EMAILS.find(x=>x.email===email&&x.origem===origem&&x.status==="ativo");
+ if(same)return {id:same.id,duplicate:true};
+ s.EMAILS.push({id,criado_em:now,email,origem,consentimento:"sim",consentimento_em:now,status:"ativo",descadastrado_em:""});
+ audit_(s,id,now,actor,"email.capturado",id);
  return {id,duplicate:false};
 }
 const BUSINESS_DATE=new Intl.DateTimeFormat("en",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"});
@@ -215,15 +233,7 @@ function dashboard_(s,input,user,now){
  return d;
 }
 function apply_(s,action,p,actor,id,now){
- if(actor==="public" && action==="captureEmail"){
-  const email=text_(p.email,254,true).toLowerCase();
-  if(p.consentimento!==true||p.origem!=="popup_saida_curso"||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))fail_(422,"Campo inválido.");
-  if(s.EMAILS.some(x=>x.email===email))return {saved:true};
-  if(s.EMAILS.filter(x=>Date.parse(x.criado_em)>Date.parse(now)-3600000).length>=60)fail_(429,"Limite temporário de envios.");
-  s.EMAILS.push({id,criado_em:now,email,origem:p.origem,consentimento:"sim"});
-  return {saved:true};
- }
- if(actor==="public"){if(action!=="intake")fail_(403,"Acesso não autorizado.");return intake_(s,p,actor,id,now);}
+ if(actor==="public"){if(action==="intake")return intake_(s,p,actor,id,now);if(action==="emailCapture")return emailCapture_(s,p,actor,id,now);fail_(403,"Acesso não autorizado.");}
  const user=member_(s,actor);
  if(action==="dashboard")return dashboard_(s,p,user,now);
  if(action==="details")return detailPage_(s,p);
@@ -314,8 +324,8 @@ function load_(spreadsheet,withEmails=false){
  const state={},meta={};
  const found=Object.keys(FINANCE_TABLES).filter(name=>spreadsheet.getSheetByName(name));
  if(found.length>0&&found.length!==Object.keys(FINANCE_TABLES).length)fail_(503,"Estrutura financeira incompleta.");
- const schema={...TABLES,...(found.length?FINANCE_TABLES:{})};
- if(withEmails)schema.EMAILS=EMAIL_COLUMNS;
+ const hasEmails=withEmails&&Boolean(spreadsheet.getSheetByName("EMAILS"));
+ const schema={...TABLES,...(found.length?FINANCE_TABLES:{}),...(hasEmails?EMAIL_TABLES:{})};
  for(const [name,header] of Object.entries(schema)){
   const sh=spreadsheet.getSheetByName(name);if(!sh)fail_(503,"Base incompleta.");
   const cols=header.split(" "),last=sh.getLastRow();if(last>15000)fail_(503,"Capacidade da base; revisar arquivo.");
@@ -348,7 +358,7 @@ function doPost(e){
   const body=JSON.parse(env.payload),actor=String(body.actor||"").toLowerCase(),action=String(body.action||""),op=id_(body.id),payload=body.data||{};
   if(!payload||Array.isArray(payload)||typeof payload!=="object")fail_(422,"Dados inválidos.");
   lock=LockService.getScriptLock();if(!lock.tryLock(8000))fail_(503,"Tente novamente.");
-  const {state,meta}=load_(SpreadsheetApp.openById(sheetId),action==="captureEmail");
+  const {state,meta}=load_(SpreadsheetApp.openById(sheetId),action==="emailCapture");
   if(state.CONFIG.find(x=>x.chave==="modo")?.valor!=="ativo")fail_(503,"Base em homologação.");
   if(actor!=="public")member_(state,actor);
   if(action==="dashboard"||action==="details")return json_({ok:true,data:apply_(state,action,payload,actor,op,new Date().toISOString())});
@@ -470,7 +480,8 @@ function initializeCrmEmails() {
   load_(sheet);
   if(sheet.getSheetByName("EMAILS"))return {created:false};
   const tab=sheet.insertSheet("EMAILS");
-  tab.getRange(1,1,1,5).setValues([EMAIL_COLUMNS.split(" ")]);
+  const columns=EMAIL_TABLES.EMAILS.split(" ");
+  tab.getRange(1,1,1,columns.length).setValues([columns]);
   tab.setFrozenRows(1);
   return {created:true};
  } finally {lock.releaseLock();}

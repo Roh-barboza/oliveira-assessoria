@@ -202,7 +202,7 @@
     if(!/^[\p{L}][\p{L} .’'-]{1,63}$/u.test(pais))return failField(country,'Informe o país onde você mora.');
     const servico=service.value;
     const data={nome,whatsapp,area:'Assessoria Brasil e Itália',website:'',
-      mensagem:['[AIRE] Análise gratuita',servico,'País: '+pais,'Origem: site','Página: /curso-aire',...attribution].join(' | ')};
+      mensagem:['[AIRE] (Assessoria e curso AIRE) Solicito a análise gratuita do meu AIRE.',servico,'País: '+pais,'Origem: site','Página: /curso-aire',...attribution].join(' | ')};
     busy=true;
     fields.forEach(f=>f.disabled=true);
     submit.disabled=true;
@@ -237,7 +237,7 @@
       announce('A PINCIO vai chamar você pelo WhatsApp para conferir sua situação e orientar o próximo passo. Seu protocolo é '+receipt.protocol+'.');
       // Botão WhatsApp na tela de sucesso (aparece quando o número for
       // configurado em whatsapp-cta.js; sem número, não renderiza nada).
-      window.pincioWhatsAppCTA?.({anchor:status,nome,servico,protocolo:receipt.protocol});
+      window.pincioWhatsAppCTA?.({anchor:status,nome,servico:'análise gratuita do AIRE — '+servico,protocolo:receipt.protocol});
       document.querySelectorAll('a[href="#analise"]').forEach(a=>a.textContent='Ver minha confirmação');
       status.focus();
     } catch {
@@ -269,7 +269,7 @@
 
     const hero=$('.ac-hero'), formSection=$('#analise'), final=$('.final');
     const inView=new Map();
-    const blockers=[hero,formSection,final,$('.site-footer'),$('#previa'),$('.sample')];
+    const blockers=[hero,formSection,final,$('.site-footer'),$('#previa'),$('.sample'),$('.risk-action')];
     const observer=new IntersectionObserver(entries=>{
       for (const entry of entries) inView.set(entry.target,entry.isIntersecting);
       sticky.hidden=blockers.some(el=>inView.get(el));
@@ -307,9 +307,10 @@
         const receipt=await response.json();
         if(receipt.ok!==true)throw Error('falha');
         emailDone=true;
-        stage('email_captura');
-        window.dataLayer=window.dataLayer||[];
-        window.dataLayer.push({event:'pincio_email_capture',origem:'popup_saida_curso'});
+        if(response.status===201){
+          stage('email_captura');
+          window.dataLayer.push({event:'pincio_email_capture',origem:'popup_saida_curso'});
+        }
         emailForm.reset();
         emailStatus.textContent='Pronto! Você entrou na lista. Pode descadastrar quando quiser.';
         emailBtn.textContent='Recebido ✓';

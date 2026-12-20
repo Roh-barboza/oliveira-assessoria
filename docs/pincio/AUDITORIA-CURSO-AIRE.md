@@ -2,7 +2,7 @@
 
 **Revisão de 20/12/2026 · Prévia privada · Sem publicação**
 
-Branch local `codex/pincio-aire-premium` · Base `fcc389f` · Implementação `c1206b2`. A rota continua em [pincioassessoria.com.br/curso-aire](https://pincioassessoria.com.br/curso-aire). Esse endereço ainda serve a versão anterior.
+Branch `codex/pincio-aire-premium` · Integração com `feat/pincio-aviso-email-lead` em `378c08e`. A rota continua em [pincioassessoria.com.br/curso-aire](https://pincioassessoria.com.br/curso-aire). Esse endereço ainda serve a versão anterior.
 
 ## O que mudou
 
@@ -18,11 +18,11 @@ Branch local `codex/pincio-aire-premium` · Base `fcc389f` · Implementação `c
 
 ## Origem e preservação
 
-O ambiente não tinha cópia local. A main do GitHub era anterior à PINCIO. A branch de aviso de e-mail era a base disponível com CRM, SEO e CAPI. Salvei o sistema visual em `design-system-pincio.md` antes de implementar. O commit `db29b4c` recupera arquivos servidos pelo domínio, incluindo o vídeo, a legenda, a coleta e o WhatsApp. Também recuperei a 33ª URL, matéria do blog sobre estado civil.
+O sistema visual em `design-system-pincio.md` precedeu a implementação. A primeira prévia partiu de `fcc389f` e recuperou do domínio a mídia da aula, a legenda, a coleta, o WhatsApp e a matéria sobre estado civil. A integração com `378c08e` incorpora a versão da equipe, incluindo a nova matéria sobre atualização do AIRE, a home e o contrato original do CRM.
 
 O Git antigo tinha valores na FAQ e no JSON-LD da página, na home, no catálogo, em páginas de serviço, no assistente e em scripts. Foram removidos. Os seis rótulos de moeda do formulário fiscal passaram a dizer “em reais”, sem mudar os campos. O build falha se detectar o símbolo monetário proibido, priceCurrency ou a tag vetada no HTML.
 
-**Limite da comparação.** A cópia privada mencionada no briefing não estava no ambiente. A hierarquia, o MIME e o backend de captura foram reconstruídos. Antes de integrar, comparar os arquivos locais originais com esta branch, sobretudo Workers e Apps Script.
+**Escopo.** Lighthouse e INP comparam a referência inicial com a primeira prévia. Depois da integração, repetimos build, testes do CRM, formulário, navegação, verificação de preços, larguras e acessibilidade. A branch da equipe, a main e o ambiente de produção continuam intactos.
 
 ---
 
@@ -59,7 +59,7 @@ Rolagem completa, menu, cinco casos sem variação de altura, campos da ficha, b
 
 Na prévia, HTML, CSS e JS têm text/html, text/css e text/javascript com UTF-8. O vídeo tem video/mp4 e aceita intervalos. HTML revalida e recursos com hash usam cache imutável de um ano. Gzip confirmado no servidor de prévia. Falta verificar compressão e MIME na borda após autorização.
 
-Aos 390 px, a home passou de 258.122 para 258.121 B de corpo codificado e o blog de 856.396 para 856.400 B. A matéria recuperada ficou em 148.415 B. As três páginas abriram sem imagens quebradas, erros JS ou excesso horizontal.
+Aos 390 px, a home passou de 258.122 para 258.121 B de corpo codificado e o blog de 856.396 para 856.400 B. A matéria recuperada ficou em 148.415 B. Após a integração, a home, o blog e as duas matérias abriram sem imagens quebradas, erros JS ou excesso horizontal.
 
 ---
 
@@ -68,11 +68,11 @@ Aos 390 px, a home passou de 258.122 para 258.121 B de corpo codificado e o blog
 ## Integrações e evidências
 
 - **CRM.** Nome e telefone continuam em nome e whatsapp. Área fixa e prefixo [AIRE] preservados. País, serviço, página, origem e parâmetros de campanha permitidos seguem em mensagem. O Sheets mantém origem site. Apenas HTTP 201 com protocolo válido gera Lead. O duplicado recebe a confirmação sem novo aviso ou conversão.
-- **Popup.** Um diálogo por sessão, bloqueado após checkout ou envio. Consentimento inicialmente vazio. O caminho /api/emails usa o binding INTAKE e a ação assinada captureEmail. A aba opcional EMAILS contém id, criado_em, email, origem e consentimento. Testados erro sem aba, sucesso e duplicado na planilha simulada. O erro preserva os demais fluxos.
+- **Popup.** Um diálogo por sessão, bloqueado após checkout ou envio. Consentimento inicialmente vazio. O caminho /api/emails usa o binding INTAKE e a ação assinada emailCapture. A aba opcional EMAILS tem oito colunas, com id, criado_em, email, origem, consentimento, consentimento_em, status e descadastrado_em. Testados erro sem aba, sucesso e duplicado na planilha simulada. O erro preserva os demais fluxos.
 - **Consentimento.** O GTM-NRCF6MJ9 público v3 inicia uma tag HTML do pixel 1887134662291337 sem condição. O build bloqueia essa tag antes da inicialização sem o cookie e remove o iframe sem JavaScript. Reproduzi o contêiner interceptando as saídas. O GA4 G-8DQWHNTSCZ foi solicitado nos dois casos. O script Meta foi solicitado só com consentimento.
 - **Eventos.** Visualização, clique na análise, início, Lead confirmado, interesse na assessoria e no curso, WhatsApp com número fictício isolado, checkout e captura foram exercitados. ViewContent, Lead e InitiateCheckout usam o mesmo identificador no navegador e no servidor. Nenhum valor no checkout ou campo pessoal no dataLayer. A CAPI preserva os dados de correspondência consentidos, incluindo hash do telefone. A entrega aos painéis não foi verificada.
 - **Destinos.** Cliques nas âncoras, barra, menus, rodapé, exercício e popup. Os checkouts P109053696E e L109060662L retornaram HTTP 200 com os títulos da PINCIO. Sem compra, dados de pagamento ou acesso à área paga. A descrição pública confirma módulos, guia desde o início e simulador. As páginas oficiais de SP e Recife responderam via curl. O Chromium recebeu 403 nos links de SP testados.
-- **Testes.** Build de 125 arquivos. Passaram 43 testes PINCIO, test:crm, test:cinema, curso-aire.mjs, pincio-public.mjs e pincio-dominio.mjs. O teste do curso agora usa navegador e Worker local, com destinos externos interceptados. O teste de marca foi atualizado para o domínio oficial e o de sitemap para 33 URLs. A suíte geral npm test parou em tests/public-site.mjs:204. A base fcc389f já espera “Solicitação enviada” onde a home retorna “Solicitação recebida”. Os testes posteriores dessa suíte não foram executados.
+- **Testes.** Build de 126 arquivos. Passaram 45 testes de PINCIO e captura, test:crm, curso-aire.mjs, sem-preco-publico.mjs e pincio-dominio.mjs. A primeira prévia passou também em test:cinema e pincio-public.mjs. O teste do curso agora usa navegador e Worker local, com destinos externos interceptados. O teste de marca foi atualizado para o domínio oficial e o de sitemap para 34 URLs. A suíte geral npm test parou em tests/public-site.mjs:204. A base fcc389f já espera “Solicitação enviada” onde a home retorna “Solicitação recebida”. Os testes posteriores dessa suíte não foram executados.
 
 ## Checklist de aceite
 
@@ -85,4 +85,4 @@ Aos 390 px, a home passou de 258.122 para 258.121 B de corpo codificado e o blog
 
 ## Próximos responsáveis
 
-**Rodrigo** decide sobre a integração e a publicação. **Muse ou responsável pelo CRM** confere a cópia local, a aba EMAILS, a versão instalada do Apps Script, os segredos de aviso e a entrega na área de membros. O inicializador initializeCrmEmails só cria uma aba ausente. Não executado. **Codex**, após autorização, compara as versões, valida em homologação autorizada, publica apenas o aprovado e repete os cliques, headers, consentimento e medições no domínio. Nenhum push, merge, deploy, alteração de DNS ou envio real de cadastro nesta revisão.
+**Rodrigo** revisa a branch integrada e decide sobre a publicação. **Muse ou responsável pelo CRM** confere a aba EMAILS, a versão instalada do Apps Script, os segredos de aviso e a entrega na área de membros. O inicializador initializeCrmEmails só cria uma aba ausente e não foi executado. **Codex**, após autorização, valida em homologação, publica apenas o aprovado e repete os cliques, headers, consentimento e medições no domínio. Sem deploy, alteração de DNS ou envio real de cadastro nesta revisão.
