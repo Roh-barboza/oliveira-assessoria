@@ -158,13 +158,13 @@ if (
  const title = document.querySelector("#contato .contact-copy h2");
  const desc = title.nextElementSibling, button = form.querySelector("button[type=submit]").firstChild;
  const initial = [title.textContent,desc.textContent,button.textContent];
- const message = bot ? "Quero receber pelo WhatsApp o aviso de lançamento do bot de agendamento, com preço e condições." : "Quero preço e condições da consultoria AIRE. Podem confirmar os próximos passos pelo WhatsApp?";
+ const message = bot ? "Quero conhecer os planos do assistente de renovação de passaporte italiano." : "Quero preço e condições da consultoria AIRE. Podem confirmar os próximos passos pelo WhatsApp?";
  function update(){
    const active = select.value === expected;
    form.dataset.offer = active ? offer : "";
-   title.textContent = active ? (bot ? "Aviso de lançamento do bot" : "Consultoria AIRE") : initial[0];
-   desc.textContent = active ? (bot ? "Receba o aviso pelo WhatsApp, com preço e condições no atendimento, sem compra ou cobrança." : "Informe seu nome e WhatsApp. Vamos confirmar o escopo e o pagamento com você. O envio não gera cobrança.") : initial[1];
-   button.textContent = active ? (bot ? "Quero receber o aviso " : "Solicitar contratação ") : initial[2];
+   title.textContent = active ? (bot ? "Planos do assistente de passaporte" : "Consultoria AIRE") : initial[0];
+   desc.textContent = active ? (bot ? "Informe seu WhatsApp para comparar os prazos e as condições de uso. O pedido não gera cobrança." : "Informe seu nome e WhatsApp. Vamos confirmar o escopo e o pagamento com você. O envio não gera cobrança.") : initial[1];
+   button.textContent = active ? (bot ? "Consultar planos " : "Solicitar contratação ") : initial[2];
    if(active && !field.value) field.value = message;
    if(!active && field.value === message) field.value = "";
    field.maxLength = active ? 1940 : 2000;

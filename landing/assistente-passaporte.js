@@ -88,3 +88,40 @@
   });
   find('#pa-schedule').hidden = false;
 })();
+
+(() => {
+  const form = document.querySelector('#pa-trial');
+  if (!form) return;
+  const status = document.querySelector('#trial-status');
+  const button = form.querySelector('button');
+  const event = name => (window.dataLayer ||= []).push({event:'passaporte_teste_' + name});
+  document.querySelectorAll('a[href="#bot"]').forEach(a => a.addEventListener('click', () => event('clique')));
+  form.addEventListener('input', () => event('inicio'), {once:true});
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (button.disabled || !form.reportValidity()) return;
+    button.disabled = true;
+    delete status.dataset.error;
+    status.textContent = 'Solicitando seu acesso…';
+    try {
+      const response = await fetch(form.action, {
+        method:'POST', credentials:'omit', redirect:'error',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({email:form.elements.email.value.trim(), aceite:form.elements.aceite.checked}),
+        signal:AbortSignal.timeout(16000)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error();
+      status.textContent = data.demo ? 'Simulação concluída. Nenhum e-mail foi enviado.' :
+        'Confira sua caixa de entrada e o spam. Se já pediu um teste, use a chave do primeiro e-mail.';
+      button.textContent = 'Solicitação concluída';
+      form.reset();
+      if (!data.demo) event('solicitacao');
+    } catch {
+      status.dataset.error = '';
+      status.textContent = 'Não conseguimos confirmar o envio. Tente mais tarde ou fale com a PINCIO pelo atendimento.';
+      button.disabled = false;
+      event('erro');
+    }
+  });
+})();

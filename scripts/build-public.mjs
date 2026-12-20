@@ -182,6 +182,16 @@ function versionPage(html) {
 // Scope the font URLs to the new page so the shared stylesheet and existing preloads stay paired.
 const courseBase=versionPage(await readFile(join(root,'landing/site.css'),'utf8'));
 versions.set('/site-aire.css',fingerprint(courseBase));
+// Combine the home styles in source order. Keep other pages and the motion control independent.
+const homeSource = await readFile(join(root,'landing/index.html'),'utf8');
+const homeSheets = [];
+const homeHTML = homeSource.replace(/<link rel="stylesheet" href="\/?([a-z-]+\.css)"\s*\/?>/g, (_, name) => {
+  if (!publicFiles.includes(name)) throw Error('CSS da home ausente: '+name);
+  homeSheets.push(name);
+  return homeSheets.length === 1 ? '<link rel="stylesheet" href="/home.css">' : '';
+});
+const homeCSS = (await Promise.all(homeSheets.map(name => readFile(join(root,'landing',name),'utf8')))).join('\n');
+versions.set('/home.css',fingerprint(homeCSS));
 // Only public pages receive the shared controls. Keep the CRM and its forms separate.
 function publicMotion(html,file) {
   const control='<button type="button" class="motion-control" aria-label="Pausar animação"></button>';
@@ -215,12 +225,13 @@ function versionScriptsAndStyles(html,file) {
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await writeFile(join(output,'site-aire.css'),courseBase);
+await writeFile(join(output,'home.css'),homeCSS);
 for(const file of publicFiles){
   const to=join(output,file);
   await mkdir(dirname(to),{recursive:true});
   const source=join(root,"landing",file);
   if(file.endsWith('.html')) {
-    const sourcePage=consentAware(await readFile(source,'utf8'));
+    const sourcePage=consentAware(file==='index.html'?homeHTML:await readFile(source,'utf8'));
     const html=versionScriptsAndStyles(publicMotion(sourcePage,file),file);
     if (html.includes('GTM-NRCF6MJ9') && (!html.includes('gtm.blocklist') || html.includes('ns.html?id=GTM')))
       throw Error('Verifique o consentimento em '+file);
@@ -229,4 +240,4 @@ for(const file of publicFiles){
   } else if(bundles.has(file)) await writeFile(to,bundles.get(file));
   else await copyFile(source,to);
 }
-console.log((publicFiles.length+1)+" arquivos públicos preparados.");
+console.log((publicFiles.length+2)+" arquivos públicos preparados.");

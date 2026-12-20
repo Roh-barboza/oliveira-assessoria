@@ -103,3 +103,37 @@
   .pa-hero, .pa-modes label { background:none !important }
   #pa-items label { break-inside:avoid }
 }
+
+/* Renovação e teste da extensão */
+.pa-trial {background:var(--cream);scroll-margin-top:14px}
+.pa-trial-grid {display:grid;gap:24px;padding-block:38px;align-items:center}
+.pa-trial h2 {margin-bottom:12px}
+.pa-trial ol {list-style:none;counter-reset:passo;padding:0;margin:18px 0 0}
+.pa-trial li {counter-increment:passo;display:flex;align-items:flex-start;gap:12px;margin-top:12px}
+.pa-trial li::before {content:"0" counter(passo);color:var(--wine);font-weight:700;font-variant-numeric:tabular-nums}
+#pa-trial {background:var(--paper);padding:clamp(18px,3vw,36px);border:1px solid #d8ceba;border-radius:14px;box-shadow:0 10px 38px #112b2110}
+#pa-trial>label:first-child {font-weight:700}
+#trial-email {width:100%;border-radius:6px;background:white;border:1px solid #918875;padding:13px;font:inherit;color:inherit;margin-top:6px}
+.trial-consent {display:flex;gap:12px;align-items:flex-start;margin:18px 0;font-size:15px;cursor:pointer}
+.trial-consent input {width:22px;height:22px;flex:none;accent-color:var(--forest);margin:0}
+.pa-trial a,.pa-questions details a {color:var(--wine);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+#pa-trial .button {width:100%;font-size:16px;line-height:1.35;white-space:normal;text-align:center}
+#pa-trial .button:disabled {cursor:default;opacity:.85}
+#trial-status {font-size:14px;color:#495e54;margin-top:13px;min-height:3.2em}
+#trial-status[data-error]{color:var(--wine)}
+.pa-questions {padding-block:36px;border-top:1px solid var(--line)}
+.pa-questions summary {cursor:pointer;font-weight:650;padding-block:17px}
+.pa-questions details {border-bottom:1px solid var(--line)}
+.pa-questions details p {padding-bottom:20px;max-width:72ch}
+@media(min-width:821px){
+  .pa-trial-grid {grid-template-columns:minmax(0,1.15fr) minmax(350px,1fr);gap:7%;padding-block:56px}
+}
+@media(max-width:655px){
+  .pa-copy h1 {max-width:70%;font-size:clamp(28px,7.85vw,42px)}
+  .pa-photo {top:64px}
+  .pa-trial-grid {gap:18px;padding-block:30px}
+  .pa-trial ol {display:none}
+  .pa-actions .button {width:100%}
+  .pa-actions {justify-content:center}
+}
+@media print {.pa-trial,.pa-questions {display:none}}

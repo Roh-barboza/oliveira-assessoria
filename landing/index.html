@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="/service-motion.css" />
     <link rel="stylesheet" href="/page-motion.css" />
     <link rel="stylesheet" href="/cinema.css" />
+    <link rel="preload" as="image" type="image/avif" media="(max-width: 540px)" imagesrcset="/assets/pincio-mundo-720.avif 720w, /assets/pincio-mundo-1200.avif 1200w, /assets/pincio-mundo-1536.avif 1536w" imagesizes="96vw" fetchpriority="high" />
     <link rel="icon" href="/assets/logo-mark-pincio.svg" type="image/svg+xml" />
     <script>
       document.documentElement.classList.add("js");
@@ -248,11 +249,10 @@
           </div>
           <div class="passport-feature__copy">
             <h3>Passaporte italiano</h3>
-            <p>Orientação para renovar seu passaporte italiano e preparar o agendamento pelo seu próprio acesso.</p>
-            <a class="passport-feature__link" href="servicos/passaporte-italiano.html">
-              Conhecer o serviço
-            </a>
-            <a class="helper-link" href="/assistente-passaporte">Criar lembrete →</a><a class="helper-link" href="/assistente-passaporte#bot">Bot de agendamento · Em breve →</a>
+            <p>Vai renovar? Use o assistente no Chrome para organizar seus documentos e preencher o formulário do Prenot@mi. Você escolhe o horário.</p>
+            <a class="passport-feature__link" href="/assistente-passaporte#bot">Testar grátis por 72 horas →</a>
+            <a class="helper-link" href="servicos/passaporte-italiano.html">Conhecer a assessoria →</a>
+            <a class="helper-link" href="/assistente-passaporte#lembrete">Criar lembrete →</a>
             <p class="passport-feature__note">
               <strong>Primeira emissão</strong>
               Apoio documental, sem agendamento.
@@ -262,7 +262,7 @@
         <div class="services-grid" id="servicos-italianos">
           <a class="service-card" href="servicos/aire.html">
             <span class="service-art service-art--register" aria-hidden="true">
-              <img src="/assets/atendimento/aire-768.webp" width="768" height="512" loading="lazy" decoding="async" alt="" />
+              <img src="/assets/atendimento/aire-768.webp" width="768" height="512" loading="lazy" fetchpriority="low" decoding="async" alt="" />
             </span>
             <span class="service-topic">Cadastro consular</span>
             <h3>AIRE</h3>
@@ -275,7 +275,7 @@
           </a>
           <a class="service-card" href="servicos/fast-it.html">
             <span class="service-art service-art--screen" aria-hidden="true">
-              <img src="/assets/atendimento/fast-it-768.webp" width="768" height="512" loading="lazy" decoding="async" alt="" />
+              <img src="/assets/atendimento/fast-it-768.webp" width="768" height="512" loading="lazy" fetchpriority="low" decoding="async" alt="" />
             </span>
             <span class="service-topic">Acesso ao portal</span>
             <h3>FAST IT</h3>
@@ -288,7 +288,7 @@
           </a>
           <a class="service-card" href="servicos/estado-civil.html">
             <span class="service-art service-art--seal" aria-hidden="true">
-              <img src="/assets/cenas/estado-civil.webp" width="758" height="502" loading="lazy" decoding="async" alt="" />
+              <img src="/assets/cenas/estado-civil.webp" width="758" height="502" loading="lazy" fetchpriority="low" decoding="async" alt="" />
             </span>
             <span class="service-topic">Família</span>
             <h3>Estado civil</h3>
@@ -301,7 +301,7 @@
           </a>
           <a class="service-card" href="servicos/montagem-pasta-processual.html">
             <span class="service-art service-art--folder" aria-hidden="true">
-              <img src="/assets/cenas/pasta.webp" width="758" height="502" loading="lazy" decoding="async" alt="" />
+              <img src="/assets/cenas/pasta.webp" width="758" height="502" loading="lazy" fetchpriority="low" decoding="async" alt="" />
             </span>
             <span class="service-topic">Cidadania italiana</span>
             <h3>Montagem de pasta</h3>

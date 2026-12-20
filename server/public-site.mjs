@@ -150,6 +150,28 @@ async function handleEmailCapture(request,env,origin) {
   if(result.status===201)metric(env,'email_capturado_'+source);
   return result;
 }
+// Only the public Worker can reach the license service. No admin routes.
+async function passport(request, env, path) {
+  const trial = path === "/api/passaporte/teste";
+  const purchase = path === "/api/passaporte/hotmart";
+  if (request.method !== "POST") return reject(405);
+  if (trial && !sameOrigin(request)) return reject(403);
+  if (!/^application\/json(?:;|$)/i.test(request.headers.get("content-type") || "")) return reject(415);
+  if (!env.PASSPORT) return reject(503);
+  const headers = new Headers({"Content-Type":"application/json"});
+  if (purchase) headers.set("X-Hotmart-Hottok",request.headers.get("X-Hotmart-Hottok") || "");
+  else headers.set("X-Client-IP",request.headers.get("CF-Connecting-IP") || "unknown");
+  try {
+    const res = await env.PASSPORT.fetch(new Request("https://passport.internal"+path, {
+      method:"POST", body:request.body, headers, redirect:"error", duplex:"half"
+    }));
+    if (!res.ok) return reject([400,401,403,413,415,422,429].includes(res.status) ? res.status : 503);
+    if (trial && res.status === 201) metric(env,"passaporte_teste_entregue");
+    if (trial || purchase) return Response.json({ok:true},{headers:privateHeaders});
+    const {plan, trialUntil, expires, now} = await res.json();
+    return Response.json({plan, trialUntil, expires, now},{headers:privateHeaders});
+  } catch { return reject(503); }
+}
 export default {
   async fetch(request,env,ctx) {
     const url = new URL(request.url);
@@ -159,6 +181,7 @@ export default {
       return Response.redirect(primaryOrigin+path+url.search,301);
     }
     if(url.origin!==fallbackOrigin && url.origin!==primaryOrigin)return reject(404);
+    if (["/api/passaporte/teste","/api/passaporte/licenca","/api/passaporte/hotmart"].includes(path)) return passport(request,env,path);
     if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
     if(path==="/api/leads")return handleLead(request,env,ctx);
     if(path==="/api/emails")return handleEmailCapture(request,env,url.origin);
