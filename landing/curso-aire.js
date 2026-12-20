@@ -17,6 +17,25 @@
   }
   document.querySelectorAll('[data-cta]').forEach(link => link.addEventListener('click',()=>stage('aviso_clique')));
 
+  // Clique no checkout Hotmart: sem preço na página nem no evento.
+  const products={'curso-aire':'Curso AIRE na Prática','ebook-aire':'Guia AIRE na Prática (PDF)'};
+  let checkoutClicked=false;
+  document.querySelectorAll('[data-checkout]').forEach(link=>link.addEventListener('click',()=>{
+    const id=link.dataset.checkout, name=products[id]||id;
+    checkoutClicked=true;
+    stage('checkout_'+(id==='curso-aire'?'curso':'ebook'));
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'BRL',items:[{item_id:id,item_name:name}]}});
+    window.dataLayer.push({event:'pincio_checkout_click',produto:id,destino:'hotmart'});
+    const conversion=window.pincioMetaConversion?.('InitiateCheckout',
+      {content_ids:[id],content_name:name,content_type:'product',currency:'BRL'});
+    if(conversion){
+      fetch('/api/meta/checkout',{method:'POST',headers:{...conversion.headers,'X-Pincio-Meta-Product':id},mode:'same-origin',
+        credentials:'same-origin',redirect:'error',keepalive:true}).catch(()=>{});
+      conversion.track();
+    }
+  }));
+
   const course = [
     {
       title:$('#aula-titulo').textContent,
@@ -140,7 +159,7 @@
       return failField(phone,'Confira o número com DDD ou código do país. Use de 10 a 15 dígitos.');
     if(form.elements.website.value)return announce('Recarregue a página e tente novamente.',true);
     const data={nome,whatsapp,area:'Assessoria Brasil e Itália',website:'',
-      mensagem:'[AIRE] (Curso AIRE e FAST IT) Quero receber pelo WhatsApp o aviso de lançamento do curso de AIRE e FAST IT da PINCIO.'};
+      mensagem:'[AIRE] (Assessoria e curso AIRE) Quero receber pelo WhatsApp o preço e as condições da assessoria, do curso e do guia AIRE da PINCIO.'};
     busy=true;
     fields.forEach(f=>f.readOnly=true);
     submit.disabled=true;
@@ -167,8 +186,11 @@
       confirmed=true;
       form.reset();
       form.hidden=true;
-      $('#ac-form-title').textContent='Você está na lista!';
-      announce('Avisaremos pelo WhatsApp quando as inscrições abrirem. Seu protocolo é '+receipt.protocol+'.');
+      $('#ac-form-title').textContent='Recebido!';
+      announce('O atendimento da PINCIO vai te chamar no WhatsApp com preço e condições. Seu protocolo é '+receipt.protocol+'.');
+      // Botão WhatsApp na tela de sucesso (aparece quando o número for
+      // configurado em whatsapp-cta.js; sem número, não renderiza nada).
+      window.pincioWhatsAppCTA?.({anchor:status,nome,servico:'AIRE (assessoria e curso)',protocolo:receipt.protocol});
       document.querySelectorAll('[data-cta]').forEach(a=>a.textContent='Ver minha confirmação');
       status.focus();
     } catch {
@@ -185,6 +207,14 @@
   });
   submit.disabled=false;
 
+  const reveal=document.querySelectorAll('.ac-reveal');
+  if ('IntersectionObserver' in window && reveal.length) {
+    const io=new IntersectionObserver(entries=>entries.forEach(e=>{
+      if(e.isIntersecting){e.target.classList.add('ac-in');io.unobserve(e.target)}
+    }),{threshold:.15});
+    reveal.forEach(node=>io.observe(node));
+  } else reveal.forEach(node=>node.classList.add('ac-in'));
+
   const sticky=$('.ac-sticky');
   if ('IntersectionObserver' in window) {
     const hero=$('.ac-hero'), offer=$('.ac-offer'), bottom=$('.ac-final');
@@ -196,5 +226,91 @@
       sticky.hidden=!(visible.get(hero)&&visible.get(offer)&&visible.get(bottom));
     });
     [hero,offer,bottom].forEach(node=>observer.observe(node));
+  }
+
+  // Captura de e-mail p/ remarketing (popup de saída): consentimento explícito,
+  // sem preço, sem enviar o e-mail para analytics.
+  const emailForm=$('#ac-email-form');
+  if (emailForm) {
+    const emailInput=$('#ac-email-input'), consent=$('#ac-email-consent'),
+      emailStatus=$('#ac-email-status'), emailBtn=emailForm.querySelector('[type=submit]');
+    let emailBusy=false, emailDone=false;
+    emailForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(emailBusy||emailDone)return;
+      const email=emailInput.value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+        emailStatus.textContent='Confira seu e-mail.';emailInput.focus();return;
+      }
+      if(!consent.checked){
+        emailStatus.textContent='Marque a autorização para a gente poder te enviar.';consent.focus();return;
+      }
+      if(emailForm.elements.website.value)return;
+      emailBusy=true;emailBtn.disabled=true;emailBtn.textContent='Enviando…';
+      emailStatus.textContent='';
+      try{
+        const response=await fetch('/api/emails',{method:'POST',mode:'same-origin',cache:'no-store',
+          redirect:'error',credentials:'omit',referrer:'',referrerPolicy:'same-origin',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email,origem:'popup_saida_curso',consentimento:true,website:''})});
+        if(response.status===429){emailStatus.textContent='Limite de envios atingido. Tente de novo mais tarde.';return;}
+        if(!response.ok)throw Error('falha');
+        const receipt=await response.json();
+        if(receipt.ok!==true)throw Error('falha');
+        emailDone=true;
+        stage('email_captura');
+        window.dataLayer=window.dataLayer||[];
+        window.dataLayer.push({event:'pincio_email_capture',origem:'popup_saida_curso'});
+        emailForm.reset();
+        emailStatus.textContent='Pronto! Você entrou na lista. Pode descadastrar quando quiser.';
+        emailBtn.textContent='Recebido ✓';
+      }catch{
+        emailStatus.textContent='Não foi possível cadastrar agora. Tente de novo em instantes.';
+      }finally{
+        emailBusy=false;
+        if(!emailDone){emailBtn.disabled=false;emailBtn.textContent='Quero receber';}
+      }
+    });
+  }
+
+  // Retenção de saída: oferece o curso a quem vai sair sem contratar.
+  // Desktop: mouse sai pelo topo. Mobile: rolagem rápida para cima depois de descer.
+  // Uma vez por sessão, nunca após checkout/formulário, fechar é fácil (X, fundo, Esc).
+  const exitBox=$('#ac-exit');
+  if (exitBox) {
+    const KEY='pincio-exit-curso';
+    let shown=false, lastFocus=null;
+    try { shown=sessionStorage.getItem(KEY)==='1'; } catch {}
+    const armedAt=Date.now()+8000;
+    function showExit(force=false) {
+      if (shown || checkoutClicked || confirmed) return;
+      if (!force && Date.now()<armedAt) return;
+      shown=true;
+      try { sessionStorage.setItem(KEY,'1'); } catch {}
+      lastFocus=document.activeElement;
+      exitBox.hidden=false;
+      stage('retencao_saida');
+      exitBox.querySelector('.ac-exit-x')?.focus({preventScroll:true});
+    }
+    function hideExit() {
+      exitBox.hidden=true;
+      lastFocus?.focus?.({preventScroll:true});
+    }
+    exitBox.querySelectorAll('[data-exit-close]').forEach(node=>node.addEventListener('click',hideExit));
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !exitBox.hidden) hideExit(); });
+    if ((window.location?.search||'').includes('retencao')) showExit(true);
+    if (window.matchMedia?.('(pointer:fine)').matches) {
+      document.documentElement.addEventListener('mouseleave',e=>{ if(e.clientY<=0) showExit(); });
+    } else if (window.addEventListener) {
+      let lastY=window.scrollY||0, lastT=Date.now(), deep=false;
+      window.addEventListener('scroll',()=>{
+        const y=window.scrollY||0, now=Date.now();
+        const max=document.documentElement.scrollHeight-window.innerHeight;
+        if (max>0 && y/max>.4) deep=true;
+        const velocity=(lastY-y)/Math.max(now-lastT,1); // px/ms subindo
+        if (deep && velocity>1.2 && y<max*.5) showExit();
+        lastY=y; lastT=now;
+      },{passive:true});
+    }
   }
 })();
