@@ -21,6 +21,52 @@ const short = ["/curso-aire", "/assistente-passaporte"];
 const retired = new Set(["/servicos/registro-filhos.html", "/servicos/certidoes-italianas.html","/servicos/carta-identita.html","/servicos/regularizacao-consular.html"]);
 const privateHeaders = {"Cache-Control":"no-store, private","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff"};
 const reject = status => Response.json({ok:false},{status,headers:privateHeaders});
+
+// Workers Static Assets can ignore Range and return the entire MP4. Safari
+// probes bytes=0-1 before it plays. Limit this fallback to the approved preview.
+async function previewVideo(request, asset, headers) {
+  headers.set("Accept-Ranges","bytes");
+  const full = () => new Response(asset.body,{status:asset.status,headers});
+  if (request.method !== "GET" || asset.status !== 200) return full();
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get("Range")?.trim() || "");
+  if (!match || (!match[1] && !match[2])) return full();
+  const validator = request.headers.get("If-Range");
+  if (validator && (validator.startsWith("W/") ||
+      (validator !== headers.get("ETag") && validator !== headers.get("Last-Modified")))) return full();
+
+  // Stream full playback. Only buffer a partial slice of this size-checked clip.
+  const buffered = headers.has("Content-Length") ? null : new Uint8Array(await asset.arrayBuffer());
+  const size = buffered?.length ?? Number(headers.get("Content-Length"));
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (start > end) {
+    headers.set("Content-Range","bytes */" + size);
+    headers.set("Content-Length","0");
+    headers.set("Cache-Control","no-store");
+    return new Response(null,{status:416,headers});
+  }
+  headers.set("Content-Range",`bytes ${start}-${end}/${size}`);
+  headers.set("Content-Length",String(end - start + 1));
+  if (buffered) return new Response(buffered.subarray(start,end+1),{status:206,headers});
+  if (start === 0 && end === size - 1) return new Response(asset.body,{status:206,headers});
+  const bytes = new Uint8Array(end - start + 1);
+  const reader = asset.body.getReader();
+  let offset = 0;
+  try {
+    while (offset <= end) {
+      const {value,done} = await reader.read();
+      if (done) throw Error("Incomplete preview video");
+      if (offset + value.length > start) {
+        bytes.set(value.subarray(Math.max(0,start-offset),end-offset+1),Math.max(0,offset-start));
+      }
+      offset += value.length;
+    }
+  } finally {
+    await reader.cancel();
+  }
+  return new Response(bytes,{status:206,headers});
+}
+
 function metric(env, key) {
   try { env.EVENTS?.writeDataPoint({indexes:[key],blobs:[key],doubles:[1]}); } catch {}
 }
@@ -150,6 +196,7 @@ export default {
     else if(path.startsWith("/assets/")) h.set("Cache-Control","public, max-age=604800, stale-while-revalidate=86400");
     else h.set("Cache-Control","public, max-age=0, must-revalidate");
     if(request.method==="GET" && asset.ok && short.includes(path))metric(env, path==="/curso-aire"?"curso_visita":"passaporte_visita");
+    if (path === "/assets/curso/modulo1-previa.mp4" && asset.ok) return previewVideo(request,asset,h);
     return new Response(asset.body,{status:asset.status,headers:h});
   }
 };
