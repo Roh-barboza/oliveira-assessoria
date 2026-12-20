@@ -28,7 +28,11 @@ export function conversionFromRequest(request, acceptedLead) {
   const browser = cookies(request);
   const eventId = request.headers.get('X-Pincio-Meta-Event-Id');
   const path = request.headers.get('X-Pincio-Meta-Source');
-  const name = acceptedLead ? request.headers.get('X-Pincio-Meta-Event') : 'ViewContent';
+  const checkout = new URL(request.url).pathname === '/api/meta/checkout';
+  const product = request.headers.get('X-Pincio-Meta-Product');
+  if (checkout && (path !== '/curso-aire' || request.headers.get('X-Pincio-Meta-Event') !== 'InitiateCheckout' ||
+      !['curso-aire','ebook-aire'].includes(product))) return null;
+  const name = checkout ? 'InitiateCheckout' : acceptedLead ? request.headers.get('X-Pincio-Meta-Event') : 'ViewContent';
   if (browser.get('pincio_meta_consent') !== '1' || !eventIdPattern.test(eventId) ||
       !publicPath.test(path) || nonMarketingPages.has(path)) return null;
   if (acceptedLead && (!formPages.has(path) || !['Contact', 'Lead'].includes(name))) return null;
@@ -45,6 +49,7 @@ export function conversionFromRequest(request, acceptedLead) {
 
   return {
     event_name: name,
+    ...(checkout ? {custom_data:{content_ids:[product],content_type:'product'}} : {}),
     event_id: eventId,
     event_time: Math.floor(Date.now() / 1000),
     event_source_url: new URL(path, request.url).href,

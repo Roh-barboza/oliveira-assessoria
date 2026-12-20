@@ -1,5 +1,6 @@
 // Public assets only. Do not publish landing/ directly (it also contains the private application).
-import {copyFile, mkdir, rm} from 'node:fs/promises';
+import {copyFile, mkdir, rm, readFile, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../',import.meta.url));
@@ -21,6 +22,7 @@ const publicFiles = [
   "blog/turismo-italia-verao-2026.html",
   "blog/conta-fast-it.html",
   "blog/mudanca.html",
+  "blog/estado-civil-aire-casamento-divorcio.html",
   "blog/passaporte.html",
   "assets/blog/corte.webp",
   "assets/blog/flussi.webp",
@@ -102,6 +104,7 @@ const publicFiles = [
   "assets/curso/modulo1-previa.vtt",
   "assets/curso/modulo1-previa.mp4",
   "assets/curso/modulo1-poster.jpg",
+  "assets/curso/modulo1-poster.webp",
   "imposto-de-renda.html",
   "index.html",
   "ir/formulario.css",
@@ -130,10 +133,43 @@ const publicFiles = [
   "sitemap.xml",
   "termos.html"
 ];
+// The current GTM container starts a Custom HTML Meta tag at gtm.init.
+// Block it before gtm.js without disabling Google tags. No consent is
+// available in noscript mode, so its tracking iframe must not be embedded.
+function consentAware(html) {
+  return html.replace("w[l]=w[l]||[];w[l].push({'gtm.start':",
+    `w[l]=w[l]||[];
+    if(!/(?:^|;\\s*)pincio_meta_consent=1(?:;|$)/.test(d.cookie))w[l].push({'gtm.blocklist':['html','customScripts']});
+    w[l].push({'gtm.start':`)
+    .replace(/<!-- Google Tag Manager \(noscript\) -->[^]*?<!-- End Google Tag Manager \(noscript\) -->/g,'');
+}
+const versions=new Map();
+const fingerprint=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,12);
+for (const file of publicFiles) {
+  if (/\.(html|xml|txt|json)$/.test(file)) continue;
+  const bytes=await readFile(join(root,'landing',file));
+  versions.set('/'+file,fingerprint(bytes));
+}
+function versionPage(html) {
+  return html.replace(/(\/[-a-z0-9/]+\.(?:css|js|svg|avif|webp|jpg|vtt|mp4|woff2))(?:\?v=[a-f0-9]+)?(?=[" ])/gi,
+    (original,path)=>versions.has(path) ? path+'?v='+versions.get(path) : original);
+}
+// Scope the font URLs to the new page so the shared stylesheet and existing preloads stay paired.
+const courseBase=versionPage(await readFile(join(root,'landing/site.css'),'utf8'));
+versions.set('/site-aire.css',fingerprint(courseBase));
 await rm(output,{recursive:true,force:true});
+await mkdir(output,{recursive:true});
+await writeFile(join(output,'site-aire.css'),courseBase);
 for(const file of publicFiles){
   const to=join(output,file);
   await mkdir(dirname(to),{recursive:true});
-  await copyFile(join(root,"landing",file),to);
+  const source=join(root,"landing",file);
+  if(file.endsWith('.html')) {
+    const html=consentAware(await readFile(source,'utf8'));
+    if (html.includes('GTM-NRCF6MJ9') && (!html.includes('gtm.blocklist') || html.includes('ns.html?id=GTM')))
+      throw Error('Verifique o consentimento em '+file);
+    if (/R\$|priceCurrency|GTM-TFBPDNPQ/i.test(html))throw Error('Verifique oferta e tags em '+file);
+    await writeFile(to,file==='curso-aire.html'?versionPage(html.replace('/site.css','/site-aire.css')):html);
+  } else await copyFile(source,to);
 }
-console.log(publicFiles.length+" arquivos públicos preparados.");
+console.log((publicFiles.length+1)+" arquivos públicos preparados.");

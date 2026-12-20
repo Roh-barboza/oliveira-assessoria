@@ -33,14 +33,14 @@
     var style = document.createElement("style");
     style.id = "pincio-wa-cta-style";
     style.textContent =
-      ".pincio-wa-success{margin-top:1rem;padding:1rem;border:1px solid rgba(196,165,118,.55);" +
-      "border-radius:14px;background:rgba(244,237,225,.65);text-align:left}" +
+      ".pincio-wa-success{margin-top:1rem;padding:1rem;border:1px solid rgba(200,167,103,.55);" +
+      "border-radius:14px;background:rgba(247,242,233,.65);text-align:left}" +
       ".pincio-wa-success p{margin:0 0 .75rem;font-size:.98rem;line-height:1.45}" +
       ".pincio-wa-success strong{display:block;font-size:1.05rem;margin-bottom:.2rem}" +
-      ".pincio-wa-btn{display:inline-flex;align-items:center;gap:.55rem;background:#1faa55;" +
+      ".pincio-wa-btn{display:inline-flex;align-items:center;gap:.55rem;background:#0b633e;" +
       "color:#fff!important;font-weight:700;text-decoration:none;padding:.85rem 1.2rem;" +
-      "border-radius:999px;line-height:1;transition:transform .15s ease,background .15s ease}" +
-      ".pincio-wa-btn:hover{background:#178a44;transform:translateY(-1px)}" +
+      "border-radius:999px;min-height:48px;line-height:1.3}" +
+      "@media(prefers-reduced-motion:no-preference){.pincio-wa-btn:hover{transform:translateY(-1px)}}" +
       ".pincio-wa-btn svg{width:1.25rem;height:1.25rem;flex:none;fill:currentColor}" +
       ".pincio-wa-success small{display:block;margin-top:.6rem;opacity:.75;font-size:.82rem}";
     document.head.appendChild(style);
@@ -90,8 +90,11 @@
     a.innerHTML = WA_ICON;
     a.appendChild(document.createTextNode("Falar no WhatsApp agora"));
     a.addEventListener("click", function () {
+      if (location.pathname === '/curso-aire') {
+        fetch('/api/curso/etapas/whatsapp_clique',{method:'POST',credentials:'omit',referrer:'',keepalive:true}).catch(()=>{});
+      }
       if (Array.isArray(window.dataLayer)) {
-        window.dataLayer.push({ event: "pincio_whatsapp_click", servico: servico || undefined });
+        window.dataLayer.push({ event: "pincio_whatsapp_click", servico: location.pathname === "/curso-aire" ? "aire" : undefined });
       }
     });
 

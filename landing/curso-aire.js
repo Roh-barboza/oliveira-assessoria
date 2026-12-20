@@ -15,7 +15,58 @@
       }).then(r=>{if(!r.ok) console.warn('PINCIO · Medição da aula indisponível',r.status)}).catch(()=>{});
     } catch {}
   }
-  document.querySelectorAll('[data-cta]').forEach(link => link.addEventListener('click',()=>stage('aviso_clique')));
+  window.dataLayer ||= [];
+  function event(key) {
+    if (seen.has(key)) return;
+    stage(key);
+    window.dataLayer.push({event:'pincio_'+key});
+  }
+  window.dataLayer.push({event:'pincio_aire_view'});
+  document.querySelectorAll('a[href="#analise"]').forEach(link=>link.addEventListener('click',()=>{
+    event('analise_clique');
+    event('interesse_assessoria');
+  }));
+  document.querySelectorAll('a[href="#previa"]').forEach(link=>link.addEventListener('click',()=>event('interesse_curso')));
+  const video=$('video');
+  $('.play').addEventListener('click',()=>{
+    $('.play').hidden=true;
+    video.hidden=false;
+    video.src=video.dataset.src;
+    video.focus({preventScroll:true});
+    video.play().catch(()=>{ /* Native controls remain available. */ });
+  },{once:true});
+  video.addEventListener('play',()=>event('interesse_curso'),{once:true});
+
+  const cases=[
+    ['Inscrita','Desatualizado','Associada',1,$('.advice p').textContent],
+    ['Inscrita','Atualizado','Associada',-1,'Giulia conferiu o endereço e os dados pessoais. Neste exemplo, não há divergências. Se algo mudar, ela deve comunicar ao consulado.'],
+    ['Já inscrita','A conferir','Sem associação',2,'A conta é nova, mas Giulia já está inscrita. Em São Paulo, ela deve abrir Anagrafe consolare e AIRE e escolher “Visualizzare la propria scheda anagrafica”.'],
+    ['Não solicitada','A informar','Conta criada',0,'Giulia criou a conta e ainda não pediu a inscrição. O primeiro passo é conferir a sede que atende seu endereço e a lista de documentos.'],
+    ['Inscrita','Atualizado','Nome divergente',2,'O sobrenome na conta de Giulia está diferente do registro italiano. Ela precisa conferir a grafia e consultar a sede sobre a correção.']
+  ];
+  const scenario=$('#scenario');
+  function selectCase(index) {
+    const n=(index+cases.length)%cases.length;
+    scenario.selectedIndex=n;
+    const item=cases[n];
+    document.querySelectorAll('.sample .row b').forEach((el,i)=>{
+      el.textContent=item[i];
+      el.classList.toggle('warning',i===item[3]);
+    });
+    $('.advice p').textContent=item[4];
+    $('.pager span').textContent='0'+(n+1)+' / 05';
+    event('ficha_interacao');
+  }
+  scenario.addEventListener('change',()=>selectCase(scenario.selectedIndex));
+  document.querySelectorAll('.pager button').forEach((button,i)=>button.addEventListener('click',()=>selectCase(scenario.selectedIndex+(i?1:-1))));
+
+  const KEY='pincio-exit-curso';
+  let shown=false;
+  try {shown=sessionStorage.getItem(KEY)==='1'} catch {}
+  function suppressExit(){
+    shown=true;
+    try {sessionStorage.setItem(KEY,'1')} catch {}
+  }
 
   // Clique no checkout Hotmart: sem preço na página nem no evento.
   const products={'curso-aire':'Curso AIRE na Prática','ebook-aire':'Guia AIRE na Prática (PDF)'};
@@ -23,6 +74,9 @@
   document.querySelectorAll('[data-checkout]').forEach(link=>link.addEventListener('click',()=>{
     const id=link.dataset.checkout, name=products[id]||id;
     checkoutClicked=true;
+    suppressExit();
+    event('interesse_curso');
+    if($('#ac-exit').open) $('#ac-exit').close();
     stage('checkout_'+(id==='curso-aire'?'curso':'ebook'));
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'BRL',items:[{item_id:id,item_name:name}]}});
@@ -42,7 +96,7 @@
       text:$('#ac-case').textContent,
       answer:1,
       heading:'Confira a associação da conta.',
-      explanation:'Se você já tem cadastro, confira a grafia do nome italiano. No FAST IT, procure “Visualizzare la propria scheda anagrafica” para ver sua ficha e solicitar a associação quando necessário.'
+      explanation:'Se você já tem cadastro, confira a grafia do nome italiano. No FAST IT, entre em Anagrafe consolare e AIRE e escolha “Visualizzare la propria scheda anagrafica” para ver sua ficha e solicitar a associação quando necessário.'
     },
     {
       title:'Minha primeira inscrição',
@@ -63,31 +117,10 @@
   const next=$('#ac-next'), restart=$('#ac-restart'), advance=$('.ac-advance');
   const sources=document.querySelectorAll('#fontes a');
   let current=0;
-  // Keep the practice state separate from the fictional record. No login or remote data.
-  const sheet=$('#ac-sheet'), lesson=$('#ac-lesson');
-  const sheetTab=$('#ac-sheet-tab'), lessonTab=$('#ac-lesson-tab');
-  const caption=$('.ac-example figcaption');
-  const sheetCaption=caption.textContent;
-  function screen(kind) {
-    const practice=kind==='aula';
-    sheet.hidden=practice;
-    lesson.hidden=!practice;
-    sheetTab.setAttribute('aria-pressed', String(!practice));
-    lessonTab.setAttribute('aria-pressed', String(practice));
-    caption.textContent=practice?'Simulação da PINCIO com exemplos de São Paulo.':sheetCaption;
-  }
-  document.querySelectorAll('[data-screen]').forEach(trigger=>trigger.addEventListener('click',()=>{
-    screen(trigger.dataset.screen);
-    if(trigger.classList.contains('ac-start')) {
-      lessonTab.focus({preventScroll:true});
-      if(window.matchMedia?.('(max-width: 970px)').matches) $('#exemplo').scrollIntoView({block:'start',behavior:'instant'});
-    }
-  }));
   function openFromHash() {
-    if(window.location?.hash==='#exemplo')screen('aula');
-    if(window.location?.hash==='#ficha')screen('ficha');
+    if(location.hash==='#exemplo') $('#exemplo').open=true;
   }
-  window.addEventListener?.('hashchange',openFromHash);
+  window.addEventListener('hashchange',openFromHash);
   openFromHash();
   function showQuestion(number) {
     current=number;
@@ -131,7 +164,14 @@
 
   const form=$('#ac-form'), submit=form.querySelector('[type=submit]');
   const status=$('#ac-status'), name=$('#ac-name'), phone=$('#ac-tel');
-  const fields=[name,phone];
+  const country=$('#country'), service=$('#service');
+  const fields=[name,phone,country,service];
+  const query=new URLSearchParams(location.search);
+  const attribution=['utm_source','utm_medium','utm_campaign','utm_id','utm_content','utm_term','campanha','campaign']
+    .flatMap(key=>{
+      const value=query.get(key)?.trim();
+      return value && /^[\p{L}\p{N} ._~+-]{1,100}$/u.test(value) ? [key+'='+value] : [];
+    });
   let busy=false, confirmed=false;
   const original=[...submit.childNodes];
   function announce(message, failed=false) {
@@ -145,7 +185,7 @@
     field.focus();
   }
   for (const field of fields) field.addEventListener('input',()=>{
-    stage('form_inicio');
+    event('form_inicio');
     field.removeAttribute('aria-invalid');
     field.removeAttribute('aria-describedby');
     if(!busy && !confirmed)announce('');
@@ -158,10 +198,13 @@
     if(whatsapp.length>25 || !/^[+\d\s().-]+$/.test(whatsapp) || digits.length<10 || digits.length>15 || /^(\d)\1+$/.test(digits))
       return failField(phone,'Confira o número com DDD ou código do país. Use de 10 a 15 dígitos.');
     if(form.elements.website.value)return announce('Recarregue a página e tente novamente.',true);
+    const pais=country.value.trim();
+    if(!/^[\p{L}][\p{L} .’'-]{1,63}$/u.test(pais))return failField(country,'Informe o país onde você mora.');
+    const servico=service.value;
     const data={nome,whatsapp,area:'Assessoria Brasil e Itália',website:'',
-      mensagem:'[AIRE] (Assessoria e curso AIRE) Quero receber pelo WhatsApp o preço e as condições da assessoria, do curso e do guia AIRE da PINCIO.'};
+      mensagem:['[AIRE] Análise gratuita',servico,'País: '+pais,'Origem: site','Página: /curso-aire',...attribution].join(' | ')};
     busy=true;
-    fields.forEach(f=>f.readOnly=true);
+    fields.forEach(f=>f.disabled=true);
     submit.disabled=true;
     submit.textContent='Enviando…';
     announce('Aguarde a confirmação do cadastro.');
@@ -182,16 +225,20 @@
       const receipt=await response.json();
       if(!response.ok || receipt.ok!==true || typeof receipt.protocol!=='string' ||
           !/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(receipt.protocol))throw Error('Protocolo inválido');
-      if (response.status === 201) conversion?.track();
+      if (response.status === 201) {
+        window.dataLayer.push({event:'generate_lead',servico:'aire'});
+        conversion?.track();
+      }
+      suppressExit();
       confirmed=true;
       form.reset();
       form.hidden=true;
       $('#ac-form-title').textContent='Recebido!';
-      announce('O atendimento da PINCIO vai te chamar no WhatsApp com preço e condições. Seu protocolo é '+receipt.protocol+'.');
+      announce('A PINCIO vai chamar você pelo WhatsApp para conferir sua situação e orientar o próximo passo. Seu protocolo é '+receipt.protocol+'.');
       // Botão WhatsApp na tela de sucesso (aparece quando o número for
       // configurado em whatsapp-cta.js; sem número, não renderiza nada).
-      window.pincioWhatsAppCTA?.({anchor:status,nome,servico:'AIRE (assessoria e curso)',protocolo:receipt.protocol});
-      document.querySelectorAll('[data-cta]').forEach(a=>a.textContent='Ver minha confirmação');
+      window.pincioWhatsAppCTA?.({anchor:status,nome,servico,protocolo:receipt.protocol});
+      document.querySelectorAll('a[href="#analise"]').forEach(a=>a.textContent='Ver minha confirmação');
       status.focus();
     } catch {
       stage('form_falha');
@@ -199,7 +246,7 @@
     } finally {
       clearTimeout(timeout);busy=false;
       if(!confirmed) {
-        fields.forEach(f=>f.readOnly=false);
+        fields.forEach(f=>f.disabled=false);
         submit.disabled=false;
         submit.replaceChildren(...original);
       }
@@ -207,25 +254,27 @@
   });
   submit.disabled=false;
 
-  const reveal=document.querySelectorAll('.ac-reveal');
-  if ('IntersectionObserver' in window && reveal.length) {
-    const io=new IntersectionObserver(entries=>entries.forEach(e=>{
-      if(e.isIntersecting){e.target.classList.add('ac-in');io.unobserve(e.target)}
-    }),{threshold:.15});
-    reveal.forEach(node=>io.observe(node));
-  } else reveal.forEach(node=>node.classList.add('ac-in'));
-
   const sticky=$('.ac-sticky');
   if ('IntersectionObserver' in window) {
-    const hero=$('.ac-hero'), offer=$('.ac-offer'), bottom=$('.ac-final');
-    const visible=new Map();
-    const observer=new IntersectionObserver(entries=>{
-      for(const entry of entries)visible.set(entry.target,entry.target===hero?
-        entry.boundingClientRect.bottom<=0:entry.target===offer?!entry.isIntersecting:
-        entry.boundingClientRect.top>=(entry.rootBounds?.bottom??innerHeight));
-      sticky.hidden=!(visible.get(hero)&&visible.get(offer)&&visible.get(bottom));
+    const io=new IntersectionObserver(entries=>{
+      for (const {target,isIntersecting} of entries) if(isIntersecting){
+        target.classList.add('ac-in');
+        io.unobserve(target);
+      }
+    },{rootMargin:'0px 0px 60px'});
+    document.querySelectorAll('.space h2,.steps li,.photo,.deadline,.sample').forEach(node=>{
+      node.classList.add('ac-reveal');
+      io.observe(node);
     });
-    [hero,offer,bottom].forEach(node=>observer.observe(node));
+
+    const hero=$('.ac-hero'), formSection=$('#analise'), final=$('.final');
+    const inView=new Map();
+    const blockers=[hero,formSection,final,$('.site-footer'),$('#previa'),$('.sample')];
+    const observer=new IntersectionObserver(entries=>{
+      for (const entry of entries) inView.set(entry.target,entry.isIntersecting);
+      sticky.hidden=blockers.some(el=>inView.get(el));
+    });
+    blockers.forEach(node=>observer.observe(node));
   }
 
   // Captura de e-mail p/ remarketing (popup de saída): consentimento explícito,
@@ -274,43 +323,33 @@
   }
 
   // Retenção de saída: oferece o curso a quem vai sair sem contratar.
-  // Desktop: mouse sai pelo topo. Mobile: rolagem rápida para cima depois de descer.
-  // Uma vez por sessão, nunca após checkout/formulário, fechar é fácil (X, fundo, Esc).
   const exitBox=$('#ac-exit');
-  if (exitBox) {
-    const KEY='pincio-exit-curso';
-    let shown=false, lastFocus=null;
-    try { shown=sessionStorage.getItem(KEY)==='1'; } catch {}
-    const armedAt=Date.now()+8000;
-    function showExit(force=false) {
-      if (shown || checkoutClicked || confirmed) return;
-      if (!force && Date.now()<armedAt) return;
-      shown=true;
-      try { sessionStorage.setItem(KEY,'1'); } catch {}
-      lastFocus=document.activeElement;
-      exitBox.hidden=false;
-      stage('retencao_saida');
-      exitBox.querySelector('.ac-exit-x')?.focus({preventScroll:true});
-    }
-    function hideExit() {
-      exitBox.hidden=true;
-      lastFocus?.focus?.({preventScroll:true});
-    }
-    exitBox.querySelectorAll('[data-exit-close]').forEach(node=>node.addEventListener('click',hideExit));
-    document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !exitBox.hidden) hideExit(); });
-    if ((window.location?.search||'').includes('retencao')) showExit(true);
-    if (window.matchMedia?.('(pointer:fine)').matches) {
-      document.documentElement.addEventListener('mouseleave',e=>{ if(e.clientY<=0) showExit(); });
-    } else if (window.addEventListener) {
-      let lastY=window.scrollY||0, lastT=Date.now(), deep=false;
-      window.addEventListener('scroll',()=>{
-        const y=window.scrollY||0, now=Date.now();
-        const max=document.documentElement.scrollHeight-window.innerHeight;
-        if (max>0 && y/max>.4) deep=true;
-        const velocity=(lastY-y)/Math.max(now-lastT,1); // px/ms subindo
-        if (deep && velocity>1.2 && y<max*.5) showExit();
-        lastY=y; lastT=now;
-      },{passive:true});
-    }
+  const armedAt=Date.now()+8000;
+  function showExit() {
+    if(shown || checkoutClicked || confirmed || busy || seen.has('form_inicio') ||
+        Date.now()<armedAt || !video.paused || $('.main-nav.open') || $('form:focus-within')) return;
+    suppressExit();
+    exitBox.showModal();
+    stage('retencao_saida');
+  }
+  exitBox.querySelectorAll('[data-exit-close]').forEach(node=>node.addEventListener('click',()=>exitBox.close()));
+  exitBox.addEventListener('click',e=>{
+    if(e.target!==exitBox)return;
+    const rect=exitBox.getBoundingClientRect();
+    if(e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom)exitBox.close();
+  });
+  if (matchMedia('(pointer:fine)').matches) {
+    document.documentElement.addEventListener('mouseleave',e=>{if(e.clientY<=0) showExit()});
+  } else {
+    // Apenas gesto do visitante. Âncoras, teclado e rolagem programática não armam a saída.
+    let startY=0, startTime=0;
+    document.addEventListener('touchstart',e=>{
+      startY=scrollY;
+      startTime=performance.now();
+    },{passive:true});
+    document.addEventListener('touchend',()=>{
+      const distance=startY-scrollY;
+      if(startY>innerHeight*2 && distance>160 && distance/(performance.now()-startTime)>1.2)showExit();
+    },{passive:true});
   }
 })();

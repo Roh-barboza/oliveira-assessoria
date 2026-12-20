@@ -93,6 +93,25 @@ globalThis.fetch = async (url, options) => {
   throw new Error("Unexpected outbound request");
 };
 
+// The optional list must never be required to receive ordinary leads.
+const {default:intake}=await import("../server/crm/worker.mjs");
+const capture=()=>intake.fetch(new Request(origin+"/api/emails",{
+  method:"POST", headers:{origin,"content-type":"application/json"},
+  body:JSON.stringify({email:"teste-ficticio@example.invalid",origem:"popup_saida_curso",consentimento:true,website:""})
+}),env);
+assert.equal((await capture()).status,503);
+assert.equal(records("LEADS").length,0);
+const emailRows=[["id","criado_em","email","origem","consentimento"]];
+const tabId=tabs.size;
+tabs.set("EMAILS",{
+  values:emailRows,getSheetId:()=>tabId,getLastRow:()=>emailRows.length,
+  getMaxRows:()=>1000,getRange:()=>({getValues:()=>structuredClone(emailRows)})
+});
+for(let n=0;n<2;n++)assert.equal((await capture()).status,200);
+assert.equal(emailRows.length,2);
+assert.deepEqual(Array.from(emailRows[1]).slice(2),["teste-ficticio@example.invalid","popup_saida_curso","sim"]);
+assert.equal(records("LEADS").length,0);
+writes=0;
 process.env.PORT = "0";
 process.env.SITE_ROOT = "landing";
 const { server } = await import("../scripts/serve.mjs");

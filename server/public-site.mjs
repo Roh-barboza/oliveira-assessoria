@@ -1,3 +1,10 @@
+import {captureEmail} from './crm/email-capture.mjs';
+const mediaTypes = {
+  html:'text/html; charset=UTF-8', css:'text/css; charset=UTF-8', js:'text/javascript; charset=UTF-8',
+  json:'application/json; charset=UTF-8', txt:'text/plain; charset=UTF-8', xml:'application/xml; charset=UTF-8',
+  vtt:'text/vtt; charset=UTF-8', mp4:'video/mp4', woff2:'font/woff2', svg:'image/svg+xml',
+  avif:'image/avif', webp:'image/webp', jpg:'image/jpeg', png:'image/png'
+};
 // Production public surface. The CRM worker owns storage and its own credentials.
 import { conversionFromRequest, sendMetaConversion } from './meta-conversions.mjs';
 
@@ -24,7 +31,9 @@ function trackConversion(request, env, ctx, lead) {
     () => metric(env, 'meta_capi_falha')
   ));
 }
-const courseStages=new Set(["aula_inicio","aula_fim","aviso_clique","form_inicio","form_falha"]);
+const courseStages=new Set(["aula_inicio","aula_fim","aviso_clique","form_inicio","form_falha",
+  "analise_clique","interesse_assessoria","interesse_curso","ficha_interacao",
+  "checkout_curso","checkout_ebook","retencao_saida","email_captura","whatsapp_clique"]);
 async function handleCourseStage(request,env,key) {
   if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
   if(!sameOrigin(request))return reject(403);
@@ -85,7 +94,16 @@ export default {
     if(url.origin!==fallbackOrigin && url.origin!==primaryOrigin)return reject(404);
     if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
     if(path==="/api/leads")return handleLead(request,env,ctx);
-    if(path==="/api/meta/view") {
+    if(path==="/api/emails")return captureEmail(request,url.origin,async data=>{
+      const response=await env.INTAKE.fetch(new Request(intake+'/api/emails',{
+        method:'POST',headers:{Origin:intake,'Content-Type':'application/json'},
+        body:JSON.stringify(data),redirect:'manual',signal:AbortSignal.timeout(15000)
+      }));
+      if(!response.ok)throw Object.assign(Error('CRM'),{status:response.status});
+      const receipt=await response.json();
+      if(receipt?.ok===true)return receipt;
+    });
+    if(path==="/api/meta/view" || path==="/api/meta/checkout") {
       if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
       if(!sameOrigin(request))return reject(403);
       trackConversion(request, env, ctx);
@@ -106,12 +124,17 @@ export default {
     const asset=await env.ASSETS.fetch(new Request(url, request));
     if(asset.status===404)return new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PINCIO | Página indisponível</title><link rel="stylesheet" href="/site.css"><main class="shell"><h1>Página não encontrada</h1><a href="/">Voltar à PINCIO</a></main></html>',{status:404,headers:{...privateHeaders,"Content-Type":"text/html; charset=utf-8"}});
     const h=new Headers(asset.headers);
+    // ASSETS may omit the MIME type, including on HEAD and byte ranges.
+    const extension=url.pathname.split('.').pop().toLowerCase();
+    if(mediaTypes[extension] && (asset.ok || asset.status===304))h.set('Content-Type',mediaTypes[extension]);
     h.set("X-Content-Type-Options","nosniff");h.set("Referrer-Policy","strict-origin-when-cross-origin");
     h.set("X-Frame-Options","DENY");h.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");
     if(path.startsWith("/ir/")){
       for(const [name,value] of Object.entries(privateHeaders)) h.set(name,value);
       h.set("Content-Security-Policy","default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
-    }else if(path.startsWith("/assets/")) h.set("Cache-Control","public, max-age=604800, stale-while-revalidate=86400");
+    }else if(extension!=='html' && /^[a-f0-9]{12}$/.test(url.searchParams.get('v')) && asset.ok)
+      h.set('Cache-Control','public, max-age=31536000, immutable');
+    else if(path.startsWith("/assets/")) h.set("Cache-Control","public, max-age=604800, stale-while-revalidate=86400");
     else h.set("Cache-Control","public, max-age=0, must-revalidate");
     if(request.method==="GET" && asset.ok && short.includes(path))metric(env, path==="/curso-aire"?"curso_visita":"passaporte_visita");
     return new Response(asset.body,{status:asset.status,headers:h});

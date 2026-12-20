@@ -94,3 +94,20 @@ function checkCrmSetup() {
  const admin=String(props.getProperty("PINCIO_CRM_ADMIN_EMAIL")||"").toLowerCase();
  return {baseConfigured:true,tabs:Object.keys(state).length,financeReady:!!state.PARCELAS&&!!state.RECEBIMENTOS,adminReady:state.USUARIOS.some(u=>String(u.email).toLowerCase()===admin&&u.perfil==="admin"&&activeUser_(u)),secretReady:(props.getProperty("PINCIO_CRM_SHARED_SECRET")||"").length>=32,mode:state.CONFIG.find(x=>x.chave==="modo")?.valor||"indefinido"};
 }
+
+/** Optional opt-in table. Never change an existing list or its permissions. */
+function initializeCrmEmails() {
+ const id=PropertiesService.getScriptProperties().getProperty("PINCIO_CRM_SHEET_ID");
+ if(!id)fail_(503,"Integração indisponível.");
+ const lock=LockService.getScriptLock();
+ if(!lock.tryLock(8000))fail_(503,"Tente novamente.");
+ try {
+  const sheet=SpreadsheetApp.openById(id);
+  load_(sheet);
+  if(sheet.getSheetByName("EMAILS"))return {created:false};
+  const tab=sheet.insertSheet("EMAILS");
+  tab.getRange(1,1,1,5).setValues([EMAIL_COLUMNS.split(" ")]);
+  tab.setFrozenRows(1);
+  return {created:true};
+ } finally {lock.releaseLock();}
+}

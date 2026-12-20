@@ -1,5 +1,6 @@
 // PINCIO CRM — pacote de instalação. Gerado a partir de Code.gs e Setup.gs; copie este arquivo inteiro para o Code.gs de um único projeto vinculado à cópia pessoal.
 // Deploy as owner; no direct browser access to data. Every request must be signed by the server.
+const EMAIL_COLUMNS="id criado_em email origem consentimento";
 const TABLES={
  LEADS:"id criado_em nome whatsapp servico origem status responsavel mensagem ultimo_contato proximo_followup tentativas atualizado_em",
  TAREFAS:"id lead_id processo_id tipo titulo vencimento responsavel status criado_em concluido_em",
@@ -214,6 +215,14 @@ function dashboard_(s,input,user,now){
  return d;
 }
 function apply_(s,action,p,actor,id,now){
+ if(actor==="public" && action==="captureEmail"){
+  const email=text_(p.email,254,true).toLowerCase();
+  if(p.consentimento!==true||p.origem!=="popup_saida_curso"||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))fail_(422,"Campo inválido.");
+  if(s.EMAILS.some(x=>x.email===email))return {saved:true};
+  if(s.EMAILS.filter(x=>Date.parse(x.criado_em)>Date.parse(now)-3600000).length>=60)fail_(429,"Limite temporário de envios.");
+  s.EMAILS.push({id,criado_em:now,email,origem:p.origem,consentimento:"sim"});
+  return {saved:true};
+ }
  if(actor==="public"){if(action!=="intake")fail_(403,"Acesso não autorizado.");return intake_(s,p,actor,id,now);}
  const user=member_(s,actor);
  if(action==="dashboard")return dashboard_(s,p,user,now);
@@ -301,11 +310,12 @@ function apply_(s,action,p,actor,id,now){
 function json_(x){return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON);}
 function eq_(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
 function sign_(value,key){return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(value,key)).replace(/=+$/,"");}
-function load_(spreadsheet){
+function load_(spreadsheet,withEmails=false){
  const state={},meta={};
  const found=Object.keys(FINANCE_TABLES).filter(name=>spreadsheet.getSheetByName(name));
  if(found.length>0&&found.length!==Object.keys(FINANCE_TABLES).length)fail_(503,"Estrutura financeira incompleta.");
- const schema=found.length?{...TABLES,...FINANCE_TABLES}:TABLES;
+ const schema={...TABLES,...(found.length?FINANCE_TABLES:{})};
+ if(withEmails)schema.EMAILS=EMAIL_COLUMNS;
  for(const [name,header] of Object.entries(schema)){
   const sh=spreadsheet.getSheetByName(name);if(!sh)fail_(503,"Base incompleta.");
   const cols=header.split(" "),last=sh.getLastRow();if(last>15000)fail_(503,"Capacidade da base; revisar arquivo.");
@@ -338,7 +348,7 @@ function doPost(e){
   const body=JSON.parse(env.payload),actor=String(body.actor||"").toLowerCase(),action=String(body.action||""),op=id_(body.id),payload=body.data||{};
   if(!payload||Array.isArray(payload)||typeof payload!=="object")fail_(422,"Dados inválidos.");
   lock=LockService.getScriptLock();if(!lock.tryLock(8000))fail_(503,"Tente novamente.");
-  const {state,meta}=load_(SpreadsheetApp.openById(sheetId));
+  const {state,meta}=load_(SpreadsheetApp.openById(sheetId),action==="captureEmail");
   if(state.CONFIG.find(x=>x.chave==="modo")?.valor!=="ativo")fail_(503,"Base em homologação.");
   if(actor!=="public")member_(state,actor);
   if(action==="dashboard"||action==="details")return json_({ok:true,data:apply_(state,action,payload,actor,op,new Date().toISOString())});
@@ -447,4 +457,21 @@ function checkCrmSetup() {
  const {state}=load_(SpreadsheetApp.openById(id));
  const admin=String(props.getProperty("PINCIO_CRM_ADMIN_EMAIL")||"").toLowerCase();
  return {baseConfigured:true,tabs:Object.keys(state).length,financeReady:!!state.PARCELAS&&!!state.RECEBIMENTOS,adminReady:state.USUARIOS.some(u=>String(u.email).toLowerCase()===admin&&u.perfil==="admin"&&activeUser_(u)),secretReady:(props.getProperty("PINCIO_CRM_SHARED_SECRET")||"").length>=32,mode:state.CONFIG.find(x=>x.chave==="modo")?.valor||"indefinido"};
+}
+
+/** Optional opt-in table. Never change an existing list or its permissions. */
+function initializeCrmEmails() {
+ const id=PropertiesService.getScriptProperties().getProperty("PINCIO_CRM_SHEET_ID");
+ if(!id)fail_(503,"Integração indisponível.");
+ const lock=LockService.getScriptLock();
+ if(!lock.tryLock(8000))fail_(503,"Tente novamente.");
+ try {
+  const sheet=SpreadsheetApp.openById(id);
+  load_(sheet);
+  if(sheet.getSheetByName("EMAILS"))return {created:false};
+  const tab=sheet.insertSheet("EMAILS");
+  tab.getRange(1,1,1,5).setValues([EMAIL_COLUMNS.split(" ")]);
+  tab.setFrozenRows(1);
+  return {created:true};
+ } finally {lock.releaseLock();}
 }
