@@ -45,6 +45,8 @@
   border: 1px solid #f2d39140;
   border-radius: inherit;
 }
+.service-art--register img {object-position: 69% 12%; transform-origin: 68% 26%}
+.service-art--screen img {object-position: 70% 0%; transform-origin: 68% 18%}
 .service-art--seal img {object-position: 44% 50%}
 .service-art--folder img {object-position: 53% 50%}
 .service-topic {
