@@ -303,3 +303,113 @@
   .ac-sheet details[open] dl,.ac-sheet details[open] p {animation:ac-emerge .24s ease-out}
   .ac-sheet summary::before {transition:transform .18s ease-out}
 }
+
+.aire-course .ac-buy {display:grid;gap:.8rem;margin:1.6rem 0 1.1rem;max-width:26rem}
+.aire-course .ac-buy .ac-cta {width:100%}
+.aire-course .ac-cta--ghost {background:transparent;color:#f0d398;border:1px solid #d9b97488;box-shadow:none}
+.aire-course .ac-cta--ghost:hover {box-shadow:0 5px 30px #ebc78326}
+
+/* Prévia em vídeo, grade de módulos, garantia e selos (19/12/2026). */
+.aire-course .ac-badges {display:flex;flex-wrap:wrap;gap:.5rem;margin:1.15rem 0 0;padding:0;list-style:none}
+.aire-course .ac-badges li {padding:.42rem .8rem;border:1px solid #e8d09a55;border-radius:999px;color:#faebcf;font:600 .8rem/1.2 var(--sans);background:#ffffff0d}
+.aire-course .ac-preview {color:var(--paper);background:linear-gradient(180deg,#04231f,#062b25 70%,#04231f);padding-block:var(--space-section)}
+.aire-course .ac-preview .ac-label {color:var(--champagne)}
+.aire-course .ac-preview h2 em {color:var(--champagne)}
+.aire-course .ac-preview-layout {display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.aire-course .ac-preview-lede {margin-block:1.2rem 1.4rem;max-width:27rem;color:#e4ede7;font-size:1.06rem}
+.aire-course .ac-checks {margin:0 0 1.7rem;padding:0;list-style:none;display:grid;gap:.65rem}
+.aire-course .ac-checks li {position:relative;padding-left:1.9rem;color:#eef4ee}
+.aire-course .ac-checks li::before {content:"✓";position:absolute;left:0;top:.05rem;display:grid;place-items:center;width:1.3rem;height:1.3rem;border-radius:50%;background:#d8b271;color:#08251e;font:700 .78rem/1 var(--sans)}
+.aire-course .ac-checks--dark {margin-top:1.3rem}
+.aire-course .ac-video {margin:0}
+.aire-course .ac-video video {display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:1rem;border:1px solid #e8d09a44;box-shadow:0 2rem 4rem #00130faa}
+.aire-course .ac-video figcaption {margin-top:.9rem;color:#cfddd5;font-size:.85rem;text-align:center}
+.aire-course .ac-modules {background:var(--paper);padding-block:var(--space-section)}
+.aire-course .ac-modules h2 em {color:#755623}
+.aire-course .ac-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:0;padding:0;list-style:none}
+.aire-course .ac-card {display:flex;flex-direction:column;gap:.6rem;padding:1.6rem 1.5rem;background:var(--cream);border:1px solid var(--line);border-radius:1rem;transition:transform .25s,box-shadow .25s}
+.aire-course .ac-card:hover {transform:translateY(-4px);box-shadow:0 1.2rem 2.4rem #0b332b1f}
+.aire-course .ac-card-num {font:italic 500 1.9rem/1 var(--serif);color:#866122}
+.aire-course .ac-card p {color:#45584e;flex:1}
+.aire-course .ac-card-meta {font:700 .72rem/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#72541e}
+.aire-course .ac-card--extra {background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.aire-course .ac-card--extra p {color:#d3e1d9}
+.aire-course .ac-card--extra .ac-card-num,.aire-course .ac-card--extra .ac-card-meta {color:var(--champagne)}
+.aire-course .ac-guarantee {background:var(--cream);padding-block:clamp(3rem,5vw,4.5rem)}
+.aire-course .ac-guarantee-layout {display:grid;grid-template-columns:auto 1fr auto;gap:clamp(1.4rem,4vw,3.5rem);align-items:center;padding:clamp(1.8rem,4vw,3rem);background:var(--paper);border:1px solid #d9b974;border-radius:1.25rem;box-shadow:0 1.5rem 3rem #0b332b14}
+.aire-course .ac-shield {color:#866122}
+.aire-course .ac-guarantee h2 {font-size:clamp(1.7rem,2.8vw,2.5rem)}
+.aire-course .ac-guarantee h2 em {color:#755623}
+.aire-course .ac-guarantee p:last-child {margin-top:.8rem;max-width:34rem;color:#45584e}
+@media (max-width:970px) {
+  .aire-course .ac-preview-layout {grid-template-columns:minmax(0,1fr);gap:2rem}
+  .aire-course .ac-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .aire-course .ac-guarantee-layout {grid-template-columns:minmax(0,1fr);justify-items:start;gap:1.2rem}
+}
+@media (max-width:620px) {
+  .aire-course .ac-grid {grid-template-columns:minmax(0,1fr)}
+  .aire-course .ac-badges li {font-size:.74rem;padding:.38rem .68rem}
+  .aire-course .ac-preview .ac-cta,.aire-course .ac-guarantee .ac-cta {width:100%}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .js .aire-course .ac-reveal {opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .js .aire-course .ac-reveal.ac-in {opacity:1;transform:none}
+}
+
+/* Especialização em processos consulares (19/12/2026). */
+.aire-course .ac-special {color:var(--paper);background:radial-gradient(ellipse 55% 80% at 12% 0,#22524a66,transparent 70%),linear-gradient(160deg,#04231f,#07332b 75%,#04231f);padding-block:var(--space-section)}
+.aire-course .ac-special .ac-label {color:var(--champagne)}
+.aire-course .ac-special h2 em {color:var(--champagne)}
+.aire-course .ac-special-lede {max-width:44rem;margin-block:1.25rem 2.5rem;color:#e4ede7;font-size:1.1rem;line-height:1.6}
+.aire-course .ac-spec-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1rem;margin:0;padding:0;list-style:none}
+.aire-course .ac-spec {display:flex;flex-direction:column;gap:.65rem;padding:1.6rem 1.5rem;background:#ffffff0a;border:1px solid #e8d09a33;border-radius:1rem;transition:transform .25s,box-shadow .25s,border-color .25s}
+.aire-course .ac-spec:hover {transform:translateY(-4px);border-color:#e8d09a77;box-shadow:0 1.2rem 2.4rem #00130f66}
+.aire-course .ac-spec h3 {color:#fffdf3}
+.aire-course .ac-spec p {color:#d3e1d9;flex:1;line-height:1.55}
+.aire-course .ac-spec a {font-weight:700;font-size:.92rem;color:var(--champagne);text-decoration:none}
+.aire-course .ac-spec a:hover {text-decoration:underline}
+.aire-course .ac-spec--main {background:linear-gradient(150deg,#0d4438,#082e26);border-color:#d9b974;box-shadow:0 1.2rem 2.6rem #00130f88}
+.aire-course .ac-spec-tag {align-self:flex-start;padding:.34rem .7rem;border-radius:999px;background:#d8b271;color:#08251e;font:700 .7rem/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.aire-course .ac-special-note {margin-top:1.8rem;max-width:44rem;color:#b9cdc2;font-size:.88rem;line-height:1.55}
+@media (max-width:1100px) {.aire-course .ac-spec-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px) {.aire-course .ac-spec-grid {grid-template-columns:minmax(0,1fr)} .aire-course .ac-special-lede {font-size:1.02rem}}
+
+/* Retenção de saída: curso como alternativa (19/12/2026). */
+.aire-course .ac-exit {position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:1rem}
+.aire-course .ac-exit[hidden] {display:none}
+.aire-course .ac-exit-backdrop {position:absolute;inset:0;background:#021c19b8;backdrop-filter:blur(3px)}
+.aire-course .ac-exit-card {position:relative;width:min(30rem,100%);max-height:calc(100dvh - 2rem);overflow:auto;background:linear-gradient(160deg,#07332b,#04231f);color:var(--paper);border:1px solid #d9b974;border-radius:1.25rem;padding:clamp(1.6rem,5vw,2.4rem);box-shadow:0 2.5rem 5rem #000c}
+.aire-course .ac-exit-card .ac-label {color:var(--champagne)}
+.aire-course .ac-exit-card h2 {font-size:clamp(1.6rem,5.4vw,2.15rem)}
+.aire-course .ac-exit-card h2 em {color:var(--champagne)}
+.aire-course .ac-exit-card p {margin-block:1rem 1.5rem;color:#e4ede7;line-height:1.6}
+.aire-course .ac-exit-card .ac-cta {width:100%}
+.aire-course .ac-exit-x {position:absolute;top:.6rem;right:.6rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:transparent;color:#faebcf;font-size:1.7rem;line-height:1;cursor:pointer}
+.aire-course .ac-exit-x:hover {background:#ffffff1a}
+.aire-course .ac-exit-no {display:block;width:100%;margin-top:.7rem;padding:.8rem;border:0;background:transparent;color:#cfddd5;font:600 .95rem var(--sans);cursor:pointer;text-decoration:underline}
+.aire-course .ac-exit-alt {margin:1rem 0 0;text-align:center;font-size:.9rem;color:#b9cdc2}
+.aire-course .ac-exit-alt a {color:var(--champagne);font-weight:700}
+.aire-course .ac-email {margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid #d9b97455}
+.aire-course .ac-email-title {margin:0;font:700 1.05rem var(--sans);color:var(--paper)}
+.aire-course .ac-email-text {margin:.4rem 0 1rem;font-size:.92rem}
+.aire-course .ac-email-label {display:block;margin-bottom:.35rem;font:600 .85rem var(--sans);color:#cfddd5}
+.aire-course .ac-email-row {display:flex;gap:.5rem;flex-wrap:wrap}
+.aire-course .ac-email-row input {flex:1 1 12rem;min-height:2.9rem;padding:.7rem .9rem;border:1px solid #d9b97488;border-radius:.7rem;background:#021c19;color:var(--paper);font:400 1rem var(--sans)}
+.aire-course .ac-email-btn {min-height:2.9rem;padding:.7rem 1.1rem;border:0;border-radius:.7rem;background:var(--champagne);color:#04231f;font:700 .95rem var(--sans);cursor:pointer}
+.aire-course .ac-email-btn:disabled {opacity:.65;cursor:default}
+.aire-course .ac-email-hp {position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.aire-course .ac-email-consent {display:flex;gap:.55rem;align-items:flex-start;margin-top:.8rem;font-size:.8rem;line-height:1.45;color:#b9cdc2;cursor:pointer}
+.aire-course .ac-email-consent input {margin-top:.15rem;width:1.05rem;height:1.05rem;flex:none;accent-color:var(--champagne)}
+.aire-course .ac-email-consent a {color:var(--champagne)}
+.aire-course .ac-email-status {margin:.6rem 0 0;font-size:.88rem;color:#faebcf;min-height:1.2em}
+@media (prefers-reduced-motion:no-preference) {
+  .aire-course .ac-exit-card {animation:ac-exit-in .35s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes ac-exit-in {from{transform:translateY(26px) scale(.97);opacity:0}}
+}
+
+.aire-course .ac-risk { padding-block: var(--space-section); background: var(--cream); }
+.aire-course .ac-risk-lede { max-width: 44rem; margin-block: 1.25rem 2.5rem; font-size: 1.13rem; color:#45584e; }
+.aire-course .ac-risk-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr)); gap:1.25rem; padding:0; margin:0 0 2rem; list-style:none; }
+.aire-course .ac-risk-grid li { border-top:2px solid #b7ad95; padding-top:1.1rem; }
+.aire-course .ac-risk-grid p { color:#45584e; margin-top:.6rem; }
+.aire-course .ac-risk-note { max-width:44rem; margin-bottom:1.75rem; color:#45584e; }

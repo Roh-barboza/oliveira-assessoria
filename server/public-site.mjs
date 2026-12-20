@@ -17,14 +17,14 @@ function metric(env, key) {
 }
 function trackConversion(request, env, ctx, lead) {
   if (!env.PINCIO_META_CAPI_TOKEN || !ctx) return;
-  const event = conversionFromRequest(request, Boolean(lead));
+  const event = conversionFromRequest(request, lead === 'InitiateCheckout' ? lead : Boolean(lead));
   if (!event) return;
   ctx.waitUntil(sendMetaConversion(env, event, lead?.whatsapp).then(
     accepted => metric(env, accepted ? 'meta_capi_aceito' : 'meta_capi_falha'),
     () => metric(env, 'meta_capi_falha')
   ));
 }
-const courseStages=new Set(["aula_inicio","aula_fim","aviso_clique","form_inicio","form_falha"]);
+const courseStages=new Set(["aula_inicio","aula_fim","aviso_clique","form_inicio","form_falha","checkout_curso","checkout_ebook","retencao_saida","email_captura"]);
 async function handleCourseStage(request,env,key) {
   if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
   if(!sameOrigin(request))return reject(403);
@@ -68,9 +68,30 @@ async function handleLead(request,env,ctx) {
     const receipt=await reply.json();
     if(receipt.ok!==true || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(receipt.protocol))return reject(503);
     if(reply.status===201) {
-      metric(env,data.mensagem.startsWith("[AIRE] (Curso AIRE e FAST IT)")?"curso_aviso":data.mensagem.startsWith("[Passaporte italiano] (Assistente de passaporte)")?"passaporte_contato":"assessoria_contato");
+      metric(env,(data.mensagem.startsWith("[AIRE] (Assessoria e curso AIRE)")||data.mensagem.startsWith("[AIRE] (Curso AIRE e FAST IT)"))?"curso_aviso":data.mensagem.startsWith("[Passaporte italiano] (Assistente de passaporte)")?"passaporte_contato":"assessoria_contato");
       trackConversion(request, env, ctx, data);
     }
+    return Response.json({ok:true,protocol:receipt.protocol},{status:reply.status,headers:privateHeaders});
+  }catch{return reject(503)}
+}
+async function handleEmailCapture(request,env){
+  if(request.method!=="POST") return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
+  if(!sameOrigin(request))return reject(403);
+  if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json") return reject(415);
+  if(!request.body || Number(request.headers.get("content-length")||0)>2048) return reject(413);
+  let data;
+  try{ data=JSON.parse(await request.text()); }catch{ return reject(400); }
+  if(!data || typeof data!=="object" || Object.keys(data).some(k=>!["email","origem","consentimento","website"].includes(k)) ||
+    data.website || data.consentimento!==true || typeof data.email!=="string" || typeof data.origem!=="string")return reject(422);
+  try{
+    const reply=await env.INTAKE.fetch(new Request(intake+"/api/emails",{
+      method:"POST",headers:{"Origin":intake,"Content-Type":"application/json"},
+      redirect:"manual",body:JSON.stringify(data),signal:AbortSignal.timeout(25000)
+    }));
+    if(!reply.ok)return reject([400,413,415,422,429].includes(reply.status)?reply.status:503);
+    const receipt=await reply.json();
+    if(receipt.ok!==true || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(receipt.protocol))return reject(503);
+    if(reply.status===201) metric(env,"email_capturado_"+data.origem);
     return Response.json({ok:true,protocol:receipt.protocol},{status:reply.status,headers:privateHeaders});
   }catch{return reject(503)}
 }
@@ -85,6 +106,13 @@ export default {
     if(url.origin!==fallbackOrigin && url.origin!==primaryOrigin)return reject(404);
     if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
     if(path==="/api/leads")return handleLead(request,env,ctx);
+    if(path==="/api/emails")return handleEmailCapture(request,env);
+    if(path==="/api/meta/checkout") {
+      if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
+      if(!sameOrigin(request))return reject(403);
+      trackConversion(request, env, ctx, 'InitiateCheckout');
+      return new Response(null,{status:204,headers:privateHeaders});
+    }
     if(path==="/api/meta/view") {
       if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"POST"}});
       if(!sameOrigin(request))return reject(403);
@@ -106,6 +134,11 @@ export default {
     const asset=await env.ASSETS.fetch(new Request(url, request));
     if(asset.status===404)return new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PINCIO | Página indisponível</title><link rel="stylesheet" href="/site.css"><main class="shell"><h1>Página não encontrada</h1><a href="/">Voltar à PINCIO</a></main></html>',{status:404,headers:{...privateHeaders,"Content-Type":"text/html; charset=utf-8"}});
     const h=new Headers(asset.headers);
+    // Assets binding may return no Content-Type; with nosniff some browsers
+    // then render raw HTML / refuse CSS+JS. Always type by extension.
+    const types={html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",json:"application/json; charset=utf-8",xml:"application/xml; charset=utf-8",txt:"text/plain; charset=utf-8",svg:"image/svg+xml",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",ico:"image/x-icon",mp4:"video/mp4",webm:"video/webm",pdf:"application/pdf",woff:"font/woff",woff2:"font/woff2"};
+    const ext=url.pathname.split(".").pop()?.toLowerCase();
+    if(types[ext])h.set("Content-Type",types[ext]);
     h.set("X-Content-Type-Options","nosniff");h.set("Referrer-Policy","strict-origin-when-cross-origin");
     h.set("X-Frame-Options","DENY");h.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");
     if(path.startsWith("/ir/")){

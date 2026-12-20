@@ -10,6 +10,11 @@ const TABLES={
  FLUXOS:"servico ordem etapa prazo_interno_dias",USUARIOS:"email perfil ativo",
  AUDITORIA:"id data usuario acao entidade_id",CONFIG:"chave valor descricao",OPERACOES:"id hash resultado criado_em"
 };
+// Opcional: só entra no schema quando a aba EMAILS existir na planilha
+// (cabeçalho exato abaixo). Sem a aba, só a captura de e-mail fica indisponível.
+const EMAIL_TABLES={
+ EMAILS:"id criado_em email origem consentimento consentimento_em status descadastrado_em"
+};
 const FINANCE_TABLES={
  PARCELAS:"id venda_id ordem vencimento valor_centavos forma_pagamento",
  RECEBIMENTOS:"id parcela_id data valor_centavos responsavel"
@@ -44,6 +49,20 @@ function intake_(s,p,actor,id,now){
  if(actor!=="public"){const same=s.LEADS.find(x=>OPEN.includes(x.status)&&x.whatsapp===whatsapp&&x.servico===servico&&x.nome.toLowerCase()===nome.toLowerCase());if(same)return {id:same.id,duplicate:true};}
  const lead={id,criado_em:now,nome,whatsapp,servico,origem:actor==="public"?"site":"manual",status:"novo",responsavel:actor==="public"?"":actor,mensagem,ultimo_contato:"",proximo_followup:now,tentativas:0,atualizado_em:now};
  s.LEADS.push(lead);task_(s,id+":task",id,"","primeiro_contato","Realizar primeiro contato",now,lead.responsavel,now);audit_(s,id,now,actor,"lead.criado",id);
+ return {id,duplicate:false};
+}
+function emailCapture_(s,p,actor,id,now){
+ if(!s.EMAILS)fail_(503,"Captura de e-mail indisponível.");
+ const email=text_(p.email,254,true).toLowerCase(),origem=text_(p.origem,60,true);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||p.consentimento!==true)fail_(422,"E-mail ou consentimento inválido.");
+ if(!["popup_saida_curso","oferta_ebook_aire","pagina_curso_aire"].includes(origem))fail_(422,"Origem inválida.");
+ const hour=Date.parse(now)-3600000;
+ const recent=s.EMAILS.filter(x=>Date.parse(x.criado_em)>=hour);
+ if(recent.length>=60||recent.filter(x=>x.email===email).length>=5)fail_(429,"Limite temporário de envios.");
+ const same=s.EMAILS.find(x=>x.email===email&&x.origem===origem&&x.status==="ativo");
+ if(same)return {id:same.id,duplicate:true};
+ s.EMAILS.push({id,criado_em:now,email,origem,consentimento:"sim",consentimento_em:now,status:"ativo",descadastrado_em:""});
+ audit_(s,id,now,actor,"email.capturado",id);
  return {id,duplicate:false};
 }
 const BUSINESS_DATE=new Intl.DateTimeFormat("en",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"});
@@ -213,7 +232,7 @@ function dashboard_(s,input,user,now){
  return d;
 }
 function apply_(s,action,p,actor,id,now){
- if(actor==="public"){if(action!=="intake")fail_(403,"Acesso não autorizado.");return intake_(s,p,actor,id,now);}
+ if(actor==="public"){if(action==="intake")return intake_(s,p,actor,id,now);if(action==="emailCapture")return emailCapture_(s,p,actor,id,now);fail_(403,"Acesso não autorizado.");}
  const user=member_(s,actor);
  if(action==="dashboard")return dashboard_(s,p,user,now);
  if(action==="details")return detailPage_(s,p);
@@ -304,7 +323,8 @@ function load_(spreadsheet){
  const state={},meta={};
  const found=Object.keys(FINANCE_TABLES).filter(name=>spreadsheet.getSheetByName(name));
  if(found.length>0&&found.length!==Object.keys(FINANCE_TABLES).length)fail_(503,"Estrutura financeira incompleta.");
- const schema=found.length?{...TABLES,...FINANCE_TABLES}:TABLES;
+ const hasEmails=Boolean(spreadsheet.getSheetByName("EMAILS"));
+ const schema={...TABLES,...(found.length?FINANCE_TABLES:{}),...(hasEmails?EMAIL_TABLES:{})};
  for(const [name,header] of Object.entries(schema)){
   const sh=spreadsheet.getSheetByName(name);if(!sh)fail_(503,"Base incompleta.");
   const cols=header.split(" "),last=sh.getLastRow();if(last>15000)fail_(503,"Capacidade da base; revisar arquivo.");

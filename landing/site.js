@@ -29,7 +29,7 @@
     });
   }
 
-  function prepare(event) {
+  function prepare(event, params = {}) {
     if (!hasConsent() || typeof window.crypto?.randomUUID !== "function") return null;
     const id = crypto.randomUUID();
     return {
@@ -42,7 +42,7 @@
         const sendWhenReady = (attempt) => {
           if (!hasConsent()) return;
           if (typeof window.fbq === "function") {
-            window.fbq("trackSingle", pixelId, event, {}, { eventID: id });
+            window.fbq("trackSingle", pixelId, event, params, { eventID: id });
           } else if (attempt < 19) {
             setTimeout(() => sendWhenReady(attempt + 1), 250);
           }
@@ -158,12 +158,12 @@ if (
  const title = document.querySelector("#contato .contact-copy h2");
  const desc = title.nextElementSibling, button = form.querySelector("button[type=submit]").firstChild;
  const initial = [title.textContent,desc.textContent,button.textContent];
- const message = bot ? "Quero receber pelo WhatsApp o aviso de lançamento do bot de agendamento (R$ 997,00 por licença anual)." : "Quero contratar a consultoria AIRE por R$ 899,00. Podem confirmar os próximos passos pelo WhatsApp?";
+ const message = bot ? "Quero receber pelo WhatsApp o aviso de lançamento do bot de agendamento, com preço e condições." : "Quero preço e condições da consultoria AIRE. Podem confirmar os próximos passos pelo WhatsApp?";
  function update(){
    const active = select.value === expected;
    form.dataset.offer = active ? offer : "";
-   title.textContent = active ? (bot ? "Aviso de lançamento do bot" : "Consultoria AIRE · R$ 899,00") : initial[0];
-   desc.textContent = active ? (bot ? "R$ 997,00 por licença anual. Receba o aviso pelo WhatsApp, sem compra ou cobrança." : "Informe seu nome e WhatsApp. Vamos confirmar o escopo e o pagamento com você. O envio não gera cobrança.") : initial[1];
+   title.textContent = active ? (bot ? "Aviso de lançamento do bot" : "Consultoria AIRE") : initial[0];
+   desc.textContent = active ? (bot ? "Receba o aviso pelo WhatsApp, com preço e condições no atendimento, sem compra ou cobrança." : "Informe seu nome e WhatsApp. Vamos confirmar o escopo e o pagamento com você. O envio não gera cobrança.") : initial[1];
    button.textContent = active ? (bot ? "Quero receber o aviso " : "Solicitar contratação ") : initial[2];
    if(active && !field.value) field.value = message;
    if(!active && field.value === message) field.value = "";

@@ -1,5 +1,5 @@
 import { handleCrm } from "./http.mjs";
-import { handlePublicIntake } from "./public-intake.mjs";
+import { handlePublicIntake, handlePublicEmailCapture } from "./public-intake.mjs";
 
 function secureAsset(response, pathname) {
   const headers = new Headers(response.headers);
@@ -25,6 +25,7 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/crm") return handleCrm(request, env);
     if (pathname === "/api/leads") return handlePublicIntake(request, env, new Set([env.PINCIO_CRM_ORIGIN]));
+    if (pathname === "/api/emails") return handlePublicEmailCapture(request, env, new Set([env.PINCIO_CRM_ORIGIN]));
     if (pathname.startsWith("/api/")) return new Response(null, { status: 404 });
     const asset = pathname === "/" ? new Request(new URL("/index.html", request.url), request) : request;
     return secureAsset(await env.ASSETS.fetch(asset), pathname);

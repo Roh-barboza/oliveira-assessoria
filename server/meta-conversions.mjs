@@ -2,6 +2,7 @@ const endpoint = 'https://graph.facebook.com/v25.0/1887134662291337/events';
 const eventIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const publicPath = /^(?:\/|\/(?:assistente-passaporte|curso-aire)|\/(?:blog\/|servicos\/)?[a-z0-9-]+\.html)$/;
 const formPages = new Set(['/', '/curso-aire']);
+const checkoutProducts = {'curso-aire':'Curso AIRE na Prática','ebook-aire':'Guia AIRE na Prática (PDF)'};
 const nonMarketingPages = new Set(['/privacidade.html', '/termos.html', '/creditos.html']);
 
 function cookies(request) {
@@ -28,10 +29,13 @@ export function conversionFromRequest(request, acceptedLead) {
   const browser = cookies(request);
   const eventId = request.headers.get('X-Pincio-Meta-Event-Id');
   const path = request.headers.get('X-Pincio-Meta-Source');
-  const name = acceptedLead ? request.headers.get('X-Pincio-Meta-Event') : 'ViewContent';
+  const checkout = acceptedLead === 'InitiateCheckout';
+  const name = checkout ? 'InitiateCheckout'
+    : acceptedLead ? request.headers.get('X-Pincio-Meta-Event') : 'ViewContent';
   if (browser.get('pincio_meta_consent') !== '1' || !eventIdPattern.test(eventId) ||
       !publicPath.test(path) || nonMarketingPages.has(path)) return null;
-  if (acceptedLead && (!formPages.has(path) || !['Contact', 'Lead'].includes(name))) return null;
+  if (checkout && path !== '/curso-aire') return null;
+  if (acceptedLead && !checkout && (!formPages.has(path) || !['Contact', 'Lead'].includes(name))) return null;
 
   const userData = {};
   const ip = request.headers.get('CF-Connecting-IP');
@@ -43,7 +47,11 @@ export function conversionFromRequest(request, acceptedLead) {
   if (fbp && /^fb\.\d+\.\d+\.\d+$/.test(fbp)) userData.fbp = fbp;
   if (fbc && /^fb\.\d+\.\d+\.[\w-]{1,250}$/.test(fbc)) userData.fbc = fbc;
 
+  const product = checkout ? request.headers.get('X-Pincio-Meta-Product') : null;
   return {
+    ...(checkout && checkoutProducts[product] ? {custom_data:{
+      content_ids:[product], content_name:checkoutProducts[product],
+      content_type:'product', currency:'BRL'}} : {}),
     event_name: name,
     event_id: eventId,
     event_time: Math.floor(Date.now() / 1000),
@@ -68,7 +76,7 @@ export async function sendMetaConversion(env, event, phone) {
     },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(5000),
-    redirect: 'error'
+    redirect: 'manual'
   });
   if (!response.ok) return false;
   return (await response.json()).events_received === 1;
