@@ -91,6 +91,8 @@ const publicFiles = [
   "assets/pincio-roma-960.avif",
   "assets/pincio-roma-960.webp",
   "aire-movimento.css",
+  "ambient-motion.css",
+  "ambient-motion.js",
   "assistente-passaporte.css",
   "assistente-passaporte.html",
   "assistente-passaporte.js",
@@ -180,6 +182,36 @@ function versionPage(html) {
 // Scope the font URLs to the new page so the shared stylesheet and existing preloads stay paired.
 const courseBase=versionPage(await readFile(join(root,'landing/site.css'),'utf8'));
 versions.set('/site-aire.css',fingerprint(courseBase));
+// Only public pages receive the shared controls. Keep the CRM and its forms separate.
+function publicMotion(html,file) {
+  const control='<button type="button" class="motion-control" aria-label="Pausar animação"></button>';
+  const head='  <link rel="stylesheet" href="/ambient-motion.css">\n  <script defer src="/ambient-motion.js"></script>\n';
+  html=html.replace('</head>',head+'</head>');
+  if (!html.includes('class="cinema-control"')) {
+    const target=file==='ir/formulario.html'?/<div class="header-meta">/:/<button\s+id="menu-toggle"/;
+    if (!target.test(html)) throw Error('Falta o controle de movimento em '+file);
+    html=html.replace(target,control+'\n        $&');
+  }
+  // The image needs its own crop, independent of the caption.
+  html=html.replace(/(<figure(?: class="pincio-photo")?>\s*)(<img\b[^>]*>)/g,
+    '$1<span class="motion-frame">$2</span>');
+  return html;
+}
+
+// Replace legacy queries and resolve relative paths ("../", "./" and bare files)
+// against the page being built. Leave third-party scripts and links untouched.
+function versionScriptsAndStyles(html,file) {
+  const base=new URL(file,'https://pincioassessoria.com.br/');
+  return html.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=["'])([^"']+\.(?:js|css))(?:\?[^"']*)?(?=["'])/gi,
+    (tag,prefix,path)=>{
+      const url=new URL(path,base);
+      if(url.origin!==base.origin)return tag;
+      const hash=versions.get(url.pathname);
+      if(!hash)throw Error('Recurso local ausente em '+file+' '+path);
+      return prefix+url.pathname+'?v='+hash;
+    });
+}
+
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await writeFile(join(output,'site-aire.css'),courseBase);
@@ -188,8 +220,8 @@ for(const file of publicFiles){
   await mkdir(dirname(to),{recursive:true});
   const source=join(root,"landing",file);
   if(file.endsWith('.html')) {
-    const html=consentAware(await readFile(source,'utf8'))
-      .replace(/(src="\/site\.js)(?:\?v=[a-f0-9]+)?"/gi,(_,path)=>path+'?v='+versions.get('/site.js')+'"');
+    const sourcePage=consentAware(await readFile(source,'utf8'));
+    const html=versionScriptsAndStyles(publicMotion(sourcePage,file),file);
     if (html.includes('GTM-NRCF6MJ9') && (!html.includes('gtm.blocklist') || html.includes('ns.html?id=GTM')))
       throw Error('Verifique o consentimento em '+file);
     if (/R\$|priceCurrency|GTM-TFBPDNPQ/i.test(html))throw Error('Verifique oferta e tags em '+file);

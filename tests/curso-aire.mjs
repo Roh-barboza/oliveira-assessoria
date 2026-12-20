@@ -115,10 +115,20 @@ try {
     Date.now=()=>now+12000;
     document.documentElement.dispatchEvent(new MouseEvent('mouseleave',{clientY:0}));
   });
-  assert.equal(await p.locator('.panorama img').evaluate(img=>getComputedStyle(img).animationName),'none');
-  await p.emulateMedia({reducedMotion:'no-preference'});
-  await p.waitForFunction(()=>getComputedStyle(document.querySelector('.panorama img')).animationName==='ac-pan-mobile');
-  await p.emulateMedia({reducedMotion:'reduce'});
+  const panorama=()=>p.locator('.panorama img').evaluate(img=>getComputedStyle(img).transform);
+  for(const reducedMotion of ['no-preference','reduce']){
+    await p.emulateMedia({reducedMotion});
+    assert.equal(await p.locator('.panorama img').evaluate(img=>getComputedStyle(img).animationName),'pincio-ambient-pan');
+    await p.waitForFunction(before=>getComputedStyle(document.querySelector('.panorama img')).transform!==before,await panorama());
+  }
+  await p.click('.motion-control');
+  await p.waitForFunction(()=>getComputedStyle(document.querySelector('.panorama img')).animationPlayState==='paused');
+  await p.evaluate(()=>Promise.all(document.querySelector('.panorama img').getAnimations().map(a=>a.ready)));
+  const frozen=await panorama();
+  await p.waitForTimeout(200);
+  assert.equal(await panorama(),frozen);
+  await p.click('.motion-control');
+  await p.waitForFunction(before=>getComputedStyle(document.querySelector('.panorama img')).transform!==before,frozen);
   await exitIntent();
   assert(await p.isVisible('dialog[open]'));
   assert(!await p.isChecked('#ac-email-consent'));

@@ -1,0 +1,135 @@
+/* PINCIO · The main composition follows elapsed time even on a still screen.
+   Negative offsets start each shot in motion. Only the image layer moves. */
+@media screen {
+  :root {
+    --pincio-lift: 5px;
+    --pincio-pan: 3%;
+    --pincio-zoom: 1.21;
+    --pincio-drift: 6.4s ease-in-out -1.1s infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --pincio-lift: 3.5px;
+      --pincio-pan: 2.2%;
+      --pincio-zoom: 1.16;
+    }
+  }
+
+  /* The aircraft and the map share one coordinate system. */
+  .cinema-scene {animation: pincio-ambient-cinema var(--pincio-drift)}
+  @keyframes pincio-ambient-cinema {
+    from {transform: scale(1.03) translate3d(1.2%, .6%, 0)}
+    to   {transform: scale(1.13) translate3d(-1.6%, -1%, 0)}
+  }
+  .passport-photo {animation: pincio-ambient-photo var(--pincio-drift)}
+  .pincio-rome-scene img {animation: pincio-ambient-rome 8s ease-in-out -1s infinite alternate}
+  @keyframes pincio-ambient-rome {
+    from {
+      transform: translate3d(calc(var(--rome-x, 0px) + 1.6%), calc(var(--rome-y, 0px) + 1%), 0)
+        scale(calc(var(--rome-scale, 1.15) * 1.01));
+    }
+    to {
+      transform: translate3d(calc(var(--rome-x, 0px) - 1.6%), calc(var(--rome-y, 0px) - 1%), 0)
+        scale(calc(var(--rome-scale, 1.15) * 1.09));
+    }
+  }
+
+  /* The link stays put. The top sheet moves against the folder below it. */
+  .panorama img, .ac-landscape img {animation: pincio-ambient-pan var(--pincio-drift)}
+  @keyframes pincio-ambient-pan {
+    from {transform: scale(1.08) translate3d(2.4%, 1%, 0)}
+    to   {transform: scale(1.26) translate3d(-2.8%, -1.6%, 0)}
+  }
+  .dossier .paper {animation: pincio-sheet 5.2s ease-in-out -.5s infinite alternate}
+  @keyframes pincio-sheet {
+    from {transform: translate3d(0, 5px, 0) rotateY(-7deg) rotateZ(2.5deg)}
+    to   {transform: translate3d(0, -8px, 0) rotateY(-2deg) rotateZ(-1.4deg)}
+  }
+  @media (hover:hover) { .dossier:hover .paper {animation-play-state: paused} }
+  .dossier:focus-visible .paper {animation-play-state:paused}
+
+  .pa-photo img {animation: pincio-ambient-float 5s ease-in-out -.45s infinite alternate}
+  @keyframes pincio-ambient-float {
+    from {transform: translate3d(0, 6px, 0) rotate(-3deg)}
+    to   {transform: translate3d(0, -9px, 0) rotate(9deg)}
+  }
+  .pa-photo svg {animation: pincio-ambient-spin 38s linear infinite}
+  @keyframes pincio-ambient-spin {to {transform: rotate(360deg)}}
+
+  /* Crop the photograph inside its own frame, clear of captions and links. */
+  .motion-frame, .approved-photo picture {display:block; overflow:hidden; border-radius:inherit}
+  .reader .motion-frame {border-radius:5px}
+  .motion-frame img {display:block}
+  .pc-scene .pc-photo, .motion-frame img, .approved-photo picture img,
+  .front .story:first-child img {
+    transform-origin: 50% 50%;
+    animation: pincio-ambient-photo var(--pincio-drift);
+  }
+  /* Keep the bottom of the photo under the mobile gradient as it zooms. */
+  @media (max-width:760px) {
+    .pc-scene .pc-photo {transform-origin:50% 100%; --pan-y:0%}
+  }
+  @keyframes pincio-ambient-photo {
+    from {transform: translate3d(var(--pincio-pan), var(--pan-y, .6%), 0) scale(1.075)}
+    to   {transform: translate3d(calc(-1 * var(--pincio-pan)), var(--pan-y, -1%), 0) scale(var(--pincio-zoom))}
+  }
+
+  /* The catalog and Italy introduction have a text-only mobile hero. */
+  .hero:not(.hero-approved,.aire-flight) {position:relative; isolation:isolate; overflow:hidden}
+  .hero:not(.hero-approved,.aire-flight)::before {
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+    background:linear-gradient(90deg,#021c19aa,transparent), url("/assets/pincio-mundo-720.avif") center 58%/cover;
+    opacity:.35;
+    animation: pincio-ambient-photo var(--pincio-drift);
+  }
+  @media (min-width:901px) {
+    .hero.catalog-hero {background:#021c19}
+    .hero.catalog-hero::before {left:36%;opacity:.65}
+  }
+
+  /* Move a single line group. Keep paragraphs, CTAs, form fields and menus still. */
+  main h1, .legal h1 {
+    animation: pincio-heading 5s ease-in-out -.55s infinite alternate;
+  }
+  @keyframes pincio-heading {
+    from {transform:translate3d(0,var(--pincio-lift),0)}
+    to   {transform:translate3d(0,calc(-1 * var(--pincio-lift)),0)}
+  }
+  .legal h1, .form-step h1 {position:relative}
+  .legal h1::after, .form-step h1::after {
+    content:""; position:absolute; bottom:-6px; left:0; width:82px; height:2px; background:#b18a44;
+    transform-origin:left; animation:pincio-rule 5s ease-in-out -.55s infinite alternate;
+  }
+  @keyframes pincio-rule {from {transform:scaleX(.25)} to {transform:scaleX(1)}}
+
+  [data-motion-away], [data-motion-away]::before,
+  html[data-motion-paused] :is(main h1, .legal h1, .cinema-scene, .passport-photo, .pincio-rome-scene img,
+    .panorama img, .ac-landscape img, .dossier .paper, .pa-photo img, .pa-photo svg,
+    .pc-photo, .motion-frame img, .approved-photo picture img, .front .story:first-child img),
+  html[data-motion-paused] .hero::before, html[data-motion-paused] h1::after {animation-play-state:paused !important}
+  /* Finish short entrances immediately, so pause never freezes invisible content. */
+  html[data-motion-paused] :is(.ac-reveal, .dossier, .intro .label, .intro .ac-cta, .kinetic-word, .kinetic-letter) {
+    animation-duration:0s !important; animation-delay:0s !important;
+  }
+
+  .motion-control {
+    display:grid;place-items:center;flex:none;width:44px;height:44px;
+    border:1px solid #e5c49566;border-radius:50%;cursor:pointer;
+    color:#f2d7a2;background:transparent;
+  }
+  .motion-control::before {content:"";width:10px;height:13px;border-inline:3px solid;box-sizing:border-box}
+  [data-motion-paused] .motion-control::before {
+    width:0;height:0;border:7px solid transparent;border-right:0;
+    border-left:11px solid currentColor; margin-left:3px;
+  }
+  .motion-control:focus-visible {outline:3px solid #f2d7a2;outline-offset:2px}
+  @media (max-width:900px) {
+    .motion-control {margin-left:auto}
+    .motion-control + .menu-toggle {margin-left:8px}
+    .app-header .motion-control {margin-inline:6px}
+  }
+  @media (max-width:340px) {
+    .site-header .brand img {max-width:155px}
+  }
+}
+@media print {.motion-control {display:none}}

@@ -7,7 +7,6 @@
   const control = hero.querySelector(".cinema-control");
   if (!canvas || !control) return;
   const contact = document.querySelector(".floating-contact");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const ctx = canvas.getContext("2d");
   let visible = true;
   let paused = false;
@@ -146,8 +145,8 @@
 
   function refresh() {
     cancelAnimationFrame(frame);
-    control.hidden = reduced.matches;
-    const running = visible && !document.hidden && !paused && !reduced.matches;
+    control.hidden = false;
+    const running = visible && !document.hidden && !paused;
     hero.classList.toggle("flight-running", running);
     if (running) {
       previous = performance.now();
@@ -166,11 +165,11 @@
 
   control.addEventListener("click", () => {
     paused = !paused;
+    document.documentElement.toggleAttribute("data-motion-paused", paused);
     control.classList.toggle("paused", paused);
     control.setAttribute("aria-label", paused ? "Retomar animação" : "Pausar animação");
     refresh();
   });
-  reduced.addEventListener("change", refresh);
   document.addEventListener("visibilitychange", refresh);
   canvas.hidden = false;
   resize();

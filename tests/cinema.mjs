@@ -5,6 +5,8 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { browserExecutablePath } from "../scripts/browser-path.mjs";
 
+await import("../scripts/build-public.mjs");
+process.env.SITE_ROOT = "dist-pincio-public";
 process.env.PORT = "0";
 const { server } = await import("../scripts/serve.mjs");
 if (!server.listening) await once(server, "listening");
@@ -40,10 +42,12 @@ try {
       await control.click();
       assert.equal(await control.getAttribute("aria-label"), "Pausar animação");
       await page.waitForFunction(last => document.querySelector("#flight").toDataURL() !== last, frozen);
-      await page.evaluate(() => Promise.all(document.querySelector(".hero-copy").getAnimations({subtree:true}).map(a => a.finished)));
+      await page.evaluate(() => Promise.all(document.querySelector(".hero-copy").getAnimations({subtree:true})
+        .filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished)));
       await page.screenshot({ path: output + "/inicio-" + width + ".png" });
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await control.waitFor({state:"hidden"});
+      await control.waitFor({state:"visible"});
+      await page.waitForFunction(last => document.querySelector("#flight").toDataURL() !== last, await capture());
       assert.ok(await flight.isVisible());
       await page.locator(".passport-photo").scrollIntoViewIfNeeded();
       await page.locator(".passport-photo").evaluate(img => img.decode());

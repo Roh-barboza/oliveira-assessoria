@@ -275,7 +275,7 @@ try {
   assert.equal(await page.locator(".service-art--register, .service-art--folder").count(), 2);
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await page.locator(".hero-title__brand").evaluate(el => getComputedStyle(el).animationName), "none");
-  assert.equal(await page.locator(".kinetic-letter").first().evaluate(el => getComputedStyle(el).animationName), "none");
+  assert.equal(await page.locator(".kinetic-letter").first().evaluate(el => getComputedStyle(el).animationName), "pincio-letter-rise");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const publicOptions = await page.locator('#consular-form select[name="servico"] option').allTextContents();
   const publicCards = await page.locator(".service-card, .brazil-card").allTextContents();

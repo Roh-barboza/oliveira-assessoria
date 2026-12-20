@@ -2,6 +2,8 @@
 
 **20/12/2026 · Revisão privada da integração · Sem deploy**
 
+Registro da integração em `419f9e1`. Para o comportamento atual de Reduzir Movimento, versões e novas medições, consulte a [revisão de movimento no celular](MOTION-MOBILE.md).
+
 A branch `codex/pincio-aire-premium` reúne o trabalho premium de `c379c5b` e o original da equipe em `4f974fe`. A branch `feat/pincio-aviso-email-lead`, a main e os ambientes publicados foram preservados.
 
 ## O que entrou

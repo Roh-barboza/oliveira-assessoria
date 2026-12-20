@@ -21,7 +21,8 @@ DM Sans variável 400–700 para corpo (16 px, entrelinha 1,65), controles e eti
 - Shell de 1240 px com margens mínimas de 20 px no celular e 32 px no desktop. Seções de 64–104 px de respiro. Cena original em duas colunas 0,9/1,1, passos em grade, FAQ 2/3. Empilhar no celular.
 - Raio base de 4 px, CTA de 6 px e moldura de 1,05 rem. Borda fina, sombra da cena de 0 1.5rem 3.5rem #00130f88. CTA com seta, 3,4 rem de altura mínima e luz 0 3px 25px #e7bf7126. Ação secundária em texto. Badge compacto com fundo tonal e rótulo legível.
 - FAQ nativo com divisórias e indicador +/−. Barra de ação móvel no rodapé com margem de segurança. Feedback de foco por contorno.
-- Interações de 250 ms, elevação de 2 px. Entrada de página de 570 ms em cubic-bezier(.2,.75,.25,1), quadro de 1080 ms em cubic-bezier(.2,.73,.22,1), revelação de 700 ms e deslocamento de 22 px. Apenas opacidade e transformação, sem animações sob reduced motion.
+- Interações de 250 ms, elevação de 2 px. Entrada de página de 570 ms em cubic-bezier(.2,.75,.25,1), quadro de 1080 ms em cubic-bezier(.2,.73,.22,1), revelação de 700 ms e deslocamento de 22 px. Animar somente opacidade e transformação.
+- Movimento ambiente desde a abertura, sem depender da rolagem. Fotos em ciclos alternados de 6,4 s, ficha em 5,2 s e título em 5 s, com aceleração e desaceleração suaves. Reduzir Movimento suaviza o deslocamento do título de ±5 para ±3,5 px e mantém a cena em movimento. Oferecer pausa e retomada por toque. Manter botões e campos imóveis.
 
 ## Aplicação à análise
 

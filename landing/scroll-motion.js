@@ -9,7 +9,6 @@
   const processSteps = Array.from(document.querySelectorAll(".process-steps li"));
   const cards = Array.from(document.querySelectorAll(".service-card, .brazil-card"));
   const illustratedCards = new Set(cards.filter((card) => card.querySelector(".service-art")));
-  const preference = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (value) => Math.min(1, Math.max(0, value));
   let frame;
 
@@ -72,22 +71,11 @@
   }
 
   function schedule() {
+    if (document.documentElement.hasAttribute("data-motion-paused")) return;
     if (frame === undefined) frame = requestAnimationFrame(update);
   }
 
-  function syncPreference() {
-    if (preference.matches) {
-      if (frame !== undefined) cancelAnimationFrame(frame);
-      frame = undefined;
-      removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
-      return;
-    }
-    addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule);
-    schedule();
-  }
-
-  preference.addEventListener("change", syncPreference);
-  syncPreference();
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  schedule();
 })();

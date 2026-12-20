@@ -207,20 +207,7 @@ dialog .ac-email-status:empty {display:none}
   .form-card,.sample {width:min(100%,500px);justify-self:center}
 }
 @media(prefers-reduced-motion:no-preference) {
-  /* Use time on mobile, including Safari without scroll timelines. */
-  .panorama img {animation:ac-pan-mobile 16s ease-in-out infinite alternate}
-  @keyframes ac-pan-mobile {
-    from {transform:scale(1.02) translate3d(0,0,0)}
-    to {transform:scale(1.12) translate3d(-2%,2%,0)}
-  }
-  @media (min-width:971px) and (hover:hover) {
-    @supports (animation-timeline:view()) {
-      .panorama img {animation:ac-pan linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
-      @keyframes ac-pan {to {transform:scale(1.11) translate3d(0,3%,0)}}
-    }
-  }
   .ac-cta,.ac-cta span,.outline,.pager button,.steps li {transition:transform .25s var(--ease)}
-  .dossier .paper {transition:transform .7s var(--ease)}
   .dossier {animation:arrive 1080ms cubic-bezier(.2,.73,.22,1) both}
   .intro .label,.intro .ac-cta,.ac-reveal.ac-in {animation:arrive 570ms var(--ease) both}
   .intro .ac-cta {animation-delay:.12s;animation-fill-mode:backwards}
@@ -228,7 +215,6 @@ dialog .ac-email-status:empty {display:none}
   @media(hover:hover) {
     .ac-cta:hover,.outline:hover,.pager button:hover,.steps li:hover {transform:translateY(-3px)}
     .ac-cta:hover span {transform:translateX(4px)}
-    .dossier:hover .paper {transform:rotateY(0) rotateZ(0) translateY(-6px)}
   }
 }
 @media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
