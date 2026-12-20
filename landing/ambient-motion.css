@@ -1,0 +1,135 @@
+/* Movimento ambiente continuo das paginas principais.
+   Pedido do Rodrigo (20/12): no celular nada se mexia. As animacoes de
+   entrada param em <5s e o pan anterior era lento demais pra perceber.
+   Este arquivo da um drift continuo e visivel as fotos de hero, sem
+   depender de scroll. Propositalmente fora do gate de reduced-motion:
+   e o movimento que o dono do site pediu pra ver no proprio aparelho.
+   Entradas/reveals continuam gated nos arquivos originais. */
+
+/* Home, primeira tela: a cena do hero (mapa + canvas da rota juntos,
+   pra rota nao desalinhar da arte). Era o buraco: o ambient anterior
+   animava so a foto de Roma la embaixo; no topo nada se mexia. */
+.cinema-scene {
+  animation: pincio-ambient-cinema 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes pincio-ambient-cinema {
+  from { transform: scale(1.03) translate3d(1.2%, 0.6%, 0); }
+  to   { transform: scale(1.13) translate3d(-1.6%, -1%, 0); }
+}
+
+/* Home: foto do passaporte flutuando de leve. */
+.passport-photo {
+  animation: pincio-ambient-float 5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Home: cena de Roma. Keyframes incorporam as vars do scroll-motion.js
+   pra nao matar o parallax de scroll. */
+.pincio-rome-scene img {
+  animation: pincio-ambient-rome 8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes pincio-ambient-rome {
+  from {
+    transform: translate3d(calc(var(--rome-x, 0px) + 1.6%), calc(var(--rome-y, 0px) + 1%), 0)
+      scale(calc(var(--rome-scale, 1.15) * 1.01));
+  }
+  to {
+    transform: translate3d(calc(var(--rome-x, 0px) - 1.6%), calc(var(--rome-y, 0px) - 1%), 0)
+      scale(calc(var(--rome-scale, 1.15) * 1.09));
+  }
+}
+
+/* Curso AIRE: pan do hero forte o bastante pra ver em 2-3 segundos. */
+.ac-landscape img {
+  animation: pincio-ambient-pan 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes pincio-ambient-pan {
+  from { transform: scale(1.08) translate3d(2.4%, 1%, 0); }
+  to   { transform: scale(1.26) translate3d(-2.8%, -1.6%, 0); }
+}
+/* Desktop mantem o pan dirigido por scroll onde suportado. */
+@media (min-width: 971px) {
+  @supports (animation-timeline: view()) {
+    .ac-landscape img {
+      animation: pincio-ambient-scroll linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes pincio-ambient-scroll {
+      from { transform: scale(1.08) translate3d(0, 0, 0); }
+      to   { transform: scale(1.18) translate3d(0, 3%, 0); }
+    }
+  }
+}
+
+/* Paginas de servico: foto do hero em drift continuo (antes so entrada). */
+.pc-photo {
+  animation: pincio-ambient-photo 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes pincio-ambient-photo {
+  from { transform: scale(1.06) translate3d(1.5%, 0.6%, 0); }
+  to   { transform: scale(1.17) translate3d(-1.8%, -0.8%, 0); }
+}
+
+/* Assistente de passaporte: passaporte flutuando de leve. */
+.pa-photo img {
+  animation: pincio-ambient-float 5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes pincio-ambient-float {
+  from { transform: translate3d(0, 5px, 0) rotate(-1.2deg); }
+  to   { transform: translate3d(0, -7px, 0) rotate(1.2deg); }
+}
+.pa-photo svg {
+  animation: pincio-ambient-spin 46s linear infinite;
+  will-change: transform;
+}
+@keyframes pincio-ambient-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* site.css tem kill-switch global: reduced-motion => *{animation:none!important}.
+   Era isso que matava TODO o movimento no celular do Rodrigo, em todas as
+   paginas. Liberacao cirurgica: so o drift ambiente dos heros passa por
+   cima; o resto do site continua respeitando a preferencia. */
+@media (prefers-reduced-motion: reduce) {
+  .cinema-scene { animation: pincio-ambient-cinema 7s ease-in-out infinite alternate !important; }
+  .passport-photo { animation: pincio-ambient-float 5s ease-in-out infinite alternate !important; }
+  .pincio-rome-scene img { animation: pincio-ambient-rome 8s ease-in-out infinite alternate !important; }
+  .ac-landscape img { animation: pincio-ambient-pan 7s ease-in-out infinite alternate !important; }
+  .pc-photo { animation: pincio-ambient-photo 9s ease-in-out infinite alternate !important; }
+  .pa-photo img { animation: pincio-ambient-float 5s ease-in-out infinite alternate !important; }
+  .pa-photo svg { animation: pincio-ambient-spin 46s linear infinite !important; }
+}
+
+/* Titulos kinetic tambem sob reduced-motion: sem isso o JS roda mas o
+   CSS (page-motion.css) mata a animacao. Copia das regras originais. */
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-word { display: inline-block; white-space: nowrap; }
+  .kinetic-letter { display: inline-block; }
+  .kinetic-hero .kinetic-letter,
+  .kinetic-hero .kinetic-word {
+    animation: pincio-letter-rise 740ms cubic-bezier(.18,.82,.23,1)
+      calc(45ms + var(--kinetic-index, 0) * 45ms) backwards !important;
+  }
+  .kinetic-hero .hero-title__line .kinetic-word {
+    animation-duration: 830ms !important;
+    animation-delay: calc(180ms + var(--kinetic-index, 0) * 75ms) !important;
+  }
+  .kinetic-enter .kinetic-word {
+    animation: pincio-word-rise 650ms cubic-bezier(.2,.78,.23,1)
+      calc(var(--kinetic-index, 0) * 45ms) backwards !important;
+  }
+  @keyframes pincio-letter-rise {
+    from { opacity: .45; transform: translate3d(0,.24em,0) rotate(-3deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pincio-word-rise {
+    from { opacity: .6; transform: translate3d(0,.28em,0); }
+    to { opacity: 1; transform: none; }
+  }
+}

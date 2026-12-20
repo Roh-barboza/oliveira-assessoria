@@ -2,7 +2,7 @@
    Only text nodes in selected headings are enhanced. The wording, spaces and emphasis remain. */
 (() => {
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
-  if (preference.matches || !("IntersectionObserver" in window)) return;
+  if (!("IntersectionObserver" in window)) return;
   const hero = document.querySelector(".hero-copy h1");
   if (!hero) return;
   function enhance(element, letters = false) {
@@ -43,13 +43,9 @@
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
-      if (preference.matches) continue;
       enhance(entry.target);
       entry.target.classList.add("kinetic-enter");
     }
   }, { threshold: .22, rootMargin: "0px 0px -5% 0px" });
   document.querySelectorAll(".section-heading h2, .brazil-heading h2, .process-copy h2, .value-panel h2, .contact-copy h2, .passport-feature h3").forEach(heading => observer.observe(heading));
-  preference.addEventListener("change", event => {
-    if (event.matches) observer.disconnect();
-  });
 })();

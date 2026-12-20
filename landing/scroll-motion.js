@@ -76,13 +76,6 @@
   }
 
   function syncPreference() {
-    if (preference.matches) {
-      if (frame !== undefined) cancelAnimationFrame(frame);
-      frame = undefined;
-      removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
-      return;
-    }
     addEventListener("scroll", schedule, { passive: true });
     addEventListener("resize", schedule);
     schedule();

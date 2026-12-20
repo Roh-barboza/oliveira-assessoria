@@ -114,6 +114,7 @@ const publicFiles = [
   "kinetic-type.js",
   "page-motion.css",
   "photo-motion.css",
+  "ambient-motion.css",
   "premium-consular.css",
   "premium-consular.js",
   "whatsapp-cta.js",

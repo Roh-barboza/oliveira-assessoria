@@ -146,8 +146,8 @@
 
   function refresh() {
     cancelAnimationFrame(frame);
-    control.hidden = reduced.matches;
-    const running = visible && !document.hidden && !paused && !reduced.matches;
+    control.hidden = false;
+    const running = visible && !document.hidden && !paused;
     hero.classList.toggle("flight-running", running);
     if (running) {
       previous = performance.now();
