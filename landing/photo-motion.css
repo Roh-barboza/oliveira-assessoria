@@ -79,13 +79,19 @@
 }
 
 .passport-scene {
-  display: grid;
-  place-items: center;
+  position: relative;
+  overflow: hidden;
   min-height: clamp(300px, 35vw, 460px);
-  perspective: 900px;
-  background:
-    repeating-radial-gradient(ellipse at 50% 52%, transparent 0 38px, #d1b87926 39px, transparent 40px),
-    radial-gradient(ellipse at 64% 30%, #356354, #082d28 59%, #011e1b);
+  background: #e8e2d4;
+}
+.passport-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
 }
 .passport-book {
   position: relative;

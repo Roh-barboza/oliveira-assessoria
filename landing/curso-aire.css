@@ -221,7 +221,10 @@
   .aire-course :is(input,button):focus {scroll-margin-block:8rem}
   .aire-course:has(.ac-paper:focus-within,.ac-example:focus-within) .ac-sticky {display:none}
 }
-@media (prefers-reduced-motion:no-preference) and (min-width:971px) {
+@media (prefers-reduced-motion:no-preference) {
+  /* Mobile tambem se mexe: pan lento do hero (Safari sem animation-timeline). */
+  .ac-landscape img {animation:ac-pan-mobile 16s ease-in-out infinite alternate;will-change:transform}
+  @keyframes ac-pan-mobile {from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-2%,2%,0)}}
   @supports (animation-timeline:view()) {
     .ac-landscape img {animation:ac-pan linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
     @keyframes ac-pan {to{transform:scale(1.11) translate3d(0,3%,0)}}
