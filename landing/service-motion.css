@@ -1,104 +1,148 @@
-.service-art {
-  position: absolute;
-  top: 15px;
-  right: 49px;
-  width: 64px;
-  height: 58px;
+/* Home · Italian services */
+.services-grid {
   display: grid;
-  place-items: center;
-  pointer-events: none;
-  isolation: isolate;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 1.6vw, 22px);
+  margin-top: clamp(16px, 1.6vw, 22px);
 }
-
-.service-art__paper {
-  --art-tilt: -10deg;
+.service-card {
   position: relative;
-  width: 31px;
-  height: auto;
-  display: block;
-  border-radius: 2px;
-  box-shadow: 2px 4px 9px #17332b36;
-  transform: rotate(var(--art-tilt));
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 16px;
+  padding: 22px;
+  background: var(--night);
+  color: var(--paper);
+  text-decoration: none;
+  box-shadow: 0 8px 18px #03211d16;
+  container-type: inline-size;
+  min-height: 212px;
 }
-
-.service-art__paper {
-  width: 33px;
-  height: 41px;
-  background: repeating-linear-gradient(#778d81 0 1px, transparent 1px 5px) center 29px / 18px 8px no-repeat, #f9f5e9;
-  border: 1px solid #b9b4a1;
-}
-
-.service-art__paper svg {
-  display: block;
-  width: 19px;
-  height: 19px;
-  margin: 4px auto;
-  color: #245042;
-}
-
-.service-art--register::before,
-.service-art--folder::before,
-.service-art--folder::after {
+.service-art, .service-art::after, .service-art img {
   position: absolute;
+  inset: 0;
+}
+.service-art {
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.service-art img {
+  left: auto;
+  width: 80%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 50%;
+}
+.service-art::after {
   content: "";
+  background:
+    linear-gradient(90deg, #021c19 20%, #021c19ed 34%, #021c19c7 51%, #021c1900 81%),
+    linear-gradient(0deg, #021c19cd, transparent 51%, transparent 82%, #021c194d);
+  border: 1px solid #f2d39140;
+  border-radius: inherit;
+}
+.service-art--seal img {object-position: 44% 50%}
+.service-art--folder img {object-position: 53% 50%}
+.service-topic {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 10px/1.4 var(--sans);
+  color: #f3d190;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+}
+.service-topic::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+}
+.service-card h3 {
+  margin: 16px 0 9px;
+  max-width: 68%;
+  color: inherit;
+  font-size: 32px;
+  font-size: clamp(31px, 10.7cqi, 43px);
+  line-height: 1.04;
+  letter-spacing: -.035em;
+}
+.service-card p {
+  max-width: 62%;
+  margin: 0 0 17px;
+  font-size: 15px;
+  font-size: clamp(14px, 4.8cqi, 17px);
+  line-height: 1.46;
+  text-wrap: balance;
+  color: #f0f4ed;
+}
+.service-card b {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f7d999;
+  margin-top: auto;
+  font-weight: 650;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.service-card b svg {
+  flex: none;
+  padding: 8px;
+  color: #082c23;
+  background: linear-gradient(115deg,#f9dfa6,#dcb370);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 2px 14px #e4b15426;
+}
+@media (min-width: 720px) {
+  .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-card { padding: clamp(22px, 2.6vw, 36px); }
+}
+@media (max-width: 365px) {
+  .service-card { padding: 18px; min-height: 200px; }
+  .service-topic { font-size: 9px; gap: 7px; }
+  .service-topic::before { width: 18px; }
+  .service-card p { max-width: 66%; }
+  .service-card b { font-size: 13px; }
 }
 
-.service-art--register::before {
-  width: 33px;
-  height: 41px;
-  border-radius: 2px;
-  background: #b4c9bd;
-  transform: translate(7px, 3px) rotate(13deg);
+/* Animate only the image, leaving the link and its copy in place. */
+.service-art img {
+  animation: pincio-card-pan 6.4s ease-in-out -1s infinite alternate;
 }
-
-.service-art--folder::before,
-.service-art--folder::after {
-  width: 54px;
-  height: 36px;
-  margin-top: 14px;
-  border-radius: 3px;
-  background: #a98748;
-  transform: rotate(-8deg);
+.service-art--screen img, .service-art--folder img {
+  animation-direction: alternate-reverse;
 }
-
-.service-art--folder::after {
-  width: 55px;
-  height: 24px;
-  margin-top: 24px;
-  background: linear-gradient(150deg, #e2cb92, #c4a160);
+@keyframes pincio-card-pan {
+  from { transform: scale(1.04) translate3d(1.5%, 0, 0); }
+  to { transform: scale(var(--card-zoom, 1.16)) translate3d(-2.8%, -1%, 0); }
 }
-
-.service-art--folder .service-art__paper {
-  --art-tilt: 9deg;
-  margin-top: -9px;
+@media (prefers-reduced-motion: reduce) {
+  .service-art { --card-zoom: 1.11; }
 }
-
-@media (max-width: 600px) {
-  .service-art {
-    inset: 17px auto auto 12px;
-    width: 48px;
-    height: 48px;
-    scale: 0.68;
-    transform-origin: top left;
-  }
-
-  .service-card:has(.service-art) > .icon {
-    visibility: hidden;
-  }
+html[data-motion-paused] .service-art img { animation-play-state: paused; }
+.service-card:active b svg { transform: translateX(4px); }
+@media (hover: hover) {
+  .service-card, .service-card b svg { transition: transform .25s ease-out; }
+  .service-card:hover { transform: translateY(-3px); }
+  .service-card:hover b svg { transform: translateX(5px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .service-card,
   .brazil-card {
     --service-accent: #b59553;
   }
 
-  .service-card > .icon,
   .brazil-card > .icon {
     translate: 0 var(--service-offset, 0px);
   }
 
-  .service-card::after,
   .brazil-card::after {
     position: absolute;
     inset: auto 12px 0;
@@ -110,28 +154,16 @@
     pointer-events: none;
   }
 
-  .service-card:focus-visible::after,
   .brazil-card:focus-visible::after {
     transform: scaleX(1);
-  }
-
-  .service-art__paper {
-    transform: translateY(var(--art-hover-lift, var(--art-lift, 0px)))
-      rotate(calc(var(--art-tilt) + var(--art-hover-angle, var(--art-angle, 0deg))))
-      scale(var(--art-hover-scale, var(--art-scale, 1)));
   }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .service-card:hover,
   .brazil-card:hover {
     --service-accent: #8d6b27;
-    --art-hover-lift: -7px;
-    --art-hover-angle: 7deg;
-    --art-hover-scale: 1.09;
   }
 
-  .service-card:hover::after,
   .brazil-card:hover::after {
     transform: scaleX(1);
   }

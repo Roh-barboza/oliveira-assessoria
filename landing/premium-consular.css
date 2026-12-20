@@ -38,83 +38,6 @@
   color: var(--muted);
   font-size: 14px;
 }
-.services-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-.service-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 280px;
-  padding: 20px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  text-decoration: none;
-  transition: border-color 0.15s;
-}
-.service-card:hover {
-  border-color: #8d7b55;
-}
-.service-number {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  color: #657166;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-}
-.service-card > .icon {
-  width: 30px;
-  height: 30px;
-  margin-bottom: 28px;
-  color: var(--forest);
-}
-.service-card h3 {
-  margin: 0 0 12px;
-  font-size: 23px;
-  color: var(--forest);
-}
-.service-card p {
-  margin: 0 0 24px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
-}
-.service-card b {
-  margin-top: auto;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--wine);
-}
-.service-card b span {
-  margin-left: 6px;
-}
-.service-card--primary {
-  border-color: #ae965f;
-  background: var(--cream);
-}
-.service-card--dark {
-  background: var(--forest);
-  border-color: var(--forest);
-}
-.service-card--dark h3 {
-  color: white;
-}
-.service-card--dark p {
-  color: #dce5df;
-}
-.service-card--dark > .icon,
-.service-card--dark b {
-  color: #e1c98e;
-}
-.service-card--dark .service-number {
-  color: #c3d1c7;
-}
 .brazil-section {
   padding-block: var(--space-section);
   background: var(--cream);
@@ -370,9 +293,6 @@
   box-shadow: 0 4px 16px #061f1b20;
 }
 @media (max-width: 1100px) {
-  .services-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .process-grid,
   .values-section,
   .contact-grid {
@@ -401,47 +321,6 @@
   }
 }
 @media (max-width: 560px) {
-  .services-grid {
-    grid-template-columns: 1fr;
-  }
-  .service-card {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    align-content: start;
-    column-gap: 14px;
-    row-gap: 6px;
-    min-height: 0;
-    padding: 18px;
-  }
-  .service-card .service-number {
-    display: none;
-  }
-  .service-card h3 {
-    grid-column: 2;
-    margin: 0;
-    font-size: 21px;
-  }
-  .service-card p,
-  .service-card b {
-    grid-column: 2;
-  }
-  .service-card b {
-    margin-top: 2px;
-    line-height: 1.6;
-  }
-  .service-card > .icon {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    width: 24px;
-    height: 24px;
-    margin: 0;
-  }
-  .service-card p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.6;
-  }
-  .services-grid,
   .brazil-grid {
     gap: 12px;
   }

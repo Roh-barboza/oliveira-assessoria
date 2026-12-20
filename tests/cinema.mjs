@@ -52,6 +52,29 @@ try {
       await page.locator(".passport-photo").scrollIntoViewIfNeeded();
       await page.locator(".passport-photo").evaluate(img => img.decode());
       await page.screenshot({ path: output + "/passaporte-" + width + ".png" });
+
+      const cards = page.locator("#servicos-italianos .service-card");
+      const services = ["aire", "fast-it", "estado-civil", "montagem-pasta-processual"];
+      assert.equal(await cards.count(), services.length);
+      for (const [index, service] of services.entries()) {
+        const card = cards.nth(index);
+        assert.equal(await card.getAttribute("href"), "servicos/" + service + ".html");
+        await card.evaluate(el => el.scrollIntoView({block:"center", behavior:"instant"}));
+        await page.locator(".floating-contact").waitFor({state:"hidden"});
+        const photo = card.locator("img");
+        assert.equal(await photo.getAttribute("loading"), "lazy");
+        await photo.evaluate(img => img.decode());
+        const start = await photo.evaluate(img => getComputedStyle(img).transform);
+        await page.waitForFunction(({index, start}) => {
+          const img = document.querySelectorAll("#servicos-italianos img")[index];
+          return getComputedStyle(img).transform !== start;
+        }, {index, start}, {timeout:3000});
+        assert(await card.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return el.scrollHeight <= el.clientHeight && el.contains(document.elementFromPoint(
+            box.left + box.width / 2, box.top + box.height / 2));
+        }));
+      }
       await page.emulateMedia({ reducedMotion: "no-preference" });
     }
     for (const path of ["/", "/servicos.html"]) {

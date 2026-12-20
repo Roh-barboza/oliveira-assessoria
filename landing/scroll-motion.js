@@ -7,8 +7,7 @@
     ".section-heading, .brazil-heading, .process-copy, .value-panel, .contact-copy",
   ));
   const processSteps = Array.from(document.querySelectorAll(".process-steps li"));
-  const cards = Array.from(document.querySelectorAll(".service-card, .brazil-card"));
-  const illustratedCards = new Set(cards.filter((card) => card.querySelector(".service-art")));
+  const cards = Array.from(document.querySelectorAll(".brazil-card"));
   const clamp = (value) => Math.min(1, Math.max(0, value));
   let frame;
 
@@ -62,11 +61,6 @@
       const highlight = clamp(1 - Math.abs(top - height * 0.49) / (height * 0.38));
       card.style.setProperty("--service-offset", `${(1 - entry) * 10}px`);
       card.style.setProperty("--service-line", highlight.toFixed(3));
-      if (illustratedCards.has(card)) {
-        card.style.setProperty("--art-lift", `${-highlight * 9}px`);
-        card.style.setProperty("--art-angle", `${highlight * 12}deg`);
-        card.style.setProperty("--art-scale", String(1 + highlight * 0.09));
-      }
     });
   }
 

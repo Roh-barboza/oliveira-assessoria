@@ -26,8 +26,15 @@
       visible = blocked.has(hero);
       if (ctx) refresh();
     });
+    // Keep the service scenes in motion only while the visitor can see them.
+    const photos = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        target.toggleAttribute("data-motion-away", !isIntersecting);
+      }
+    });
+    document.querySelectorAll(".service-art img").forEach(img => photos.observe(img));
     if (contact) contact.hidden = true;
-    for (const section of [hero, document.querySelector("#contato"), document.querySelector(".site-footer")]) {
+    for (const section of [hero, document.querySelector("#servicos-italianos"), document.querySelector("#contato"), document.querySelector(".site-footer")]) {
       if (section) watch.observe(section);
     }
   }
