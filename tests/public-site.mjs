@@ -260,8 +260,8 @@ try {
   await page.goto(base);
   // The approved visual motion must remain in every release, without touching intake.
   await page.locator(".passport-feature").scrollIntoViewIfNeeded();
-  assert.equal(await page.locator(".passport-feature .passport-cover").count(), 1);
-  await page.waitForFunction(() => document.querySelector(".passport-cover")?.naturalWidth > 0);
+  assert.equal(await page.locator(".passport-feature .passport-photo").count(), 1);
+  await page.waitForFunction(() => document.querySelector(".passport-photo")?.naturalWidth > 0);
   assert.equal(await page.locator(".passport-feature__link").getAttribute("href"), "servicos/passaporte-italiano.html");
   assert.equal(await page.locator(".hero-title__brand").innerText(), "PINCIO.");
   assert.equal(await page.locator(".hero-title__brand .kinetic-letter").count(), 7);

@@ -23,6 +23,7 @@
   }
   window.dataLayer.push({event:'pincio_aire_view'});
   document.querySelectorAll('a[href="#analise"]').forEach(link=>link.addEventListener('click',()=>{
+    stage('aviso_clique');
     event('analise_clique');
     event('interesse_assessoria');
   }));
@@ -325,6 +326,7 @@
 
   // Retenção de saída: oferece o curso a quem vai sair sem contratar.
   const exitBox=$('#ac-exit');
+  exitBox.querySelector('.ac-exit-alt a').addEventListener('click',()=>event('interesse_assessoria'));
   const armedAt=Date.now()+8000;
   function showExit() {
     if(shown || checkoutClicked || confirmed || busy || seen.has('form_inicio') ||

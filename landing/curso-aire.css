@@ -51,7 +51,7 @@ html {scroll-padding-top:84px;scroll-padding-bottom:90px}
 .outline {border:1px solid var(--forest);padding-inline:1.2rem}
 .aire-course button:disabled {opacity:.7;cursor:wait}
 .ac-hero {position:relative;isolation:isolate;overflow:clip;background:var(--night)}
-.panorama {position:absolute;z-index:-1;inset:24% 0 9%;opacity:.52}
+.panorama {position:absolute;overflow:hidden;z-index:-1;inset:24% 0 9%;opacity:.52}
 .panorama img {width:100%;height:100%;object-fit:cover}
 .panorama::after {content:"";position:absolute;inset:-1px;background:linear-gradient(var(--night),#021c1970 33%,#021c1955 62%,var(--night))}
 .stage {padding-block:2rem 2.5rem;gap:1.7rem}
@@ -153,12 +153,23 @@ dialog::backdrop {background:#021c19cc}
 .aire-course dialog h2 {font-size:2rem}
 .ac-exit-x {position:absolute;right:10px;top:10px}
 dialog .outline {margin-block:1rem}
+.ac-exit-alt {text-align:center;font-size:.88rem}
+.ac-exit-alt a {display:inline-flex;align-items:center;min-height:44px}
+.aire-course dialog .ac-exit-alt {margin-top:0}
+.aire-course dialog .ac-email-text {margin-top:.25rem}
+dialog .ac-email-consent {line-height:1.4}
+dialog .ac-email-row {display:flex;gap:.5rem;align-items:stretch}
+.aire-course dialog .ac-email-row input {flex:1;margin:0}
+dialog .ac-email-btn {margin:0;width:auto;min-height:48px;font-size:.84rem}
+dialog .ac-email-status:empty {display:none}
+@media(max-width:350px) {
+  dialog .ac-email-row {display:grid}
+}
 .ac-email {border-top:1px solid var(--line);padding-top:1rem}
 .ac-email-title {font-weight:700}
 .ac-email-text,.ac-email-status {font-size:.9rem}
 .ac-email-consent {display:flex;align-items:flex-start;gap:.6rem;font-size:.8rem;margin-top:1rem;cursor:pointer}
 .ac-email-consent input {width:21px;height:21px;flex:none;accent-color:var(--forest)}
-.ac-email-btn {margin-top:.7rem}
 .ac-exit-no {display:block;margin:auto;border:0;font-size:.95rem;text-decoration:underline}
 @media(min-width:560px) {
   .aire-course .ac-cta {width:auto;padding-inline:1.45rem}
@@ -196,6 +207,18 @@ dialog .outline {margin-block:1rem}
   .form-card,.sample {width:min(100%,500px);justify-self:center}
 }
 @media(prefers-reduced-motion:no-preference) {
+  /* Use time on mobile, including Safari without scroll timelines. */
+  .panorama img {animation:ac-pan-mobile 16s ease-in-out infinite alternate}
+  @keyframes ac-pan-mobile {
+    from {transform:scale(1.02) translate3d(0,0,0)}
+    to {transform:scale(1.12) translate3d(-2%,2%,0)}
+  }
+  @media (min-width:971px) and (hover:hover) {
+    @supports (animation-timeline:view()) {
+      .panorama img {animation:ac-pan linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+      @keyframes ac-pan {to {transform:scale(1.11) translate3d(0,3%,0)}}
+    }
+  }
   .ac-cta,.ac-cta span,.outline,.pager button,.steps li {transition:transform .25s var(--ease)}
   .dossier .paper {transition:transform .7s var(--ease)}
   .dossier {animation:arrive 1080ms cubic-bezier(.2,.73,.22,1) both}
@@ -233,9 +256,10 @@ dialog .outline {margin-block:1rem}
 .play {position:relative;display:block;padding:0;border:0;border-radius:14px;background:var(--night);overflow:hidden}
 .play img {display:block;width:100%;height:100%}
 .play span {position:absolute;right:12px;bottom:12px;line-height:44px;padding:0 16px;background:var(--night);color:var(--champagne);font-weight:700;font-size:.92rem;border-radius:6px}
-@media(max-height:800px) {
+@media(max-height:900px) {
   .aire-course dialog h2 {font-size:1.65rem}
-  .aire-course dialog :is(p:not(.label),.ac-email-label) {margin-block:.45rem;font-size:.9rem}
+  .aire-course dialog :is(p:not(.label),.ac-email-label) {margin-block:.4rem;font-size:.9rem;line-height:1.43}
+  .aire-course dialog .ac-exit-alt {margin:0}
   dialog .outline {margin-block:.5rem}
   .ac-email {padding-top:.25rem}
   .ac-email-consent {margin-top:.55rem}

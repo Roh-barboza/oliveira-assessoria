@@ -478,11 +478,18 @@ function initializeCrmEmails() {
  try {
   const sheet=SpreadsheetApp.openById(id);
   load_(sheet);
-  if(sheet.getSheetByName("EMAILS"))return {created:false};
-  const tab=sheet.insertSheet("EMAILS");
   const columns=EMAIL_TABLES.EMAILS.split(" ");
-  tab.getRange(1,1,1,columns.length).setValues([columns]);
-  tab.setFrozenRows(1);
-  return {created:true};
+  const existing=sheet.getSheetByName("EMAILS");
+  const tab=existing||sheet.insertSheet("EMAILS");
+  const header=tab.getRange(1,1,1,columns.length);
+  if(!existing){
+   header.setValues([columns]);
+   tab.setFrozenRows(1);
+   SpreadsheetApp.flush();
+  }
+  const row=header.getValues()[0];
+  if(tab.getLastColumn()!==columns.length||columns.some((col,i)=>row[i]!==col))
+   fail_(409,"Confira o cabeçalho da aba EMAILS. Nenhum dado existente foi alterado.");
+  return {created:!existing,headerValid:true};
  } finally {lock.releaseLock();}
 }

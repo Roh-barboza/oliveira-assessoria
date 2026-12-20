@@ -45,8 +45,8 @@ try {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await control.waitFor({state:"hidden"});
       assert.ok(await flight.isVisible());
-      await page.locator(".passport-cover").scrollIntoViewIfNeeded();
-      await page.locator(".passport-cover").evaluate(img => img.decode());
+      await page.locator(".passport-photo").scrollIntoViewIfNeeded();
+      await page.locator(".passport-photo").evaluate(img => img.decode());
       await page.screenshot({ path: output + "/passaporte-" + width + ".png" });
       await page.emulateMedia({ reducedMotion: "no-preference" });
     }

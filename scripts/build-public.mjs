@@ -1,6 +1,7 @@
 // Public assets only. Do not publish landing/ directly (it also contains the private application).
 import {copyFile, mkdir, rm, readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {Script} from 'node:vm';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../',import.meta.url));
@@ -25,6 +26,7 @@ const publicFiles = [
   "blog/mudanca.html",
   "blog/estado-civil-aire-casamento-divorcio.html",
   "blog/passaporte.html",
+  "assets/blog/aire-passaporte.webp",
   "assets/blog/corte.webp",
   "assets/blog/flussi.webp",
   "assets/blog/veneza.webp",
@@ -80,6 +82,7 @@ const publicFiles = [
   "assets/pincio-passaporte-256.webp",
   "assets/pincio-passaporte-390.webp",
   "assets/pincio-passaporte-italiano.webp",
+  "assets/pincio-passaporte-aeroporto-960.webp",
   "assets/pincio-roma-1600.avif",
   "assets/pincio-roma-1600.webp",
   "assets/pincio-roma-640.avif",
@@ -144,11 +147,30 @@ function consentAware(html) {
     w[l].push({'gtm.start':`)
     .replace(/<!-- Google Tag Manager \(noscript\) -->[^]*?<!-- End Google Tag Manager \(noscript\) -->/g,'');
 }
+// Keep the team's source intact, but change the bytes once for Cloudflare's
+// content-addressed upload. Query strings alone cannot invalidate a bad blob.
+const siteSource=await readFile(join(root,'landing/site.js'),'utf8');
+new Script(siteSource,{filename:'site.js'}); // Parse only. Never execute client code in the build.
+if (!siteSource.includes('pincioMetaConversion') || !siteSource.includes('menu-toggle'))
+  throw Error('site.js não contém as integrações da PINCIO.');
+const siteBundle=siteSource+'\n/* PINCIO · AIRE premium · recuperação do asset 4f974fe */\n';
+// Production returned 204 bytes of JSON with HTTP 200 video/mp4. Check the
+// approved faststart file itself, then add an empty ISO BMFF free box after
+// mdat to force a fresh upload without moving samples or changing codecs.
+const previewFile='assets/curso/modulo1-previa.mp4';
+const preview=await readFile(join(root,'landing',previewFile));
+const approvedPreview='fbab02b8bf05a8dc74a4ce70b8cf7a8b85635e7ef07bbc74c801a3ea17c3c94f';
+if (createHash('sha256').update(preview).digest('hex')!==approvedPreview)
+  throw Error('Prévia do módulo 1 divergente. Confira o vídeo e o faststart antes de atualizar o hash aprovado.');
+const bundles=new Map([
+  ['site.js',siteBundle],
+  [previewFile,Buffer.concat([preview,Buffer.from('0000000866726565','hex')])],
+]);
 const versions=new Map();
 const fingerprint=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,12);
 for (const file of publicFiles) {
   if (/\.(html|xml|txt|json)$/.test(file)) continue;
-  const bytes=await readFile(join(root,'landing',file));
+  const bytes=bundles.get(file)??await readFile(join(root,'landing',file));
   versions.set('/'+file,fingerprint(bytes));
 }
 function versionPage(html) {
@@ -166,11 +188,13 @@ for(const file of publicFiles){
   await mkdir(dirname(to),{recursive:true});
   const source=join(root,"landing",file);
   if(file.endsWith('.html')) {
-    const html=consentAware(await readFile(source,'utf8'));
+    const html=consentAware(await readFile(source,'utf8'))
+      .replace(/(src="\/site\.js)(?:\?v=[a-f0-9]+)?"/gi,(_,path)=>path+'?v='+versions.get('/site.js')+'"');
     if (html.includes('GTM-NRCF6MJ9') && (!html.includes('gtm.blocklist') || html.includes('ns.html?id=GTM')))
       throw Error('Verifique o consentimento em '+file);
     if (/R\$|priceCurrency|GTM-TFBPDNPQ/i.test(html))throw Error('Verifique oferta e tags em '+file);
     await writeFile(to,file==='curso-aire.html'?versionPage(html.replace('/site.css','/site-aire.css')):html);
-  } else await copyFile(source,to);
+  } else if(bundles.has(file)) await writeFile(to,bundles.get(file));
+  else await copyFile(source,to);
 }
 console.log((publicFiles.length+1)+" arquivos públicos preparados.");

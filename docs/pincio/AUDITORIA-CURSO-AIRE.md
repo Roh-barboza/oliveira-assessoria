@@ -1,88 +1,59 @@
 # PINCIO · Análise gratuita do AIRE
 
-**Revisão de 20/12/2026 · Prévia privada · Sem publicação**
+**20/12/2026 · Revisão privada da integração · Sem deploy**
 
-Branch `codex/pincio-aire-premium` · Integração com `feat/pincio-aviso-email-lead` em `378c08e`. A rota continua em [pincioassessoria.com.br/curso-aire](https://pincioassessoria.com.br/curso-aire). Esse endereço ainda serve a versão anterior.
+A branch `codex/pincio-aire-premium` reúne o trabalho premium de `c379c5b` e o original da equipe em `4f974fe`. A branch `feat/pincio-aviso-email-lead`, a main e os ambientes publicados foram preservados.
 
-## O que mudou
+## O que entrou
 
-1. **Abertura.** A análise gratuita ocupa o título e a ação principal. A foto de Roma e uma pasta com a ficha da personagem fictícia Giulia Rossi apresentam a demonstração. O link do curso é secundário.
-2. **Risco consular.** O cancelamento possível é do agendamento. O texto distingue os 180 dias para AIRE do prazo de transmissão dos documentos de estado civil. Um acordeão explica os casos de família, CIE e votação. A FAQ traz a exceção de São Paulo.
-3. **Ficha.** Cinco situações com orientação, setas e seletor. Os campos originais em italiano continuam disponíveis. Os exemplos não acessam o FAST IT. O caminho em São Paulo passa por “Visualizzare la propria scheda anagrafica”.
-4. **Assessoria.** Quatro passos explicam a análise, a orientação e a decisão de contratar. O escopo define o acompanhamento.
-5. **Autoridade.** A empresa se identifica como assessoria independente. A fotografia de atendimento é ilustrativa. Nenhuma credencial, estatística ou avaliação criada.
-6. **Serviços e formulário.** Inscrição, associação, endereço e estado civil levam a um único formulário. Nome, WhatsApp, país e dúvida. A equipe retorna pelo WhatsApp. O botão de conversa permanece oculto sem número.
-7. **Curso e guia.** A prévia legendada, os cinco módulos, o simulador e o guia de 48 páginas aparecem depois da oferta principal. Mantidos os três exercícios gratuitos. Os links da vitrine da Hotmart levavam a uma segunda página. Usei os checkouts informados pela própria vitrine para os mesmos produtos.
-8. **FAQ.** Oito perguntas em controles nativos, com as mesmas respostas nos dados estruturados.
-9. **Encerramento.** O CTA retorna a `#analise`. A barra móvel respeita a área segura e sai da tela no formulário, na ficha, no curso e no encerramento.
+- **Abertura e ficha.** O título original e a chamada para análise gratuita levam ao formulário. A ficha fictícia da PINCIO permite alternar entre cinco situações. Há um único conflito de merge, em `curso-aire.css`. O movimento original de 16 segundos foi aplicado à imagem do hero premium, com suporte a Safari e movimento reduzido.
+- **Riscos e serviços.** Cadastro divergente pode levar ao cancelamento do agendamento. A página distingue os prazos de até 180 dias e informa a exceção de São Paulo. A análise precede a assessoria. Curso e guia ficam como alternativas. Identidade e componentes em `design-system-pincio.md`.
+- **Popup.** “A assessoria pesou no bolso? Faça você mesmo.” Um diálogo por sessão, com autorização desmarcada, link de privacidade, curso e retorno à assessoria. Não reaparece após envio ou clique na Hotmart.
+- **Passaporte e blog.** A foto do aeroporto e a do artigo vieram do domínio da PINCIO. Mantidos os originais da home, do assistente e do serviço, sem divulgar gratuidade do lembrete. A matéria e a página delimitam a sanção anual da Lei 213/2023 à omissão da declaração de transferência de residência. [Fonte oficial da lei](https://ambtelaviv.esteri.it/it/news/dall_ambasciata/2024/01/iscrizione-aire-importanti-novita-introdotte-dalle-legge-di-bilancio-2024/).
+- **Hotmart.** Restabelecidos os links originais go.hotmart.com do curso P109053696E e do guia L109060662L. Os três cliques abriram os produtos corretos. A Hotmart leva primeiro à vitrine e exige mais um clique para pagar. Sem compra.
+- **Conversão.** O WhatsApp permanece oculto enquanto WHATSAPP_NUMBER estiver vazio. Sem preços, identificadores pessoais no dataLayer ou valor no evento InitiateCheckout. A etapa de captura de e-mail é separada do Lead.
 
-## Origem e preservação
+## Atenção antes do tráfego
 
-O sistema visual em `design-system-pincio.md` precedeu a implementação. A primeira prévia partiu de `fcc389f` e recuperou do domínio a mídia da aula, a legenda, a coleta, o WhatsApp e a matéria sobre estado civil. A integração com `378c08e` incorpora a versão da equipe, incluindo a nova matéria sobre atualização do AIRE, a home e o contrato original do CRM.
+**O vídeo ao vivo devolveu JSON.** O cabeçalho indicou HTTP 200 e video/mp4. A leitura real retornou 204 bytes de erro, inclusive com intervalo solicitado. O MP4 da branch tem 6.491.167 bytes e início rápido. O build valida o arquivo pelo SHA-256 e acrescenta um bloco MP4 vazio de 8 bytes para renovar o hash de upload. Áudio e vídeo mantiveram os mesmos hashes de fluxo no FFmpeg, sem recompressão. O pôster JPEG coincide com o domínio e há versão WebP.
 
-O Git antigo tinha valores na FAQ e no JSON-LD da página, na home, no catálogo, em páginas de serviço, no assistente e em scripts. Foram removidos. Os seis rótulos de moeda do formulário fiscal passaram a dizer “em reais”, sem mudar os campos. O build falha se detectar o símbolo monetário proibido, priceCurrency ou a tag vetada no HTML.
+**O site.js ao vivo coincide com o original de 4f974fe.** O build testa a sintaxe e as integrações e acrescenta um comentário estável ao arquivo distribuído para renovar o hash. O domínio e seus caches ainda não receberam este build.
 
-**Escopo.** Lighthouse e INP comparam a referência inicial com a primeira prévia. Depois da integração, repetimos build, testes do CRM, formulário, navegação, verificação de preços, larguras e acessibilidade. A branch da equipe, a main e o ambiente de produção continuam intactos.
+## Pendências e responsáveis
+
+**Rodrigo ou Muse** precisam identificar a planilha, o projeto Apps Script, a base e o e-mail de teste autorizados. O Drive conectado não localizou o CRM. Nenhuma planilha real foi alterada, nenhum script foi publicado e nenhum lead ou aviso real foi enviado.
+
+**Codex**, com acesso à base correta, deve validar a aba, a captura, o lead, o reenvio e a notificação em homologação. Após aprovação explícita de Rodrigo, fazer um único deploy de `pincio`, preservar INTAKE, segredos e DNS e repetir os cliques e a leitura dos arquivos públicos. Nenhum Worker ou KV temporário foi criado.
 
 ---
 
-# Medições e testes
+# Testes e medições
 
 ## Desempenho móvel
 
-| Mediana | Antes | Prévia |
-|:--|--:|--:|
-| Lighthouse Performance | 95 | 98 |
-| LCP | 2,72 s | 1,96 s |
-| TBT | 130 ms | 142 ms |
-| CLS de navegação | 0 | 0 |
-| Transferência inicial | 299.727 B | 160.759 B |
-| INP de laboratório | 88 ms | 80 ms |
+| Mediana de laboratório | Referência inicial | Primeira prévia | Integração |
+|:--|--:|--:|--:|
+| Lighthouse Performance | 95 | 98 | 97 |
+| LCP | 2,72 s | 1,96 s | 1,96 s |
+| TBT | 130 ms | 142 ms | 168 ms |
+| CLS | 0 | 0 | 0 |
+| Transferência inicial | 299.727 B | 160.759 B | 161.767 B |
+| INP em interações | 88 ms | 80 ms | 96 ms |
 
-O peso caiu **46,4%**. O TBT subiu 12 ms. Lighthouse 13.6.0, Chromium 156, perfil móvel padrão, CPU 4× e 4G simulado, 150 ms e 1.638,4 kbps. Três execuções por versão. A cópia de referência usa o HTML, CSS, JS e mídia públicos recuperados, fontes e imagens locais, com MIME funcional. As duas versões usam servidor local, gzip e bloqueio de terceiros. A medição exclui o custo de GTM, GA4, Meta e Cloudflare em produção.
+Lighthouse 13.6, Chromium, perfil móvel 4G simulado e CPU 4×. Três execuções locais com gzip e terceiros bloqueados. Na integração, as notas foram 79, 99 e 97. O TBT variou de 81 a 897 ms. A primeira rodada incluiu uma tarefa de 752 ms sem origem atribuída. O LCP ficou entre 1,95 e 1,97 s. A alteração posterior no hash do MP4 não muda sua carga sob demanda. Os números não incluem a borda e os rastreadores reais.
 
-O INP foi medido separadamente com web-vitals, 4G e CPU 4× via CDP, em um percurso por largura com menu, interações, formulário e FAQ. Os percursos diferem porque a interface mudou. Não há amostra de campo ou percentil 75 de usuários reais.
+| Tela emulada | Chromium e WebKit | INP no Chromium | CLS |
+|:--|:--|--:|--:|
+| 360 × 740 | Passou | 112 ms | 0 |
+| 390 × 844 | Passou | 64 ms | 0 |
+| 430 × 932 | Passou | 96 ms | 0 |
 
-| Emulação | INP antes → prévia | CLS na prévia | Chromium e WebKit |
-|:--|:--|:--|:--|
-| 360 × 740 | 88 → 120 ms | 0 | Passou |
-| 390 × 844 | 136 → 72 ms | 0 | Passou |
-| 430 × 932 | 88 → 80 ms | 0 | Passou |
+O INP foi medido separadamente com web-vitals em interações sob 4G e CPU 4×. São medidas de laboratório, sem percentis de campo. Testes em emuladores, com teclado representado pela redução da altura útil em 315 px. Ficha sem salto, barra fixa, envio válido e inválido, popup, FAQ, fotos, menu, blog, passaporte, movimento e modo reduzido verificados. Sem excesso horizontal em 23 larguras de 320 a 1920 px. Axe sem violações na rota em quatro larguras e no diálogo.
 
-Rolagem completa, menu, cinco casos sem variação de altura, campos da ficha, barra, formulário, envio inválido e válido, FAQ e popup. O teclado foi representado por foco e redução de 315 px na altura útil. O gesto móvel usou toque via CDP e eventos simulados no WebKit. Não foram usados aparelhos físicos. Nenhum excesso horizontal nas 23 larguras entre 320 e 1920 px. Axe sem violações na página em 360, 390, 430 e 1440 px e no diálogo aberto.
+## Integrações
 
-**Mídia.** O WebKit requisitou o MP4 mesmo com preload none. A URL agora só entra no player após o clique. Reprodução confirmada nos dois motores. MP4 original preservado em 6.491.167 B, 1280 × 720 e 159 s. O átomo moov precede mdat. Poster de 126.308 B em JPEG para 42.500 B em WebP, com fallback. A foto LCP usa AVIF de 640 px no celular, com WebP alternativo.
-
-## Headers e outras páginas
-
-`curl -I` no domínio retornou **200, nosniff e nenhum Content-Type** em /, /curso-aire, /site.css, /site.js, /curso-aire.css, /curso-aire.js e /assets/curso/modulo1-previa.mp4. Os JS e o CSS do curso foram consultados com as versões do HTML vivo. O Worker antigo repassava os cabeçalhos do binding ASSETS sem recompor o tipo. A causa da omissão anterior ao Worker não foi determinada.
-
-Na prévia, HTML, CSS e JS têm text/html, text/css e text/javascript com UTF-8. O vídeo tem video/mp4 e aceita intervalos. HTML revalida e recursos com hash usam cache imutável de um ano. Gzip confirmado no servidor de prévia. Falta verificar compressão e MIME na borda após autorização.
-
-Aos 390 px, a home passou de 258.122 para 258.121 B de corpo codificado e o blog de 856.396 para 856.400 B. A matéria recuperada ficou em 148.415 B. Após a integração, a home, o blog e as duas matérias abriram sem imagens quebradas, erros JS ou excesso horizontal.
-
----
-
-# Conversão e aceite
-
-## Integrações e evidências
-
-- **CRM.** Nome e telefone continuam em nome e whatsapp. Área fixa e prefixo [AIRE] preservados. País, serviço, página, origem e parâmetros de campanha permitidos seguem em mensagem. O Sheets mantém origem site. Apenas HTTP 201 com protocolo válido gera Lead. O duplicado recebe a confirmação sem novo aviso ou conversão.
-- **Popup.** Um diálogo por sessão, bloqueado após checkout ou envio. Consentimento inicialmente vazio. O caminho /api/emails usa o binding INTAKE e a ação assinada emailCapture. A aba opcional EMAILS tem oito colunas, com id, criado_em, email, origem, consentimento, consentimento_em, status e descadastrado_em. Testados erro sem aba, sucesso e duplicado na planilha simulada. O erro preserva os demais fluxos.
-- **Consentimento.** O GTM-NRCF6MJ9 público v3 inicia uma tag HTML do pixel 1887134662291337 sem condição. O build bloqueia essa tag antes da inicialização sem o cookie e remove o iframe sem JavaScript. Reproduzi o contêiner interceptando as saídas. O GA4 G-8DQWHNTSCZ foi solicitado nos dois casos. O script Meta foi solicitado só com consentimento.
-- **Eventos.** Visualização, clique na análise, início, Lead confirmado, interesse na assessoria e no curso, WhatsApp com número fictício isolado, checkout e captura foram exercitados. ViewContent, Lead e InitiateCheckout usam o mesmo identificador no navegador e no servidor. Nenhum valor no checkout ou campo pessoal no dataLayer. A CAPI preserva os dados de correspondência consentidos, incluindo hash do telefone. A entrega aos painéis não foi verificada.
-- **Destinos.** Cliques nas âncoras, barra, menus, rodapé, exercício e popup. Os checkouts P109053696E e L109060662L retornaram HTTP 200 com os títulos da PINCIO. Sem compra, dados de pagamento ou acesso à área paga. A descrição pública confirma módulos, guia desde o início e simulador. As páginas oficiais de SP e Recife responderam via curl. O Chromium recebeu 403 nos links de SP testados.
-- **Testes.** Build de 126 arquivos. Passaram 45 testes de PINCIO e captura, test:crm, curso-aire.mjs, sem-preco-publico.mjs e pincio-dominio.mjs. A primeira prévia passou também em test:cinema e pincio-public.mjs. O teste do curso agora usa navegador e Worker local, com destinos externos interceptados. O teste de marca foi atualizado para o domínio oficial e o de sitemap para 34 URLs. A suíte geral npm test parou em tests/public-site.mjs:204. A base fcc389f já espera “Solicitação enviada” onde a home retorna “Solicitação recebida”. Os testes posteriores dessa suíte não foram executados.
-
-## Checklist de aceite
-
-- [x] Identidade visual documentada e composição cinematográfica com movimento reduzido.
-- [x] Ficha interativa, clareza da oferta e autoridade sem invenção.
-- [x] Análise gratuita, formulário, CRM e notificações em ambiente simulado.
-- [x] Hotmart clicada, zero preços, SEO, canonical, Open Graph, schema e sitemap.
-- [x] Metas de laboratório e acessibilidade básica, com contraste, foco e textos alternativos.
-- [ ] Aprovação visual de Rodrigo, validação integrada externa e suíte geral completa.
-
-## Próximos responsáveis
-
-**Rodrigo** revisa a branch integrada e decide sobre a publicação. **Muse ou responsável pelo CRM** confere a aba EMAILS, a versão instalada do Apps Script, os segredos de aviso e a entrega na área de membros. O inicializador initializeCrmEmails só cria uma aba ausente e não foi executado. **Codex**, após autorização, valida em homologação, publica apenas o aprovado e repete os cliques, headers, consentimento e medições no domínio. Sem deploy, alteração de DNS ou envio real de cadastro nesta revisão.
+- **CRM simulado.** A ação assinada emailCapture usa a aba EMAILS. O inicializador cria a aba ausente e confere sem sobrescrever um cabeçalho existente. Ordem exata de A até H em `id criado_em email origem consentimento consentimento_em status descadastrado_em`. Ausência e erro de cabeçalho retornam falha tratada. A captura não gera lead. Um lead confirmado e reenviado gerou um aviso simulado.
+- **Medição.** GTM-NRCF6MJ9 e G-8DQWHNTSCZ mantidos. Testes isolados confirmaram o bloqueio do pixel 1887134662291337 sem consentimento. Lead, ViewContent e InitiateCheckout usaram identificadores iguais no navegador e servidor. Sem validação em painéis reais.
+- **MIME.** Antes do deploy, curl -I retornou 200 e tipo correto na home, curso, folhas de estilo, scripts, vídeo, pôster, blog e passaporte. Na prévia, o intervalo inicial do vídeo respondeu 206 com assinatura ftyp. Reprodução após toque nos dois motores.
+- **Testes.** Build de 128 arquivos. Passaram 45 testes específicos, test:crm, test:cinema, curso-aire, sem-preco-publico, pincio-public e pincio-dominio, com 34 URLs. A varredura pública não encontrou símbolo de preço, schema de preço nem a tag vetada.
+- **Falha anterior preservada.** npm test parou em `tests/public-site.mjs:204`. A home retorna “Solicitação recebida” e o teste exige “Solicitação enviada”. A asserção foi mantida e a parte posterior da suíte geral não foi executada.

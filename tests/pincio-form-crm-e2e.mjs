@@ -15,6 +15,8 @@ const origin = "https://pincio.example.invalid";
 const actor = "operador@example.invalid";
 const env = {
   PINCIO_LEADS_ENABLED: "1",
+  RESEND_API_KEY: "simulated-only",
+  PINCIO_LEAD_NOTIFY_TO: "notificacao@example.invalid",
   PINCIO_CRM_ENABLED: "1",
   PINCIO_CRM_ORIGIN: origin,
   PINCIO_CRM_ALLOWED_EMAILS: actor,
@@ -78,8 +80,13 @@ const records = (name) => script.load_(spreadsheet).state[name];
 
 const originalFetch = globalThis.fetch;
 const echo = "https://script.googleusercontent.com/macros/echo";
+const notifications = [];
 const outputs = new Map();
 globalThis.fetch = async (url, options) => {
+  if (url === "https://api.resend.com/emails") {
+    notifications.push(JSON.parse(options.body));
+    return Response.json({id:"simulated-only"});
+  }
   if (url === env.PINCIO_CRM_SCRIPT_URL && options.method === "POST") {
     const location = echo + "?id=" + randomBytes(8).toString("hex");
     outputs.set(location, script.doPost({ postData: { contents: options.body } }));
@@ -101,12 +108,32 @@ const capture=()=>intake.fetch(new Request(origin+"/api/emails",{
 }),env);
 assert.equal((await capture()).status,503);
 assert.equal(records("LEADS").length,0);
-const emailRows=[["id","criado_em","email","origem","consentimento","consentimento_em","status","descadastrado_em"]];
+const emailRows=[];
 const tabId=tabs.size;
-tabs.set("EMAILS",{
-  values:emailRows,getSheetId:()=>tabId,getLastRow:()=>emailRows.length,
-  getMaxRows:()=>1000,getRange:()=>({getValues:()=>structuredClone(emailRows)})
-});
+script.SpreadsheetApp.flush=()=>{};
+spreadsheet.insertSheet=(name)=>{
+  assert.equal(name,"EMAILS");
+  assert(!tabs.has(name));
+  const tab={
+    values:emailRows,getSheetId:()=>tabId,getLastRow:()=>emailRows.length,
+    getLastColumn:()=>emailRows[0].length,getMaxRows:()=>1000,setFrozenRows:n=>assert.equal(n,1),
+    getRange:(r,c,n)=>({
+      getValues:()=>structuredClone(emailRows.slice(0,n)),
+      setValues:rows=>emailRows.push(Array.from(rows[0])),
+    }),
+  };
+  tabs.set(name,tab);
+  return tab;
+};
+vm.runInContext(await readFile("apps-script/pincio-crm/Setup.gs","utf8"),script);
+assert.equal(script.initializeCrmEmails().created,true);
+assert.deepEqual(emailRows,[["id","criado_em","email","origem","consentimento","consentimento_em","status","descadastrado_em"]]);
+assert.equal(script.initializeCrmEmails().created,false);
+emailRows[0][4]="incorreto";
+assert.throws(()=>script.initializeCrmEmails(),/cabeçalho da aba EMAILS/);
+assert.equal(emailRows[0][4],"incorreto");
+assert.equal((await capture()).status,503);
+emailRows[0][4]="consentimento";
 assert.equal((await capture()).status,201);
 assert.equal((await capture()).status,200);
 assert.equal(emailRows.length,2);
@@ -116,6 +143,7 @@ assert.equal(emailRows[1][5],emailRows[1][1]);
 assert.equal(emailRows[1][6],"ativo");
 assert.equal(emailRows[1][7],"");
 assert(records("AUDITORIA").some(row=>row.acao==="email.capturado"));
+assert.equal(notifications.length,0);
 tabs.delete("EMAILS");
 writes=0;
 process.env.PORT = "0";
@@ -202,6 +230,9 @@ try {
   const protocol = await submit(201);
   await fill();
   assert.equal(await submit(200), protocol);
+  assert.equal(notifications.length,1);
+  assert.deepEqual(notifications[0].to,[env.PINCIO_LEAD_NOTIFY_TO]);
+  assert(notifications[0].text.includes(protocol));
   assert.equal(records("LEADS").length, 1);
   const [lead] = records("LEADS");
   assert.equal(lead.id, protocol);

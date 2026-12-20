@@ -1,6 +1,7 @@
 // Local-only browser → public Worker → synthetic intake. Never send a lead or a pixel.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 import {browserExecutablePath} from '../scripts/browser-path.mjs';
 import worker from '../server/public-site.mjs';
@@ -10,19 +11,35 @@ import {conversionFromRequest} from '../server/meta-conversions.mjs';
 const origin='https://pincioassessoria.com.br';
 const protocol='00000000-1234-4567-b000-000000000000';
 const html=await readFile('dist-pincio-public/curso-aire.html','utf8');
+const siteScript=await readFile('dist-pincio-public/site.js','utf8');
+const siteHash=createHash('sha256').update(siteScript).digest('hex').slice(0,12);
+assert.ok(siteScript.startsWith(await readFile('landing/site.js','utf8')));
+for (const file of ['index','curso-aire','servicos/passaporte-italiano','blog/o-que-e-aire-e-por-que-atualizar']){
+  const page=await readFile('dist-pincio-public/'+file+'.html','utf8');
+  assert.ok(page.includes('/site.js?v='+siteHash),file);
+}
 assert.doesNotMatch(html,/R\$|priceCurrency|"price"|aggregateRating|GTM-TFBPDNPQ/);
 assert.match(html,/gtm\.blocklist/);
 assert.doesNotMatch(html,/ns\.html\?id=GTM/);
 assert.equal((html.match(/details name="scheda"/g) ?? []).length,5);
 assert.equal(JSON.parse(html.split('application/ld+json">')[1].split('</script>')[0])['@graph'][0].mainEntity['@type'],'Service');
 assert.match(html,/Garantia de 7 dias/);
-assert.match(html,/modulo1-previa.mp4/);
+const videoFile='assets/curso/modulo1-previa.mp4';
+const video=await readFile('dist-pincio-public/'+videoFile);
+assert.equal(video.toString('ascii',4,8),'ftyp');
+assert.equal(video.toString('ascii',video.readUInt32BE(0)+4,video.readUInt32BE(0)+8),'moov');
+assert.ok(video.subarray(0,-8).equals(await readFile('landing/'+videoFile)));
+assert.equal(video.subarray(-8).toString('hex'),'0000000866726565');
+assert.ok(html.includes(videoFile+'?v='+createHash('sha256').update(video).digest('hex').slice(0,12)));
 assert.match(html,/modulo1-poster.jpg/);
+assert.equal((html.match(/<dialog /g)??[]).length,1);
 assert.match(html,/id="ac-exit"/);
+assert.match(html,/A assessoria pesou no bolso\? <em>Faça você mesmo\.<\/em>/);
+assert.match(html,/Lei italiana nº 213\/2023/);
 assert.match(html,/id="aire-em-dia"/);
 assert.match(html,/o-que-e-aire-e-por-que-atualizar.html/);
 assert.equal((html.match(/data-checkout=/g)??[]).length,3);
-assert(html.includes('https://pay.hotmart.com/P109053696E')&&html.includes('https://pay.hotmart.com/L109060662L'));
+assert(html.includes('https://go.hotmart.com/P109053696E')&&html.includes('https://go.hotmart.com/L109060662L'));
 assert(html.indexOf('id="especialistas"')<html.indexOf('id="previa"'));
 const calls=[],metrics=[],events=[],errors=[];
 let status=201;
@@ -41,7 +58,10 @@ const env={
   }},
   EVENTS:{writeDataPoint:p=>metrics.push(p.indexes[0])}
 };
-for(const [path,mime] of Object.entries({'/':'text/html','/curso-aire':'text/html','/site.css':'text/css','/curso-aire.js':'text/javascript','/assets/curso/modulo1-previa.mp4':'video/mp4','/assets/curso/modulo1-previa.vtt':'text/vtt'})){
+for(const [path,mime] of Object.entries({'/':'text/html','/curso-aire':'text/html','/site.css':'text/css','/site.js':'text/javascript','/curso-aire.css':'text/css',
+  '/assets/blog/aire-passaporte.webp':'image/webp','/assets/pincio-passaporte-aeroporto-960.webp':'image/webp',
+  '/blog/o-que-e-aire-e-por-que-atualizar.html':'text/html','/servicos/passaporte-italiano.html':'text/html',
+  '/assets/curso/modulo1-poster.jpg':'image/jpeg','/curso-aire.js':'text/javascript','/assets/curso/modulo1-previa.mp4':'video/mp4','/assets/curso/modulo1-previa.vtt':'text/vtt'})){
   const res=await worker.fetch(new Request(origin+path,{method:'HEAD'}),env);
   assert.equal(res.headers.get('content-type').split(';')[0],mime);
   assert.equal(res.headers.get('x-content-type-options'),'nosniff');
@@ -90,6 +110,33 @@ try {
     await p.waitForFunction(()=>document.querySelector('#ac-form').hidden||!document.querySelector('#ac-form button').disabled);
   };
   await visit();
+  const exitIntent=()=>p.evaluate(()=>{
+    const now=Date.now();
+    Date.now=()=>now+12000;
+    document.documentElement.dispatchEvent(new MouseEvent('mouseleave',{clientY:0}));
+  });
+  assert.equal(await p.locator('.panorama img').evaluate(img=>getComputedStyle(img).animationName),'none');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.waitForFunction(()=>getComputedStyle(document.querySelector('.panorama img')).animationName==='ac-pan-mobile');
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await exitIntent();
+  assert(await p.isVisible('dialog[open]'));
+  assert(!await p.isChecked('#ac-email-consent'));
+  await p.fill('#ac-email-input','teste@example.invalid');
+  await p.click('.ac-email-btn');
+  assert.match(await p.innerText('#ac-email-status'),/autorização/);
+  assert.equal(await p.evaluate(()=>dataLayer.filter(e=>e.event==='pincio_email_capture').length),0);
+  await p.check('#ac-email-consent');
+  await p.click('.ac-email-btn');
+  await p.waitForFunction(()=>document.querySelector('.ac-email-btn').textContent.includes('Recebido'));
+  const popupEvents=await p.evaluate(()=>dataLayer);
+  assert.equal(popupEvents.filter(e=>e.event==='pincio_email_capture').length,1);
+  assert(!popupEvents.some(e=>e.event==='generate_lead'));
+  assert.doesNotMatch(JSON.stringify(popupEvents),/example.invalid/);
+  await p.keyboard.press('Escape');
+  await exitIntent();
+  assert(!await p.isVisible('dialog'));
+  await visit();
   assert.equal(await p.locator('#programa li').count(),5);
   await p.click('.practice summary');
   for(const [i,answer] of [1,0,2].entries()){
@@ -116,7 +163,7 @@ try {
   assert.equal(await p.locator('.pincio-wa-btn').count(),0);
   assert.equal(events.length,0);
   assert.deepEqual(await p.evaluate(()=>window.tracked),[]);
-  for(const k of ['curso_aula_inicio','curso_aula_fim','curso_analise_clique','curso_interesse_assessoria','curso_form_inicio','curso_aviso'])assert(metrics.includes(k),k);
+  for(const k of ['curso_aula_inicio','curso_aula_fim','curso_aviso_clique','curso_analise_clique','curso_interesse_assessoria','curso_form_inicio','curso_aviso'])assert(metrics.includes(k),k);
   for(status of [200,503,429,202,500]){
     await visit();await fill();await submit();
     assert.equal(await p.evaluate(()=>dataLayer.filter(x=>x.event==='generate_lead').length),0);

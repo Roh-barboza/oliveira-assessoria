@@ -11,6 +11,8 @@ const pages = [
   "servicos/passaporte-italiano.html",
   "assistente-passaporte.html",
   "curso-aire.html",
+  "blog/o-que-e-aire-e-por-que-atualizar.html",
+  "conteudos.html",
   "ir/formulario.html",
   "curso-aire.js",
   "site.js",
@@ -19,6 +21,7 @@ const pages = [
 
 for (const page of pages) {
   const text = await readFile(new URL(`../landing/${page}`, import.meta.url), "utf8");
+  assert.doesNotMatch(text, /lembrete (?:é )?gratuito/i, page);
   assert.doesNotMatch(text, /R\$/, `${page} expõe preço (R$)`);
   assert.doesNotMatch(text, /\b899\b|\b997\b/, `${page} expõe preço antigo (899/997)`);
 }

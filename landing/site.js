@@ -174,3 +174,5 @@ if (
  form.addEventListener("intake:idle",update);
  form.addEventListener("reset",()=>setTimeout(()=>{select.value=expected;update()},0));
 })();
+
+/* pincio-site 2026-12-20: republicacao apos asset corrompido no deploy */
