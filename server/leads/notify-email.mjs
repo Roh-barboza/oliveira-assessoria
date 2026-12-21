@@ -6,7 +6,7 @@
 //
 // Configuração (variáveis de ambiente, nenhum segredo no código):
 //   RESEND_API_KEY          (obrigatória) chave da conta Resend.
-//   PINCIO_LEAD_NOTIFY_TO   (opcional) destinatário; padrão pincioassessoria@gmail.com.
+//   PINCIO_LEAD_NOTIFY_TO   (obrigatória) destinatário autorizado, configurado no ambiente.
 //   PINCIO_LEAD_NOTIFY_FROM (opcional) remetente; padrão "PINCIO <onboarding@resend.dev>".
 //                           Sem domínio verificado na Resend, o remetente padrão só
 //                           entrega para o e-mail dono da conta Resend. Para enviar
@@ -14,9 +14,8 @@
 //                           domínio na Resend (registros DNS no Cloudflare) e
 //                           apontar esta variável para esse endereço.
 //
-// Sem RESEND_API_KEY o aviso fica desligado e o formulário segue como hoje.
+// Sem RESEND_API_KEY ou destino explícito válido, o aviso fica desligado; a gravação do lead continua.
 
-const defaultTo = "pincioassessoria@gmail.com";
 const defaultFrom = "PINCIO <onboarding@resend.dev>";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -25,7 +24,7 @@ export function leadEmailConfig(env = {}) {
   if (!apiKey) return null;
   const to = typeof env.PINCIO_LEAD_NOTIFY_TO === "string" && env.PINCIO_LEAD_NOTIFY_TO.trim()
     ? env.PINCIO_LEAD_NOTIFY_TO.trim()
-    : defaultTo;
+    : "";
   if (!emailPattern.test(to)) return null;
   const from = typeof env.PINCIO_LEAD_NOTIFY_FROM === "string" && env.PINCIO_LEAD_NOTIFY_FROM.trim()
     ? env.PINCIO_LEAD_NOTIFY_FROM.trim()
