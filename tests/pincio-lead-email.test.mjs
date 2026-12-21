@@ -10,13 +10,15 @@ const protocol = "123e4567-e89b-12d3-a456-426614174000";
 const body = { nome: payload.nome, whatsapp: payload.whatsapp, area: payload.area, mensagem: `[AIRE] ${payload.mensagem}` };
 const req = () => new Request(origin + "/api/leads", { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
 
-test("config: sem RESEND_API_KEY o aviso fica desligado; padrões de destino e remetente", () => {
+test("config: sem chave ou destino explícito o aviso fica desligado; remetente padrão", () => {
   assert.equal(leadEmailConfig({}), null);
   assert.equal(leadEmailConfig({ RESEND_API_KEY: "  " }), null);
   assert.equal(leadEmailNotifier({}), null);
-  assert.deepEqual(leadEmailConfig({ RESEND_API_KEY: "re_teste" }), {
+  assert.equal(leadEmailConfig({ RESEND_API_KEY: "re_teste" }), null);
+  assert.equal(leadEmailConfig({ RESEND_API_KEY: "re_teste", PINCIO_LEAD_NOTIFY_TO: " " }), null);
+  assert.deepEqual(leadEmailConfig({ RESEND_API_KEY: "re_teste", PINCIO_LEAD_NOTIFY_TO: "notificacoes@example.test" }), {
     apiKey: "re_teste",
-    to: "pincioassessoria@gmail.com",
+    to: "notificacoes@example.test",
     from: "PINCIO <onboarding@resend.dev>",
   });
   assert.equal(leadEmailConfig({ RESEND_API_KEY: "re_teste", PINCIO_LEAD_NOTIFY_TO: "invalido" }), null);
@@ -40,7 +42,7 @@ test("e-mail traz nome, WhatsApp com link, serviço, mensagem e protocolo", () =
 test("sendLeadEmail chama a API da Resend com destino e autenticação certos", async () => {
   const calls = [];
   const fetcher = async (url, options) => { calls.push({ url, options }); return Response.json({ id: "email_1" }); };
-  const config = leadEmailConfig({ RESEND_API_KEY: "re_teste" });
+  const config = leadEmailConfig({ RESEND_API_KEY: "re_teste", PINCIO_LEAD_NOTIFY_TO: "notificacoes@example.test" });
   const result = await sendLeadEmail(config, payload, protocol, fetcher);
   assert.equal(result.id, "email_1");
   assert.equal(calls.length, 1);
@@ -48,7 +50,7 @@ test("sendLeadEmail chama a API da Resend com destino e autenticação certos", 
   assert.equal(calls[0].options.method, "POST");
   assert.equal(calls[0].options.headers.Authorization, "Bearer re_teste");
   const sent = JSON.parse(calls[0].options.body);
-  assert.deepEqual(sent.to, ["pincioassessoria@gmail.com"]);
+  assert.deepEqual(sent.to, ["notificacoes@example.test"]);
   assert.equal(sent.from, "PINCIO <onboarding@resend.dev>");
   assert.match(sent.text, /Contato sintético/);
   await assert.rejects(
@@ -84,6 +86,7 @@ test("handlePublicIntake grava no Sheets e avisa por e-mail na mesma requisiçã
     PINCIO_CRM_SCRIPT_URL: "https://script.google.com/macros/s/TESTE123/exec",
     PINCIO_CRM_SHARED_SECRET: "segredo-de-teste-com-mais-de-32-caracteres",
     RESEND_API_KEY: "re_teste",
+    PINCIO_LEAD_NOTIFY_TO: "notificacoes@example.test",
   };
   const urls = [];
   const fetcher = async (url) => {
@@ -100,5 +103,21 @@ test("handlePublicIntake grava no Sheets e avisa por e-mail na mesma requisiçã
   urls.length = 0;
   const res2 = await handlePublicIntake(req(), semChave, new Set([origin]), fetcher);
   assert.equal(res2.status, 201);
+  assert.deepEqual(urls, ["https://script.google.com/macros/s/TESTE123/exec"]);
+});
+
+test("sem destinatário explícito, a API registra lead sem tentar enviar e-mail", async () => {
+  const urls = [];
+  const env = {
+    PINCIO_LEADS_ENABLED: "1",
+    PINCIO_CRM_SCRIPT_URL: "https://script.google.com/macros/s/TESTE123/exec",
+    PINCIO_CRM_SHARED_SECRET: "segredo-de-teste-com-mais-de-32-caracteres",
+    RESEND_API_KEY: "re_teste",
+  };
+  const res = await handlePublicIntake(req(), env, new Set([origin]), async url => {
+    urls.push(String(url));
+    return Response.json({ ok: true, data: { id: protocol, duplicate: false } });
+  });
+  assert.equal(res.status, 201);
   assert.deepEqual(urls, ["https://script.google.com/macros/s/TESTE123/exec"]);
 });
