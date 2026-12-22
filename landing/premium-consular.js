@@ -86,7 +86,8 @@ document.addEventListener("DOMContentLoaded", () => {
     button.disabled = true;
     button.textContent = "Enviando…";
     showStatus("", "pending");
-    const conversion = window.pincioMetaConversion?.(wantsCourse || form.dataset.offer ? "Lead" : "Contact");
+    const isAireAd = new URLSearchParams(window.location.search).get("utm_campaign") === "pincio_analise_gratuita_aire";
+    const conversion = window.pincioMetaConversion?.(wantsCourse || form.dataset.offer || isAireAd ? "Lead" : "Contact");
     try {
       const response = await fetch("/api/leads", {
         method: "POST",
