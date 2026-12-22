@@ -117,7 +117,12 @@ document.addEventListener("DOMContentLoaded", () => {
         typeof receipt.protocol !== "string" ||
         !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(receipt.protocol)
       ) throw new Error("Falha no envio");
-      if (response.status === 201) conversion?.track();
+      if (response.status === 201) {
+        conversion?.track();
+        // Count only a new, server-confirmed lead; do not send customer data.
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({event: "generate_lead", servico: "assessoria"});
+      }
       // Never discard edits made while a slow response was on its way.
       const current = new FormData(form);
       const edited = [...data].some(([name, value]) => current.get(name) !== value);
