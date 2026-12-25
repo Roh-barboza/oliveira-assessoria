@@ -1,0 +1,22 @@
+{
+  "name": "pincio-passaporte-qa-entrada",
+  "main": "server/public-site.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "services": [
+    { "binding": "PASSPORT", "service": "pincio-passaporte-qa-licencas" }
+  ],
+  "ratelimits": [
+    { "name": "PASSPORT_LICENSE_LIMIT", "namespace_id": "26122401", "simple": { "limit": 20, "period": 60 } },
+    { "name": "PASSPORT_HOTMART_LIMIT", "namespace_id": "26122402", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "assets": {
+    "directory": "./dist-pincio-public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  },
+  "build": { "command": "node scripts/build-public.mjs" }
+}

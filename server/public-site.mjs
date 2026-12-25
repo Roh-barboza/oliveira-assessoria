@@ -1,3 +1,4 @@
+import {passportBridge} from './passport-bridge.mjs';
 import {createEmailCaptureHandler} from './leads/email-capture.mjs';
 const mediaTypes = {
   html:'text/html; charset=UTF-8', css:'text/css; charset=UTF-8', js:'text/javascript; charset=UTF-8',
@@ -159,6 +160,10 @@ export default {
       return Response.redirect(primaryOrigin+path+url.search,301);
     }
     if(url.origin!==fallbackOrigin && url.origin!==primaryOrigin)return reject(404);
+    if(path.startsWith("/api/passaporte/")) {
+      if(url.origin!==primaryOrigin)return reject(404);
+      return passportBridge(request,env);
+    }
     if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
     if(path==="/api/leads")return handleLead(request,env,ctx);
     if(path==="/api/emails")return handleEmailCapture(request,env,url.origin);
