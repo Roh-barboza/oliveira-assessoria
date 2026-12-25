@@ -23,9 +23,18 @@
   }
   window.dataLayer.push({event:'pincio_aire_view'});
   document.querySelectorAll('a[href="#analise"]').forEach(link=>link.addEventListener('click',()=>{
-    stage('aviso_clique');
-    event('analise_clique');
-    event('interesse_assessoria');
+    // Let the browser paint the form before running nonessential analytics.
+    let sent=false;
+    const track=()=>{
+      if (sent) return;
+      sent=true;
+      window.removeEventListener('pagehide',track);
+      stage('aviso_clique');
+      event('analise_clique');
+      event('interesse_assessoria');
+    };
+    window.addEventListener('pagehide',track,{once:true});
+    requestAnimationFrame(()=>setTimeout(track,0));
   }));
   document.querySelectorAll('a[href="#previa"]').forEach(link=>link.addEventListener('click',()=>event('interesse_curso')));
   const video=$('video');
@@ -235,7 +244,7 @@
       form.reset();
       form.hidden=true;
       $('#ac-form-title').textContent='Recebido!';
-      announce('A PINCIO vai chamar você pelo WhatsApp para conferir sua situação e orientar o próximo passo. Seu protocolo é '+receipt.protocol+'.');
+      announce('Recebemos seu pedido de análise. A equipe da PINCIO entrará em contato. Seu protocolo é '+receipt.protocol+'.');
       // Botão WhatsApp na tela de sucesso (aparece quando o número for
       // configurado em whatsapp-cta.js; sem número, não renderiza nada).
       window.pincioWhatsAppCTA?.({anchor:status,nome,servico:'análise gratuita do AIRE — '+servico,protocolo:receipt.protocol});

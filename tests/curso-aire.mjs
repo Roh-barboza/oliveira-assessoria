@@ -186,12 +186,14 @@ try {
   assert(metrics.includes('curso_form_falha'));
   status=201;
   await ctx.addCookies([{name:'pincio_meta_consent',value:'1',url:origin}]);
+  env.PINCIO_WHATSAPP_NUMBER = '+5500000000000';
   await visit();
-  await p.evaluate(()=>window.PINCIO_WHATSAPP_NUMBER='5500000000000');
   await fill();await submit();
   const wa=await p.getAttribute('.pincio-wa-btn','href');
   const message=new URL(wa).searchParams.get('text');
-  assert(message.includes(protocol)&&message.includes('Teste fictício')&&message.includes('Não sei se estou no AIRE'));
+  assert.equal(new URL(wa).pathname,'/5500000000000');
+  assert.match(message,/análise gratuita do AIRE/);
+  assert.doesNotMatch(decodeURIComponent(wa),/11000000000|Teste fictício|1234-4567-b000|Não sei se estou no AIRE/);
   await p.click('.pincio-wa-btn');
   for(const link of await p.locator('#comprar a').all())await link.click();
   await p.waitForFunction(()=>window.tracked.length===4);

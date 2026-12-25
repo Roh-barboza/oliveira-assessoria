@@ -1,41 +1,18 @@
-// PINCIO — botão "falar já no WhatsApp" na tela de sucesso do formulário.
-//
-// COMO LIGAR (quando o Rodrigo tiver o número):
-// Preencher WHATSAPP_NUMBER abaixo com DDI + DDD + número, só dígitos.
-// Ex.: "5511999999999". Depois: build (scripts/build-public.mjs) e publicar.
-// Enquanto estiver vazio, o botão NÃO aparece — nada quebra e nenhum
-// visitante cai num número errado.
-//
-// Fluxo: formulário enviado -> sucesso com protocolo -> botão abre
-// wa.me/<número> com mensagem pré-preenchida (nome, serviço, protocolo).
-// Quem responde é o agente de atendimento (roteiro em
-// workspace/proactivity/pincio-agente-atendimento-roteiro.md): a mensagem
-// pré-preenchida já entrega nome + serviço + protocolo, então o agente
-// entra direto no passo 2 do roteiro (identificar serviço / passar preço).
+// PINCIO · atendimento pós-protocolo
 (function () {
   "use strict";
-
-  // TODO(Rodrigo): número do WhatsApp de atendimento da PINCIO.
   var WHATSAPP_NUMBER = "";
-
-  function digits(value) {
-    return String(value || "").replace(/\D/g, "");
-  }
-
-  function configuredNumber() {
-    // Override opcional (teste/preview): window.PINCIO_WHATSAPP_NUMBER
-    var n = digits(window.PINCIO_WHATSAPP_NUMBER || WHATSAPP_NUMBER);
-    return n.length >= 10 && n.length <= 15 ? n : "";
-  }
-
+  document.addEventListener("submit", function(e) {
+    if (e.target.getAttribute("action") === "/api/leads") document.getElementById("pincio-wa-success")?.remove();
+  },true);
   function injectStyles() {
     if (document.getElementById("pincio-wa-cta-style")) return;
     var style = document.createElement("style");
     style.id = "pincio-wa-cta-style";
     style.textContent =
       ".pincio-wa-success{margin-top:1rem;padding:1rem;border:1px solid rgba(200,167,103,.55);" +
-      "border-radius:14px;background:rgba(247,242,233,.65);text-align:left}" +
-      ".pincio-wa-success p{margin:0 0 .75rem;font-size:.98rem;line-height:1.45}" +
+      "border-radius:14px;background:#f7f2e9;color:#10352e;grid-column:1/-1;text-align:left}" +
+      ".pincio-wa-success p,.pincio-wa-success small,.pincio-wa-success strong{color:#10352e!important}.pincio-wa-success p{margin:0 0 .75rem;font-size:.98rem;line-height:1.45}" +
       ".pincio-wa-success strong{display:block;font-size:1.05rem;margin-bottom:.2rem}" +
       ".pincio-wa-btn{display:inline-flex;align-items:center;gap:.55rem;background:#0b633e;" +
       "color:#fff!important;font-weight:700;text-decoration:none;padding:.85rem 1.2rem;" +
@@ -53,19 +30,14 @@
   // Retorna true se o botão foi exibido, false se ainda não há número.
   window.pincioWhatsAppCTA = function (opts) {
     opts = opts || {};
-    var number = configuredNumber();
+    var number = WHATSAPP_NUMBER;
     if (!number || !opts.anchor) return false;
 
-    var nome = String(opts.nome || "").trim();
-    var servico = String(opts.servico || "").trim();
-    var protocolo = String(opts.protocolo || "").trim();
-    var texto =
-      "Olá! Sou " + (nome || "cliente do site") +
-      ". Acabei de preencher o formulário no site da PINCIO" +
-      (servico ? " sobre " + servico : "") +
-      (protocolo ? " (protocolo " + protocolo + ")" : "") +
-      " e quero falar com o atendimento.";
-
+    var protocolo = String(opts.protocolo || "");
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(protocolo)) return false;
+    var texto = location.pathname === "/curso-aire"
+      ? "Olá, PINCIO! Enviei o formulário de análise gratuita do AIRE. Posso informar meu protocolo?"
+      : "Olá, PINCIO! Enviei o formulário de análise gratuita. Posso informar meu protocolo?";
     injectStyles();
     var old = document.getElementById("pincio-wa-success");
     if (old) old.remove();
@@ -79,7 +51,7 @@
     strong.textContent = "Quer falar já no WhatsApp?";
     p.appendChild(strong);
     p.appendChild(document.createTextNode(
-      "Toque no botão e o atendimento continua por lá, já com o seu pedido identificado."
+      "Copie o protocolo acima e envie na conversa para identificarmos seu pedido."
     ));
 
     var a = document.createElement("a");
@@ -102,6 +74,17 @@
     small.textContent = "Se preferir, é só aguardar: a equipe também chama no número que você informou.";
 
     box.appendChild(p);
+    if (navigator.clipboard?.writeText) {
+      var copy = document.createElement("button");
+      copy.type="button";
+      copy.style.cssText="display:block;margin:0 0 12px;padding:12px;border-radius:10px;background:white;color:#10352e;border:1px solid currentColor;cursor:pointer";
+      copy.textContent="Copiar protocolo";
+      copy.addEventListener("click",async function(){
+        try {await navigator.clipboard.writeText(protocolo);copy.textContent="Protocolo copiado";}
+        catch {copy.textContent="Selecione e copie o protocolo acima";}
+      });
+      box.appendChild(copy);
+    }
     box.appendChild(a);
     box.appendChild(small);
     opts.anchor.insertAdjacentElement("afterend", box);

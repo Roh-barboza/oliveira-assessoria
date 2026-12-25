@@ -180,7 +180,15 @@ export default {
     for(const slug of short)if(path===slug+".html"||path===slug+"/")return redirect(slug);
     if(short.includes(path))url.pathname+=".html";
     if(path==="/")url.pathname="/index.html";
-    const asset=await env.ASSETS.fetch(new Request(url, request));
+    const assetRequest = new Request(url, request);
+    const contactScript = path === "/whatsapp-cta.js";
+    if (contactScript) {
+      // The optional destination is set at runtime; a cached or partial template is invalid.
+      for (const name of ["If-None-Match", "If-Modified-Since", "If-Range", "Range"]) {
+        assetRequest.headers.delete(name);
+      }
+    }
+    const asset=await env.ASSETS.fetch(assetRequest);
     if(asset.status===404)return new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PINCIO | Página indisponível</title><link rel="stylesheet" href="/site.css"><main class="shell"><h1>Página não encontrada</h1><a href="/">Voltar à PINCIO</a></main></html>',{status:404,headers:{...privateHeaders,"Content-Type":"text/html; charset=utf-8"}});
     const h=new Headers(asset.headers);
     // ASSETS may omit the MIME type, including on HEAD and byte ranges.
@@ -197,6 +205,17 @@ export default {
     else h.set("Cache-Control","public, max-age=0, must-revalidate");
     if(request.method==="GET" && asset.ok && short.includes(path))metric(env, path==="/curso-aire"?"curso_visita":"passaporte_visita");
     if (path === "/assets/curso/modulo1-previa.mp4" && asset.ok) return previewVideo(request,asset,h);
+    if (contactScript && asset.status === 200) {
+      h.set("Cache-Control", "no-store");
+      for (const name of ["ETag", "Last-Modified", "Content-Length", "Content-Encoding",
+        "Content-MD5", "Accept-Ranges", "Content-Range"]) h.delete(name);
+      if (request.method === "HEAD") return new Response(null, {headers:h});
+      const raw = String(env.PINCIO_WHATSAPP_NUMBER || "").trim();
+      const number = /^\+?[1-9][0-9]{9,14}$/.test(raw) ? raw.replace(/^\+/, "") : "";
+      const script = (await asset.text()).replace('var WHATSAPP_NUMBER = "";',
+        'var WHATSAPP_NUMBER = "' + number + '";');
+      return new Response(script, {headers:h});
+    }
     return new Response(asset.body,{status:asset.status,headers:h});
   }
 };

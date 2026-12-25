@@ -162,7 +162,7 @@
   }
 
   function resize() {
-    const width = Math.min(1920, Math.round(canvas.clientWidth * (devicePixelRatio || 1)));
+    const width = Math.min(1536, Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio || 1)));
     if (!width) return;
     canvas.width = width;
     canvas.height = Math.round(width * 2 / 3);
