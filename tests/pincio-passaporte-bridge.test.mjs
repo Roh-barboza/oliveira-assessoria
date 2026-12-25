@@ -150,6 +150,8 @@ test('Homologação isolada da produção, do CRM e dos serviços públicos',asy
   const stage=await conf('wrangler.passport-staging.jsonc');
   const prod=await conf('wrangler.public.jsonc');
   assert.notEqual(stage.name,prod.name);
+  assert.equal(stage.compatibility_date,'2026-06-01');
+  assert.deepEqual(stage.compatibility_flags,['fetch_redirect_error']);
   assert.equal(stage.workers_dev,false);assert.equal(stage.preview_urls,false);
   assert(!stage.routes && !stage.route);
   assert.deepEqual(stage.services,[{binding:'PASSPORT',service:'pincio-passaporte-qa-licencas'}]);
