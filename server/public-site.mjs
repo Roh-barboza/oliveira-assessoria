@@ -1,4 +1,8 @@
 import {createEmailCaptureHandler} from './leads/email-capture.mjs';
+import {qaRequest, rewriteHtml, overlayAsset} from './analytics-overlay.mjs';
+import restored from './backup-pages.mjs';
+// Preserve the narrowly scoped media/static recovery routing already active in production.
+const repaired=new Set(["/site-aire.css","/premium-consular.js","/curso-aire.css","/curso-aire.js","/ambient-motion.js","/assets/curso/modulo1-poster.webp","/assets/curso/modulo1-poster.jpg","/assets/curso/modulo1-previa.vtt","/assets/curso/modulo1-previa.mp4"]);
 const mediaTypes = {
   html:'text/html; charset=UTF-8', css:'text/css; charset=UTF-8', js:'text/javascript; charset=UTF-8',
   json:'application/json; charset=UTF-8', txt:'text/plain; charset=UTF-8', xml:'application/xml; charset=UTF-8',
@@ -159,6 +163,8 @@ export default {
       return Response.redirect(primaryOrigin+path+url.search,301);
     }
     if(url.origin!==fallbackOrigin && url.origin!==primaryOrigin)return reject(404);
+    const qa=qaRequest(request);
+    if(qa && request.method==="POST" && (path.startsWith("/api/curso/etapas/")||["/api/leads","/api/emails","/api/meta/checkout","/api/meta/view"].includes(path)))return reject(409);
     if(path.startsWith("/api/curso/etapas/"))return handleCourseStage(request,env,path.slice("/api/curso/etapas/".length));
     if(path==="/api/leads")return handleLead(request,env,ctx);
     if(path==="/api/emails")return handleEmailCapture(request,env,url.origin);
@@ -170,6 +176,8 @@ export default {
     }
     if(path.startsWith("/api/"))return reject(404);
     if(!["GET","HEAD"].includes(request.method))return reject(405);
+    const overlay=overlayAsset(path,request.method);
+    if(overlay)return overlay;
     const redirect = to=>Response.redirect(url.origin+to+url.search,301);
     if(path==="/blog" || path==="/blog/")return redirect("/conteudos.html");
     if(path==="/aire" || path==="/aire/")return redirect("/servicos/aire.html");
@@ -180,15 +188,26 @@ export default {
     for(const slug of short)if(path===slug+".html"||path===slug+"/")return redirect(slug);
     if(short.includes(path))url.pathname+=".html";
     if(path==="/")url.pathname="/index.html";
+    if(repaired.has(path) && env.AIRE_PUBLIC){
+      const h=new Headers();
+      if(request.headers.has("Range"))h.set("Range",request.headers.get("Range"));
+      return env.AIRE_PUBLIC.fetch(new Request(url,{method:request.method,headers:h,redirect:"manual"}));
+    }
     const assetRequest = new Request(url, request);
     const contactScript = path === "/whatsapp-cta.js";
+    if(url.pathname.endsWith(".html")){assetRequest.headers.delete("If-None-Match");assetRequest.headers.delete("If-Modified-Since");}
     if (contactScript) {
       // The optional destination is set at runtime; a cached or partial template is invalid.
       for (const name of ["If-None-Match", "If-Modified-Since", "If-Range", "Range"]) {
         assetRequest.headers.delete(name);
       }
     }
-    const asset=await env.ASSETS.fetch(assetRequest);
+    let asset=await env.ASSETS.fetch(assetRequest);
+    if(Object.hasOwn(restored,path)&&asset.status===200&&request.method==="GET"){
+      const txt=await asset.clone().text();
+      if(txt.length<600 && txt.trimStart().startsWith("{") && txt.includes('"success":false'))
+        asset=new Response(restored[path],{headers:{"Content-Type":"text/html; charset=utf-8"}});
+    }
     if(asset.status===404)return new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PINCIO | Página indisponível</title><link rel="stylesheet" href="/site.css"><main class="shell"><h1>Página não encontrada</h1><a href="/">Voltar à PINCIO</a></main></html>',{status:404,headers:{...privateHeaders,"Content-Type":"text/html; charset=utf-8"}});
     const h=new Headers(asset.headers);
     // ASSETS may omit the MIME type, including on HEAD and byte ranges.
@@ -203,7 +222,7 @@ export default {
       h.set('Cache-Control','public, max-age=31536000, immutable');
     else if(path.startsWith("/assets/")) h.set("Cache-Control","public, max-age=604800, stale-while-revalidate=86400");
     else h.set("Cache-Control","public, max-age=0, must-revalidate");
-    if(request.method==="GET" && asset.ok && short.includes(path))metric(env, path==="/curso-aire"?"curso_visita":"passaporte_visita");
+    if(!qa && request.method==="GET" && asset.ok && short.includes(path))metric(env, path==="/curso-aire"?"curso_visita":"passaporte_visita");
     if (path === "/assets/curso/modulo1-previa.mp4" && asset.ok) return previewVideo(request,asset,h);
     if (contactScript && asset.status === 200) {
       h.set("Cache-Control", "no-store");
@@ -215,6 +234,11 @@ export default {
       const script = (await asset.text()).replace('var WHATSAPP_NUMBER = "";',
         'var WHATSAPP_NUMBER = "' + number + '";');
       return new Response(script, {headers:h});
+    }
+    if(extension==="html" && asset.status===200 && !path.startsWith("/ir/")){
+      for(const name of ["Content-Length","Content-Encoding","ETag","Last-Modified"])h.delete(name);
+      if(qa){h.set("Cache-Control","no-store");h.set("X-Robots-Tag","noindex, nofollow");}
+      return new Response(request.method==="HEAD"?null:rewriteHtml(await asset.text(),qa),{status:asset.status,headers:h});
     }
     return new Response(asset.body,{status:asset.status,headers:h});
   }

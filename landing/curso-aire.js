@@ -6,7 +6,7 @@
   // Only fixed stages go to analytics. Never include answers, fields, referrers or IDs.
   const seen = new Set();
   function stage(key) {
-    if (seen.has(key)) return;
+    if (window.__pincioQA || seen.has(key)) return;
     seen.add(key);
     try {
       fetch('/api/curso/etapas/' + key, {
@@ -17,11 +17,11 @@
   }
   window.dataLayer ||= [];
   function event(key) {
-    if (seen.has(key)) return;
+    if (window.__pincioQA || seen.has(key)) return;
     stage(key);
     window.dataLayer.push({event:'pincio_'+key});
   }
-  window.dataLayer.push({event:'pincio_aire_view'});
+  if (!window.__pincioQA) window.dataLayer.push({event:'pincio_aire_view'});
   document.querySelectorAll('a[href="#analise"]').forEach(link=>link.addEventListener('click',()=>{
     // Let the browser paint the form before running nonessential analytics.
     let sent=false;
@@ -81,18 +81,19 @@
   // Clique no checkout Hotmart: sem preço na página nem no evento.
   const products={'curso-aire':'Curso AIRE na Prática','ebook-aire':'Guia AIRE na Prática (PDF)'};
   let checkoutClicked=false;
-  document.querySelectorAll('[data-checkout]').forEach(link=>link.addEventListener('click',()=>{
+  document.querySelectorAll('[data-checkout]').forEach(link=>link.addEventListener('click',e=>{
+    if (window.__pincioQA) {e.preventDefault();return;}
     const id=link.dataset.checkout, name=products[id]||id;
     checkoutClicked=true;
     suppressExit();
     event('interesse_curso');
     if($('#ac-exit').open) $('#ac-exit').close();
     stage('checkout_'+(id==='curso-aire'?'curso':'ebook'));
-    window.dataLayer=window.dataLayer||[];
-    window.dataLayer.push({event:'begin_checkout',ecommerce:{currency:'BRL',items:[{item_id:id,item_name:name}]}});
-    window.dataLayer.push({event:'pincio_checkout_click',produto:id,destino:'hotmart'});
     const conversion=window.pincioMetaConversion?.('InitiateCheckout',
       {content_ids:[id],content_name:name,content_type:'product',currency:'BRL'});
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:'begin_checkout',...(conversion?{event_id:conversion.id}:{}),ecommerce:{currency:'BRL',items:[{item_id:id,item_name:name}]}});
+    window.dataLayer.push({event:'pincio_checkout_click',...(conversion?{event_id:conversion.id}:{}),produto:id,destino:'hotmart'});
     if(conversion){
       fetch('/api/meta/checkout',{method:'POST',headers:{...conversion.headers,'X-Pincio-Meta-Product':id},mode:'same-origin',
         credentials:'same-origin',redirect:'error',keepalive:true}).catch(()=>{});
@@ -202,6 +203,7 @@
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();
+    if(window.__pincioQA)return announce("Modo QA: nenhum dado foi enviado. Use homologação para testar a integração.");
     if(busy||confirmed||!form.reportValidity())return;
     const nome=name.value.trim(), whatsapp=phone.value.trim(), digits=whatsapp.replace(/\D/g,'');
     if(nome.length<2 || nome.length>120 || /[\x00-\x1f\x7f]/.test(nome))return failField(name,'Informe seu nome com pelo menos duas letras.');
@@ -236,7 +238,7 @@
       if(!response.ok || receipt.ok!==true || typeof receipt.protocol!=='string' ||
           !/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(receipt.protocol))throw Error('Protocolo inválido');
       if (response.status === 201) {
-        window.dataLayer.push({event:'generate_lead',servico:'aire'});
+        window.dataLayer.push({event:'generate_lead',servico:'aire',...(conversion?{event_id:conversion.id}:{})});
         conversion?.track();
       }
       suppressExit();
@@ -296,6 +298,7 @@
     let emailBusy=false, emailDone=false;
     emailForm.addEventListener('submit',async e=>{
       e.preventDefault();
+      if(window.__pincioQA){emailStatus.textContent="Modo QA: nenhum e-mail foi cadastrado.";return;}
       if(emailBusy||emailDone)return;
       const email=emailInput.value.trim();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){

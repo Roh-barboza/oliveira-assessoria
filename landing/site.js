@@ -1,5 +1,6 @@
 // Use the Web Analytics site configured for this host, including during DNS propagation.
 (() => {
+  if (window.__pincioQA) return;
   const host = location.hostname;
   const token = host === "pincioassessoria.com.br" ? "49697b6d3e5b4985829b0171128e738c"
     : host === "pincio.oliveira-assessoria-site.workers.dev" ? "191d9e9ffcb84fdd95140a556ca0fdd3" : "";
@@ -15,6 +16,13 @@
   const pixelId = "1887134662291337";
   const preference = "pincio_meta_consent";
   const hasConsent = () => document.cookie.split("; ").includes(preference + "=1");
+  const cookieValue = (name) => { const prefix=name+"="; const found=document.cookie.split("; ").find(p=>p.startsWith(prefix)); return found?found.slice(prefix.length):""; };
+  const writeCookie = (name,value,seconds) => { const secure=location.protocol==="https:"?"; Secure":""; document.cookie=name+"="+value+"; Path=/; SameSite=Lax; Max-Age="+seconds+secure; };
+  function ensureMetaCookies(){
+    if(!/^fb\.\d+\.\d+\.\d+$/.test(cookieValue("_fbp"))) writeCookie("_fbp","fb.1."+Date.now()+"."+Math.floor(1e9+Math.random()*9e9),7776000);
+    const fbclid=new URLSearchParams(location.search).get("fbclid");
+    if(fbclid&&/^[\w-]{1,250}$/.test(fbclid)&&!cookieValue("_fbc").endsWith("."+fbclid)) writeCookie("_fbc","fb.1."+Date.now()+"."+fbclid,7776000);
+  }
 
   const setting = document.getElementById("meta-conversion-consent");
   if (setting) {
@@ -23,22 +31,26 @@
     setting.addEventListener("change", () => {
       const seconds = setting.checked ? 60 * 60 * 24 * 180 : 0;
       const secure = location.protocol === "https:" ? "; Secure" : "";
-      document.cookie = preference + "=1; Path=/; SameSite=Lax; Max-Age=" + seconds + secure;
+      writeCookie(preference,"1",seconds); if(!setting.checked){writeCookie("_fbp","",0);writeCookie("_fbc","",0);}
       setting.checked = hasConsent();
       status.textContent = setting.checked ? "Medição avançada ativada." : "Medição avançada desativada.";
     });
   }
 
   function prepare(event, params = {}) {
-    if (!hasConsent() || typeof window.crypto?.randomUUID !== "function") return null;
+    if (window.__pincioQA || !hasConsent() || typeof window.crypto?.randomUUID !== "function") return null;
+    ensureMetaCookies();
     const id = crypto.randomUUID();
+    let tracked=false;
     return {
+      id,
       headers: {
         "X-Pincio-Meta-Event": event,
         "X-Pincio-Meta-Event-Id": id,
         "X-Pincio-Meta-Source": location.pathname,
       },
       track() {
+        if(tracked) return; tracked=true;
         const sendWhenReady = (attempt) => {
           if (!hasConsent()) return;
           if (typeof window.fbq === "function") {

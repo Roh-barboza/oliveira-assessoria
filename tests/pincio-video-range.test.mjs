@@ -59,7 +59,7 @@ test('Keep HEAD, ordinary downloads, validators, other assets and native partial
   assert.equal(head.headers.get('Content-Length'),'23');
   assert.equal(head.body,null);
   for(const r of [await serve(),await serve('bytes=-'),await serve('bytes=0-2,4-9'),
-    await serve('bytes=0-1',{validator:'"old"'}),await serve('bytes=0-1',{url:'/site.js'})]){
+    await serve('bytes=0-1',{validator:'"old"'}),await serve('bytes=0-1',{url:'/cinema.js'})]){
     assert.equal(r.status,200);
     assert.equal(r.headers.get('Content-Range'),null);
     assert.deepEqual(new Uint8Array(await r.arrayBuffer()),bytes);

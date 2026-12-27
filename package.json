@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node tests/public-site.mjs",
+    "test:pincio-public-release": "node scripts/build-public.mjs && node --test tests/pincio-qa-mode.test.mjs tests/pincio-release-public.test.mjs tests/pincio-meta-conversions.test.mjs tests/pincio-video-range.test.mjs tests/email-capture.test.mjs tests/pincio-lead-cors.test.mjs tests/pincio-lead-api.test.mjs && node tests/pincio-conversion-journeys.mjs && node tests/pincio-qa-browser.mjs",
     "test:crm": "node --test tests/pincio-crm-*.test.mjs && node tests/pincio-form-crm-e2e.mjs && node tests/pincio-crm-ui.mjs",
     "test:cinema": "node tests/cinema.mjs",
     "serve": "node scripts/serve.mjs",

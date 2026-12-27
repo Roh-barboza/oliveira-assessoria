@@ -2,6 +2,7 @@
 import {copyFile, mkdir, rm, readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {Script} from 'node:vm';
+import {overlayAsset} from '../server/analytics-overlay.mjs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../',import.meta.url));
@@ -155,7 +156,14 @@ const siteSource=await readFile(join(root,'landing/site.js'),'utf8');
 new Script(siteSource,{filename:'site.js'}); // Parse only. Never execute client code in the build.
 if (!siteSource.includes('pincioMetaConversion') || !siteSource.includes('menu-toggle'))
   throw Error('site.js não contém as integrações da PINCIO.');
-const siteBundle=siteSource+'\n/* PINCIO · AIRE premium · recuperação do asset 4f974fe */\n';
+const siteBundle=siteSource;
+// The public Worker serves these exact bytes even if an older static asset is cached.
+// Fail before publishing if a source edit has not been synchronized with the overlay.
+for(const file of ['site.js','premium-consular.js','curso-aire.js']) {
+  const source=await readFile(join(root,'landing',file),'utf8');
+  if(await overlayAsset('/'+file,'GET').text()!==source)
+    throw Error('Overlay JavaScript divergente: '+file+'. Execute node scripts/sync-public-analytics.mjs.');
+}
 // Production returned 204 bytes of JSON with HTTP 200 video/mp4. Check the
 // approved faststart file itself, then add an empty ISO BMFF free box after
 // mdat to force a fresh upload without moving samples or changing codecs.

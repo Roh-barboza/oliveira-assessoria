@@ -44,6 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let sending = false;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (window.__pincioQA) return showStatus("Modo QA: nenhum dado foi enviado. Use homologação para testar a integração.", "pending");
     if (sending) return;
     if (!form.reportValidity()) return;
     const data = new FormData(form);
@@ -122,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
         conversion?.track();
         // Count only a new, server-confirmed lead; do not send customer data.
         window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({event: "generate_lead", servico: "assessoria"});
+        window.dataLayer.push({event: "generate_lead", servico: "assessoria", ...(conversion?{event_id:conversion.id}:{})});
       }
       // Never discard edits made while a slow response was on its way.
       const current = new FormData(form);

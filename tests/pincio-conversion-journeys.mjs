@@ -50,8 +50,8 @@ async function test(route,consent,outcome){
  doc.getElementById=id=>['menu-toggle','main-nav'].includes(id)?null:node('#'+id)
  doc.createElement=()=>new Element()
  doc.getElementsByTagName=()=>[{parentNode:{insertBefore(){}}}]
- let cookie=''
- Object.defineProperty(doc,'cookie',{get(){return cookie},set(v){cookie=v.includes('Max-Age=0')?'':v.split(';')[0]}})
+ const cookieJar=new Map();
+ Object.defineProperty(doc,'cookie',{get(){return [...cookieJar].map(([k,v])=>k+'='+v).join('; ')},set(v){const [pair]=v.split(';');const i=pair.indexOf('=');const k=pair.slice(0,i);if(v.includes('Max-Age=0'))cookieJar.delete(k);else cookieJar.set(k,pair.slice(i+1));}})
  const location=new URL('/privacidade.html',origin)
  // Browser fetch invokes the Worker in memory, and global fetch intercepts the Meta request.
  let frame, pagehide
@@ -74,9 +74,9 @@ async function test(route,consent,outcome){
     chk.checked=true;await chk.emit('change')
     if(consent==='revoked'){chk.checked=false;await chk.emit('change')}
  }
- assert.equal(Boolean(cookie),consent==='yes')
+ assert.equal(cookieJar.get('pincio_meta_consent')==='1',consent==='yes')
  location.pathname=route==='aire'?'/curso-aire':'/'
- location.search=route==='ads'?'?utm_source=ig&utm_campaign=pincio_analise_gratuita_aire':'?utm_source=QA'
+ location.search=route==='ads'?'?utm_source=ig&utm_campaign=pincio_analise_gratuita_aire':'?utm_source=organico'
  const html=src(route==='aire'?'curso-aire.html':'index.html')
  const head=html.match(/<script>([\s\S]+?)<\/script>/)[1]
  assert(head.includes('GTM-NRCF6MJ9'))

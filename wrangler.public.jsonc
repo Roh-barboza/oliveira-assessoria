@@ -6,6 +6,10 @@
   "preview_urls": false,
   "services": [
     {
+      "binding": "AIRE_PUBLIC",
+      "service": "pincio-publico-aire-2512"
+    },
+    {
       "binding": "INTAKE",
       "service": "pincio-homologacao"
     }

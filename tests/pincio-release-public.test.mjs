@@ -51,7 +51,7 @@ test('O conteúdo dinâmico não reutiliza validadores da versão estática', as
 });
 
 test('Outros scripts continuam cacheáveis com a versão do build', async () => {
-  const url = site + '/curso-aire.js?v=0123456789ab';
+  const url = site + '/cinema.js?v=0123456789ab';
   const response = await worker.fetch(new Request(url),{
     ASSETS: { fetch: async () => new Response('/* fixture */',{headers:{etag:'"fixed"'}}) }
   });
