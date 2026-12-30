@@ -196,10 +196,10 @@ test("publicador cria HTML escapado, índice e sitemap apenas depois da aprovaç
     assert.match(page, /type="application\/ld\+json"/);
     assert.match(page, /class="article-cover pincio-photo"/);
     assert.match(page, /href="\/servicos\/aire\.html"/);
-    assert.match(page, /href="\/#contato"/);
+    assert.match(page, /href="\/analise-gratuita\?servico=aire"/);
     assert.match(index, /Guia &lt;script&gt; seguro/);
     assert.doesNotMatch(index, /Em breve/);
-    assert.match(sitemap, /\/artigos\/guia-script-seguro\.html/);
+    assert.match(sitemap, /\/blog\/guia-script-seguro\.html/);
   } finally {
     await rm(repoRoot, { recursive: true, force: true });
   }
@@ -212,7 +212,7 @@ test("validação de artigo impede parágrafo sem fonte", () => {
   assert.throws(() => validateGeneratedArticle(invalid, searchedUrls), /parágrafo factual precisa/);
 });
 
-test("página de conteúdos segue a marca, a navegação global e o noindex preservado", async () => {
+test("página de conteúdos segue a marca, a navegação global e a indexação pública preservada", async () => {
   const root = resolve("landing");
   const pages = await readdir(root, { recursive: true });
   const htmlFiles = pages.filter((path) => path.endsWith(".html"));
@@ -222,11 +222,37 @@ test("página de conteúdos segue a marca, a navegação global e o noindex pres
   }
   const blog = await readFile(join(root, "conteudos.html"), "utf8");
   assert.match(blog, /PINCIO Assessoria Internacional/);
-  assert.match(blog, /name="robots" content="noindex,nofollow"/);
+  assert.match(blog, /name="robots" content="index,follow,max-image-preview:large"/);
   const pasta = await readFile(join(root, "servicos/montagem-pasta-processual.html"), "utf8");
   assert.match(pasta, /href="\/servicos\.html#brasil">Brasil/);
   assert.doesNotMatch(pasta, /href="\/servicos\.html#italia">Brasil/);
   const home = await readFile(join(root, "index.html"), "utf8");
-  assert.match(home, /service-number">05/);
-  assert.doesNotMatch(home, /service-number">08/);
+  assert.match(home, /class="service-card" href="servicos\/aire\.html"/);
+  assert.match(home, /class="service-card" href="servicos\/montagem-pasta-processual\.html"/);
+});
+
+
+test("publicador compatível com o índice moderno e allowlist, recusa PIN-001 e duplicatas", async () => {
+ const repoRoot=await mkdtemp(join(tmpdir(),"pincio-editorial-modern-"));
+ const draftPath="docs/pincio/editorial/drafts/teste.json";
+ const approved={...article, slug:"guia-script-seguro", status:"approved", review:{approved:true, reviewer:"Revisor de teste", approvedAt:"2026-12-30T12:00:00Z"}, reviewPoints:[],sources:sources.map(s=>({...s,accessedAt:"2026-12-30"}))};
+ const env={PINCIO_EDITORIAL_PUBLISH_ENABLED:"true",PINCIO_PUBLIC_ORIGIN:"https://pincioassessoria.com.br",PINCIO_EDITORIAL_INDEX_ENABLED:"true"};
+ try {
+  await mkdir(join(repoRoot,"docs/pincio/editorial/drafts"),{recursive:true});
+  await mkdir(join(repoRoot,"landing"),{recursive:true});
+  await mkdir(join(repoRoot,"scripts"),{recursive:true});
+  for (const file of ["landing/conteudos.html","landing/sitemap.xml","scripts/build-public.mjs"]) await writeFile(join(repoRoot,file),await readFile(file));
+  await writeFile(join(repoRoot,draftPath),JSON.stringify({...approved,editorialId:"PIN-001"}));
+  await assert.rejects(publishEditorialDraft({draftPath,repoRoot,env}),/já tem artigo publicado/);
+  await writeFile(join(repoRoot,draftPath),JSON.stringify(approved));
+  const result=await publishEditorialDraft({draftPath,repoRoot,env});
+  const page=await readFile(result.articlePath,"utf8"), index=await readFile(result.indexPath,"utf8"), build=await readFile(join(repoRoot,"scripts/build-public.mjs"),"utf8");
+  assert.match(page,/index,follow,max-image-preview:large/);
+  assert.match(page,/analise-gratuita\?servico=aire/);
+  assert.match(index,/class="story" id="guia-script-seguro"/);
+  assert.match(index,/class="story" id="o-que-e-aire-e-por-que-atualizar"/);
+  assert.match(build,/"blog\/guia-script-seguro\.html"/);
+  assert.match(index,/"url": "https:\/\/pincioassessoria\.com\.br\/blog\/guia-script-seguro\.html"/);
+  await assert.rejects(publishEditorialDraft({draftPath,repoRoot,env}),/já existe/);
+ } finally {await rm(repoRoot,{recursive:true,force:true});}
 });
