@@ -5,6 +5,6 @@ Versão v52: 894ec8d1-b7c7-4009-a8dd-b6652d280c78, deployment bea7c1f4-98df-4e41
 e54b0c1f08b93a06091bc56c17976e727785ae29823a6a5d05bc866c22b5be75  pincio-repairs.mjs
 2b11fe88f7dd9b4c6063f94070f28baae9f8c330ee346d15be068ddbcb88861a  preanalysis.mjs
 ebd35e8aac4970bb3e0b8f349dc1c01d54eadc1a51ee6b0a55de87974da9bd41  premium.mjs
-628bb242b3b08aa4231e545e840be51d40374fd12a985a22920f0604b616ac48  public-site.mjs
+8557b08cceb84590f82ad44369dc2c1d25bcf4f6c1ed83e869835e597a75caf2  public-site.mjs
 
-Validação em produção: 7 rotas públicas e artigo AIRE, CTA apontando para /analise-gratuita?servico=aire, destino carregado em QA interno sem enviar dados. 7 testes CTA, 8 editoriais, build pré-análise, 8.800 caminhos amostrados, 459 combinações, 14 comparações consulares, 8 categorias CRM simulado e 10 casos de isolamento. Rollback: v51 no painel Cloudflare se regressão comprovada. Publicador desativado até revisão editorial humana; PIN-001 não criar duplicata.
+Validação em produção: 7 rotas públicas e artigo AIRE, CTA apontando para /analise-gratuita?servico=aire, destino carregado em QA interno sem enviar dados. 7 testes CTA, 8 editoriais, build pré-análise, 8.800 caminhos amostrados, 459 combinações, 14 comparações consulares, 8 categorias CRM simulado e 10 casos de isolamento. 11 verificações da revisão editorial adicional e conferência da página em produção: quatro seções novas, H1 único, canonical preservado, data de modificação e três CTAs de pré-análise. Rollback: v52 no painel Cloudflare se regressão comprovada. Publicação automática permanece desativada; PIN-001 aprovado e publicado sem duplicata.
