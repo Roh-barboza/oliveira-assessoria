@@ -250,10 +250,11 @@ export function handlePreanalysis(request,path,waNumber=''){
  return new Response(request.method==='HEAD'?null:body,{headers:{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY'}});
 }
 export function rewritePreanalysisLinks(response,origin,path,inbound=''){
- const serviceForPath=path==='/curso-aire'?'aire':Object.keys(catalog).find(k=>k!=='unsure'&&catalog[k].path===path);
+ const aireEditorial=path==='/blog/o-que-e-aire-e-por-que-atualizar.html';
+ const serviceForPath=(path==='/curso-aire'||aireEditorial)?'aire':Object.keys(catalog).find(k=>k!=='unsure'&&catalog[k].path===path);
  return new HTMLRewriter().on('a[href]',{element(el){
   const href=el.getAttribute('href');let target;try{target=new URL(href,origin+path)}catch{return}
-  const courseCTA=path==='/curso-aire'&&target.origin===origin&&target.pathname==='/curso-aire'&&target.hash==='#analise';
+  const courseCTA=(path==='/curso-aire'||aireEditorial)&&target.origin===origin&&target.pathname==='/curso-aire'&&target.hash==='#analise';
   if(!courseCTA&&(target.origin!==origin||target.pathname!=='/'||target.hash!=='#contato'))return;
   if(['oferta','interesse','origem'].some(k=>target.searchParams.has(k)))return;
   const raw=target.searchParams.get('servico');const key=Object.keys(catalog).find(k=>raw&&catalog[k].name.toLowerCase()===raw.toLowerCase())||serviceForPath;
