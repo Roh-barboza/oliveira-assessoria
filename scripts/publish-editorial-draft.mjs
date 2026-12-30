@@ -43,7 +43,7 @@ function requireApprovedArticle(draft) {
   if (
     !draft.relatedService?.name?.trim() ||
     !/^\/servicos(?:\/[a-z0-9-]+)?\.html(?:#[a-z0-9-]+)?$/.test(draft.relatedService.href || "") ||
-    draft.relatedService.ctaHref !== "/#contato"
+    draft.relatedService.ctaHref !== "/#contato" && draft.relatedService.ctaHref !== "/analise-gratuita" && draft.relatedService.ctaHref !== "/analise-gratuita?servico=aire"
   ) throw new Error("O artigo precisa apontar para um serviço interno e para o contato.");
 
   const sourcesById = new Map();
@@ -102,7 +102,7 @@ function renderBody(body, sourcesById) {
     .join("\n");
 }
 
-function renderPage(draft, sourcesById, origin) {
+function renderPage(draft, sourcesById, origin, indexable = false) {
   const sources = [...sourcesById.values()]
     .map((source) => {
       const date = source.datePublished ? ` · Publicado em ${escapeHtml(source.datePublished)}` : "";
@@ -110,7 +110,8 @@ function renderPage(draft, sourcesById, origin) {
     })
     .join("\n");
   const publishedDate = new Date(draft.review.approvedAt).toISOString().slice(0, 10);
-  const articleUrl = `${origin}/artigos/${draft.slug}.html`;
+  const cta = draft.relatedService.href === "/servicos/aire.html" ? "/analise-gratuita?servico=aire" : "/analise-gratuita";
+  const articleUrl = `${origin}/blog/${draft.slug}.html`;
   const coverUrl = `${origin}${draft.coverImage.src}`;
   const structuredData = JSON.stringify({
     "@context": "https://schema.org",
@@ -131,7 +132,7 @@ function renderPage(draft, sourcesById, origin) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(draft.title)} | PINCIO Assessoria Internacional</title>
   <meta name="description" content="${escapeHtml(draft.summary)}">
-  <meta name="robots" content="noindex,nofollow">
+  <meta name="robots" content="${indexable ? "index,follow,max-image-preview:large" : "noindex,nofollow"}">
   <link rel="canonical" href="${articleUrl}">
   <meta property="og:title" content="${escapeHtml(draft.title)}">
   <meta property="og:description" content="${escapeHtml(draft.summary)}">
@@ -150,7 +151,7 @@ function renderPage(draft, sourcesById, origin) {
     <a class="brand" href="/" aria-label="PINCIO — página inicial"><img src="/assets/logo-pincio-white.svg" alt="PINCIO Assessoria Internacional" width="380" height="96"></a>
     <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="main-nav" aria-expanded="false"><span aria-hidden="true">☰</span></button>
     <nav id="main-nav" class="main-nav" aria-label="Navegação principal"><a href="/servicos.html#italia">Itália</a><a href="/servicos.html#brasil">Brasil</a><a href="/conteudos.html" aria-current="page">Conteúdos</a><a href="/#processo">Como funciona</a><a href="/#contato">Contato</a></nav>
-    <a class="header-cta" href="/#contato">Solicitar análise</a>
+    <a class="header-cta" href="${cta}">Solicitar análise</a>
   </div></header>
   <main id="conteudo" class="article-main shell" tabindex="-1">
     <nav class="article-breadcrumb" aria-label="Trilha de navegação"><a href="/conteudos.html">Conteúdos</a><span aria-hidden="true">/</span><span>${escapeHtml(draft.category)}</span></nav>
@@ -158,7 +159,7 @@ function renderPage(draft, sourcesById, origin) {
       <header class="article-heading"><p class="eyebrow eyebrow--dark">${escapeHtml(draft.category)}</p><h1>${escapeHtml(draft.title)}</h1><p class="article-summary">${escapeHtml(draft.summary)}</p><p class="article-meta">Equipe PINCIO · Atualizado em <time datetime="${publishedDate}">${publishedDate}</time></p></header>
       <figure class="article-cover pincio-photo"><img src="${escapeHtml(draft.coverImage.src)}" alt="${escapeHtml(draft.coverImage.alt)}" width="1600" height="1067" fetchpriority="high"><figcaption class="photo-credit">Imagem licenciada sob ${escapeHtml(draft.coverImage.license)}. <a href="${escapeHtml(draft.coverImage.creditUrl)}">Autoria e créditos</a>.</figcaption></figure>
       <div class="article-body">${renderBody(draft.body, sourcesById)}</div>
-      <aside class="article-cta" aria-labelledby="article-cta-title"><p class="eyebrow eyebrow--dark">Atendimento PINCIO</p><h2 id="article-cta-title">${escapeHtml(draft.relatedService.name)}</h2><p>Organize a documentação e confira o procedimento aplicável ao seu caso antes do protocolo.</p><div class="article-cta-actions"><a href="${escapeHtml(draft.relatedService.href)}">Conhecer o serviço</a><a class="btn btn-gold" href="${escapeHtml(draft.relatedService.ctaHref)}">Solicitar análise</a></div></aside>
+      <aside class="article-cta" aria-labelledby="article-cta-title"><p class="eyebrow eyebrow--dark">Atendimento PINCIO</p><h2 id="article-cta-title">${escapeHtml(draft.relatedService.name)}</h2><p>Organize a documentação e confira o procedimento aplicável ao seu caso antes do protocolo.</p><div class="article-cta-actions"><a href="${escapeHtml(draft.relatedService.href)}">Conhecer o serviço</a><a class="btn btn-gold" href="${escapeHtml(cta)}">Solicitar análise</a></div></aside>
       <section class="article-sources" aria-labelledby="sources-title"><h2 id="sources-title">Fontes consultadas</h2><ol>${sources}</ol><p>Conteúdo informativo, sujeito a mudanças e às regras aplicáveis a cada caso. Consulte os canais oficiais para confirmar a orientação atual.</p></section>
     </article>
   </main>
@@ -169,8 +170,12 @@ function renderPage(draft, sourcesById, origin) {
 `;
 }
 
+function renderModernCard(draft) {
+  const category = ({ "Serviços consulares":"Documentos", "Documentação":"Documentos", "Brasil":"Documentos", "Itália":"Cultura" })[draft.category];
+  return `<article class="story" id="${draft.slug}" data-category="${category}" data-keywords="${escapeHtml(draft.title + " " + draft.summary)}"><a href="/blog/${draft.slug}.html"><div class="frame"><img src="${escapeHtml(draft.coverImage.src)}" alt="${escapeHtml(draft.coverImage.alt)}" width="758" height="502" loading="lazy"></div><div class="tease"><span class="beat">${category}</span><h2>${escapeHtml(draft.title)}</h2><p>${escapeHtml(draft.summary)}</p></div></a></article>`;
+}
 function renderCard(draft, publishedDate) {
-  return `<article class="editorial-card"><p class="eyebrow eyebrow--dark">${escapeHtml(draft.category)} · ${publishedDate}</p><h3><a href="/artigos/${draft.slug}.html">${escapeHtml(draft.title)}</a></h3><p>${escapeHtml(draft.summary)}</p><a class="editorial-card-link" href="/artigos/${draft.slug}.html">Ler artigo</a></article>`;
+  return `<article class="editorial-card"><p class="eyebrow eyebrow--dark">${escapeHtml(draft.category)} · ${publishedDate}</p><h3><a href="/blog/${draft.slug}.html">${escapeHtml(draft.title)}</a></h3><p>${escapeHtml(draft.summary)}</p><a class="editorial-card-link" href="/blog/${draft.slug}.html">Ler artigo</a></article>`;
 }
 
 async function ensureAbsent(path) {
@@ -193,6 +198,7 @@ export async function publishEditorialDraft({ draftPath, repoRoot, env = process
     throw new Error("O arquivo precisa estar dentro da pasta de rascunhos editoriais.");
   const draft = JSON.parse(await readFile(resolvedDraft, "utf8"));
   const sourcesById = requireApprovedArticle(draft);
+  if (draft.editorialId === "PIN-001") throw new Error("PIN-001 já tem artigo publicado: revise o endereço existente, sem duplicar.");
   const origin = (env.PINCIO_PUBLIC_ORIGIN || DEFAULT_ORIGIN).replace(/\/$/, "");
   const parsedOrigin = new URL(origin);
   if (parsedOrigin.protocol !== "https:" || parsedOrigin.pathname !== "/")
@@ -200,7 +206,7 @@ export async function publishEditorialDraft({ draftPath, repoRoot, env = process
 
   const indexPath = resolve(root, "landing/conteudos.html");
   const sitemapPath = resolve(root, "landing/sitemap.xml");
-  const articlePath = resolve(root, `landing/artigos/${draft.slug}.html`);
+  const articlePath = resolve(root, `landing/blog/${draft.slug}.html`);
   await ensureAbsent(articlePath);
   const [index, sitemap] = await Promise.all([
     readFile(indexPath, "utf8"),
@@ -208,9 +214,12 @@ export async function publishEditorialDraft({ draftPath, repoRoot, env = process
   ]);
   const startIndex = index.indexOf(START);
   const endIndex = index.indexOf(END);
-  if (startIndex < 0 || endIndex <= startIndex)
+  const legacy = startIndex >= 0 && endIndex > startIndex;
+  const modernAnchor = '<div class="stories front">';
+  if (!legacy && index.split(modernAnchor).length !== 2)
     throw new Error("A área de listagem de artigos não está preparada no site.");
-  const url = `${origin}/artigos/${draft.slug}.html`;
+  if(index.includes(`href="/blog/${draft.slug}.html"`)) throw new Error("O artigo já consta no índice.");
+  const url = `${origin}/blog/${draft.slug}.html`;
   if (sitemap.includes(`<loc>${url}</loc>`)) throw new Error("O artigo já consta no sitemap.");
   const publishedDate = new Date(draft.review.approvedAt).toISOString().slice(0, 10);
   const card = renderCard(draft, publishedDate);
@@ -219,15 +228,37 @@ export async function publishEditorialDraft({ draftPath, repoRoot, env = process
   const emptyEnd = currentCards.indexOf(EMPTY_END);
   if (emptyStart >= 0 && emptyEnd > emptyStart)
     currentCards = `${currentCards.slice(0, emptyStart)}${currentCards.slice(emptyEnd + EMPTY_END.length)}`.trim();
-  const nextIndex = `${index.slice(0, startIndex + START.length)}\n${card}\n${currentCards}\n${index.slice(endIndex)}`;
+  let nextIndex = legacy ? `${index.slice(0, startIndex + START.length)}\n${card}\n${currentCards}\n${index.slice(endIndex)}` : index.replace(modernAnchor, modernAnchor + renderModernCard(draft));
+  if (!legacy) {
+    const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/;
+    const match = nextIndex.match(ld);
+    if (!match) throw Error("Dados estruturados do blog ausentes.");
+    const data = JSON.parse(match[1]);
+    const posts = data["@graph"]?.find(n => n["@type"] === "Blog")?.blogPost;
+    if (!Array.isArray(posts)) throw Error("Metadados do blog inválidos.");
+    if (posts.some(p => p.url === url)) throw Error("O artigo já consta nos metadados.");
+    posts.unshift({ "@type":"BlogPosting", headline:draft.title, url });
+    nextIndex = nextIndex.replace(ld, () => '<script type="application/ld+json">' + JSON.stringify(data,null,2).replaceAll("<","\\u003c") + '</script>');
+  }
   const nextSitemap = sitemap.replace("</urlset>", `<url><loc>${escapeHtml(url)}</loc></url>\n</urlset>`);
   if (nextSitemap === sitemap) throw new Error("Sitemap inválido; faltou o fechamento de urlset.");
-  const page = renderPage(draft, sourcesById, origin);
+  const page = renderPage(draft, sourcesById, origin, origin === "https://pincioassessoria.com.br" && env.PINCIO_EDITORIAL_INDEX_ENABLED === "true");
 
+  const buildPath = resolve(root, "scripts/build-public.mjs");
+  let build = null;
+  try { build = await readFile(buildPath, "utf8"); } catch(e) { if (e.code !== "ENOENT" || !legacy) throw e; }
+  if(build !== null) {
+    const anchor = "const publicFiles = [";
+    if(build.split(anchor).length !== 2) throw Error("Allowlist pública não reconhecida.");
+    if(!build.includes(JSON.stringify(draft.coverImage.src.slice(1)))) throw Error("Imagem não está na allowlist pública.");
+    if(build.includes(JSON.stringify(`blog/${draft.slug}.html`))) throw Error("Artigo já consta na allowlist.");
+    build = build.replace(anchor, anchor + "\n  " + JSON.stringify(`blog/${draft.slug}.html`) + ",");
+  }
   const writes = [
     [articlePath, page],
     [indexPath, nextIndex],
     [sitemapPath, nextSitemap],
+    ...(build === null ? [] : [[buildPath, build]]),
   ];
   const temporary = [];
   try {
