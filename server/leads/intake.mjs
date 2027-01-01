@@ -24,6 +24,16 @@ async function readBody(request) {
   } finally { reader.releaseLock(); }
 }
 export function validateLead(body) {
+  if(body?.canal_contato==="email"){
+    if(Array.isArray(body)||Object.keys(body).some(k=>!["nome","email","canal_contato","consentimento_contato","area","mensagem","website"].includes(k))||
+       (body.website!==undefined&&body.website!=="")||body.consentimento_contato!==true||
+       !["nome","email","mensagem"].every(k=>typeof body[k]==="string")||body.area!==area)return null;
+    const nome=body.nome.trim(),email=body.email.trim().toLowerCase(),match=body.mensagem.match(/^\[(AIRE|Fast It)\](?:\s|$)/);
+    if(nome.length<2||nome.length>120||/[\x00-\x1f\x7f]/.test(nome)||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||!/^[\x21-\x7e]+$/.test(email)||!match)return null;
+    const mensagem=body.mensagem.slice(match[0].length).trim();
+    if(mensagem.length>2000||body.mensagem.length>2120||/\x00/.test(mensagem))return null;
+    return {nome,email,canal_contato:"email",consentimento_contato:true,area,servico:match[1],mensagem};
+  }
   if(!body || typeof body!=="object" || Array.isArray(body) ||
      Object.keys(body).some(k=>!["nome","whatsapp","area","mensagem","website"].includes(k)) ||
      (body.website!==undefined && body.website!=="") ||
@@ -67,7 +77,7 @@ export function postgresLeadStore(pool,key) {
   const hash=(label,value)=>createHmac("sha256",Buffer.from(key,"hex")).update(label+"\0"+value).digest("hex");
   return {async save(payload){
     const fingerprint=hash("dedupe",JSON.stringify(payload));
-    const phoneHash=hash("phone",payload.whatsapp);
+    const phoneHash=payload.canal_contato==="email"?hash("email",payload.email):hash("phone",payload.whatsapp);
     const id=randomUUID();
     const encrypted=cipher.seal(Buffer.from(JSON.stringify(payload)),"pincio-lead:"+id);
     const client=await pool.connect();

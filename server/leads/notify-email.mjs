@@ -38,15 +38,14 @@ export function buildLeadEmail(payload, protocol, now = new Date()) {
     dateStyle: "short",
     timeStyle: "short",
   }).format(now);
-  const whatsappLink = `https://wa.me/${payload.whatsapp}`;
+  const whatsappLink = payload.whatsapp?`https://wa.me/${payload.whatsapp}`:"";
   return {
     subject: `Novo lead PINCIO: ${payload.nome} (${payload.servico})`,
     text: [
       "Novo lead pelo formulário do site da PINCIO.",
       "",
       `Nome: ${payload.nome}`,
-      `WhatsApp: ${payload.whatsapp}`,
-      `Conversar: ${whatsappLink}`,
+      ...(payload.canal_contato==="email"?[`Canal: e-mail`,`E-mail: ${payload.email}`]:[`WhatsApp: ${payload.whatsapp}`,`Conversar: ${whatsappLink}`]),
       `Serviço: ${payload.servico}`,
       `Mensagem: ${payload.mensagem || "(sem mensagem)"}`,
       "",

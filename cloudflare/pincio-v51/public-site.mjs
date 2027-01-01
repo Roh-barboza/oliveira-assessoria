@@ -59,8 +59,8 @@ async function handleLead(request,env,ctx) {
     }
     data=JSON.parse(new TextDecoder().decode(bytes.subarray(0,size)));
   } catch { return reject(400); }
-  if(!data || typeof data!=="object" || Object.keys(data).some(k=>!["nome","whatsapp","mensagem","area","website"].includes(k)) ||
-    data.website || data.area!=="Assessoria Brasil e Itália" || ["nome","whatsapp","mensagem"].some(k=>typeof data[k]!=="string"))return reject(422);
+  if(!data || typeof data!=="object" || Object.keys(data).some(k=>!["nome","whatsapp","email","canal_contato","consentimento_contato","mensagem","area","website"].includes(k)) ||
+    data.website || data.area!=="Assessoria Brasil e Itália" || ["nome","mensagem"].some(k=>typeof data[k]!=="string") || (data.canal_contato==="email" ? typeof data.email!=="string"||data.consentimento_contato!==true||data.whatsapp!==undefined||!/^\[(AIRE|Fast It)\](?:\s|$)/.test(data.mensagem) : typeof data.whatsapp!=="string"||data.email!==undefined||data.canal_contato!==undefined||data.consentimento_contato!==undefined))return reject(422);
   // Only this fixed service endpoint can be reached. No client cookies or tokens.
   try{
     const reply=await env.INTAKE.fetch(new Request(intake+"/api/leads",{

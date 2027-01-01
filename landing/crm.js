@@ -208,8 +208,8 @@ function renderLeads(){const node=$("lead-list");node.replaceChildren();
  }));
  const origin=$("filter-origin").value;
  const service=$("filter-service").value;
- const visible=state.data.pagination?state.data.leads:state.data.leads.filter(l=>(!origin||l.origem===origin)&&(!service||l.servico===service)&&searchMatches(l.nome,l.whatsapp,l.servico,l.id,l.responsavel,l.origem));
- for(const l of visible){const item=el("article",undefined,"record");item.append(el("h4",l.nome),el("p","Protocolo "+l.id,"protocol"),el("p",l.whatsapp+" | "+l.servico),el("p","Origem: "+l.origem+" · "+(l.responsavel||"Não atribuído")),el("p","Próximo retorno: "+date(l.proximo_followup)),el("p",l.mensagem||""));if(!["contratado","perdido"].includes(l.status)){
+ const visible=state.data.pagination?state.data.leads:state.data.leads.filter(l=>(!origin||l.origem===origin)&&(!service||l.servico===service)&&searchMatches(l.nome,l.whatsapp,l.email,l.servico,l.id,l.responsavel,l.origem));
+ for(const l of visible){const item=el("article",undefined,"record");item.append(el("h4",l.nome),el("p","Protocolo "+l.id,"protocol"),el("p",(l.canal_contato==="email"?l.email:l.whatsapp)+" | "+l.servico),el("p","Origem: "+l.origem+" · "+(l.responsavel||"Não atribuído")),el("p","Próximo retorno: "+date(l.proximo_followup)),el("p",l.mensagem||""));if(!["contratado","perdido"].includes(l.status)){
  const staff=state.data.settings?.staff;
  if(staff?.length){
   const owner=field("Responsável","responsavel","select",[["","Selecionar"],...staff.map(email=>[email,email])]);
@@ -367,7 +367,7 @@ function renderRecords(){
  renderFinance(d.finance,d.sales);
  for(const [id,rows,fn] of [["task-list",d.tasks,t=>{const e=el("article",undefined,"record"+(t.vencimento<new Date().toISOString()?" late":""));const l=d.leads.find(l=>l.id===t.lead_id),p=d.processes.find(p=>p.id===t.processo_id);e.append(el("h3",t.titulo),el("p",(t.displayName||l?.nome||p?.servico||t.lead_id||t.processo_id)+" · "+date(t.vencimento)),el("p",(t.vencimento<new Date().toISOString()?"Vencida · ":"Programada · ")+"Responsável: "+(t.responsavel||"Não atribuído")));return e;}],["client-list",d.clients||[],client=>{
  const item=el("article",undefined,"record");
- item.append(el("h3",client.nome),el("p",client.whatsapp),el("p","Responsável: "+(client.responsavel||"Não atribuído")));
+ item.append(el("h3",client.nome),el("p",client.canal_contato==="email"?client.email:client.whatsapp),el("p","Responsável: "+(client.responsavel||"Não atribuído")));
  const processes=(d.clientProcesses||d.processes).filter(process=>process.cliente_id===client.id);
  if(processes.length){
   const list=el("ul");

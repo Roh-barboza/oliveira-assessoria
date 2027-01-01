@@ -1,9 +1,9 @@
 // Deploy as owner; no direct browser access to data. Every request must be signed by the server.
 const TABLES={
- LEADS:"id criado_em nome whatsapp servico origem status responsavel mensagem ultimo_contato proximo_followup tentativas atualizado_em",
+ LEADS:"id criado_em nome whatsapp servico origem status responsavel mensagem ultimo_contato proximo_followup tentativas atualizado_em email canal_contato consentimento_contato_em",
  TAREFAS:"id lead_id processo_id tipo titulo vencimento responsavel status criado_em concluido_em",
  ATENDIMENTOS:"id lead_id processo_id data canal resultado observacao responsavel",
- CLIENTES:"id lead_id nome whatsapp criado_em responsavel",
+ CLIENTES:"id lead_id nome whatsapp criado_em responsavel email canal_contato",
  VENDAS:"id lead_id cliente_id servico valor_centavos data responsavel status",
  PROCESSOS:"id venda_id cliente_id servico etapa ordem status inicio atualizado_em responsavel",
  HISTORICO_SERVICOS:"id processo_id data etapa_anterior etapa_nova observacao responsavel",
@@ -35,7 +35,21 @@ function closeTasks_(s,lead,process,now){for(const t of s.TAREFAS)if(t.status===
 function audit_(s,id,now,actor,action,entity){s.AUDITORIA.push({id:id+":audit",data:now,usuario:actor,acao:action,entidade_id:entity});}
 function activeUser_(user){return ["admin","operador"].includes(user.perfil)&&["sim","true","1"].includes(String(user.ativo).toLowerCase());}
 function member_(s,actor){const u=s.USUARIOS.find(x=>String(x.email).toLowerCase()===actor&&activeUser_(x));if(!u)fail_(403,"Acesso não autorizado.");return u;}
+function intakeEmail_(s,p,actor,id,now){
+ const nome=text_(p.nome,120,true),email=text_(p.email,254,true).toLowerCase(),servico=text_(p.servico,100,true),mensagem=text_(p.mensagem||"",2000,false);
+ if(actor!=="public"||p.consentimento_contato!==true||p.whatsapp!==undefined||nome.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||!/^[\x21-\x7e]+$/.test(email)||!["AIRE","Fast It"].includes(servico))fail_(422,"Contato inválido.");
+ flow_(s,servico);
+ const owner=String(s.CONFIG.find(x=>x.chave==="responsavel_aire")?.valor||"").trim().toLowerCase();
+ if(!owner)fail_(503,"Responsável indisponível."); member_(s,owner);
+ const same=s.LEADS.find(x=>x.canal_contato==="email"&&x.email===email&&x.servico===servico&&x.nome.toLowerCase()===nome.toLowerCase()&&OPEN.includes(x.status));
+ if(same)return {id:same.id,duplicate:true};
+ const hour=Date.parse(now)-3600000,recent=s.LEADS.filter(x=>x.origem==="site"&&Date.parse(x.criado_em)>=hour);
+ if(recent.length>=60||recent.filter(x=>x.email===email).length>=5)fail_(429,"Limite temporário de envios.");
+ const lead={id,criado_em:now,nome,whatsapp:"",servico,origem:"site",status:"novo",responsavel:owner,mensagem,ultimo_contato:"",proximo_followup:now,tentativas:0,atualizado_em:now,email,canal_contato:"email",consentimento_contato_em:now};
+ s.LEADS.push(lead);task_(s,id+":task",id,"","primeiro_contato","Responder pedido por e-mail",now,owner,now);audit_(s,id,now,actor,"lead.criado",id);return {id,duplicate:false};
+}
 function intake_(s,p,actor,id,now){
+ if(p.canal_contato==="email")return intakeEmail_(s,p,actor,id,now);
  const nome=text_(p.nome,120,true),whatsapp=text_(p.whatsapp,25,true).replace(/\D/g,""),servico=text_(p.servico,100,true),mensagem=text_(p.mensagem||"",2000,false);
  if(nome.length<2||!/^\d{10,15}$/.test(whatsapp)||/^(\d)\1+$/.test(whatsapp))fail_(422,"Telefone ou nome inválido.");
  flow_(s,servico);
@@ -185,7 +199,7 @@ function dashboard_(s,input,user,now){
   if(!search)return true;
   const {lead,client,process,sale}=relations(row);
   if(phone&&[row,lead,client].some(person=>String(person?.whatsapp||"").replace(/\D/g,"").includes(phone)))return true;
-  return [row.id,row.nome,row.whatsapp,row.responsavel,row.servico,row.titulo,row.etapa,row.origem,
+  return [row.id,row.nome,row.whatsapp,row.email,row.responsavel,row.servico,row.titulo,row.etapa,row.origem,
    row.lead_id,row.processo_id,row.cliente_id,row.venda_id,lead?.id,lead?.nome,lead?.whatsapp,
    client?.nome,client?.whatsapp,process?.servico,sale?.servico].some(v=>v!=null&&searchKey_(v).includes(search));
  }
@@ -294,7 +308,7 @@ function apply_(s,action,p,actor,id,now){
   const l=find_(s.LEADS,id_(p.lead_id));if(!OPEN.includes(l.status))fail_(409,"Lead encerrado ou convertido.");
   const amount=Number(p.valor_centavos);if(!Number.isSafeInteger(amount)||amount<=0||amount>100000000)fail_(422,"Valor de venda inválido.");
   const service=text_(p.servico||l.servico,100,true);if(service==="Não sei qual serviço preciso")fail_(422,"Defina o serviço contratado.");const f=flow_(s,service);
-  const customer=s.CLIENTES.find(x=>x.whatsapp===l.whatsapp&&x.nome===l.nome)||{id:id+":client",lead_id:l.id,nome:l.nome,whatsapp:l.whatsapp,criado_em:now,responsavel:actor};
+  const customer=s.CLIENTES.find(x=>(l.canal_contato==="email"?x.canal_contato==="email"&&x.email===l.email:x.whatsapp===l.whatsapp)&&x.nome===l.nome)||{id:id+":client",lead_id:l.id,nome:l.nome,whatsapp:l.whatsapp,criado_em:now,responsavel:actor,email:l.email||"",canal_contato:l.canal_contato||"whatsapp"};
   if(!s.CLIENTES.includes(customer))s.CLIENTES.push(customer);
   s.VENDAS.push({id,lead_id:l.id,cliente_id:customer.id,servico:service,valor_centavos:amount,data:now,responsavel:actor,status:"registrada"});
   const proc={id:id+":process",venda_id:id,cliente_id:customer.id,servico:service,etapa:f[0].etapa,ordem:1,status:"ativo",inicio:now,atualizado_em:now,responsavel:actor};s.PROCESSOS.push(proc);
